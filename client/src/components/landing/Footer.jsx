@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { GitBranch } from 'lucide-react'
+import { GitBranch, Route } from 'lucide-react'
 
 const LINKS = [
   { label: 'Tracks', href: '#tracks' },
@@ -23,11 +23,8 @@ export default function Footer() {
         {/* Brand & Version Info */}
         <div className="flex flex-col items-center sm:items-start gap-1.5">
           <Link to="/" className="flex items-center gap-2 group" aria-label="PathForge home">
-            <div className="w-6 h-6 rounded-md bg-[#0A66C2] flex items-center justify-center group-hover:bg-[#004182] transition-colors">
-              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M2 12L7 2L12 12" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M4 8.5H10" stroke="white" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+            <div className="w-6 h-6 rounded-md bg-[#0A66C2] flex items-center justify-center text-white group-hover:bg-[#004182] transition-colors">
+              <Route className="w-3.5 h-3.5" strokeWidth={1.75} />
             </div>
             <span className="text-sm font-semibold text-[var(--forge-ink)]">PathForge</span>
           </Link>

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useAuth } from '../../contexts/AuthContext'
 import { useProgress } from '../../contexts/ProgressContext'
-import { Menu, X, Moon, Sun, GitBranch } from 'lucide-react'
+import { Menu, X, Moon, Sun, GitBranch, Route } from 'lucide-react'
 
 const _m = motion
 
@@ -75,11 +75,8 @@ export default function LandingNav() {
             className="flex items-center gap-2.5 group"
             aria-label="PathForge home"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#0A66C2] flex items-center justify-center shrink-0 group-hover:bg-[#004182] transition-colors shadow-sm">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M2 12L7 2L12 12" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M4 8.5H10" stroke="white" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+            <div className="w-7 h-7 rounded-lg bg-[#0A66C2] flex items-center justify-center text-white shrink-0 group-hover:bg-[#004182] transition-colors shadow-sm">
+              <Route className="w-4 h-4" strokeWidth={1.75} />
             </div>
             <span className="text-sm font-semibold text-[var(--forge-ink)] tracking-tight">
               PathForge
