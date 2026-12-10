@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, lazy, Suspense } from 'react'
 import {
   Compass,
   Calendar,
@@ -15,20 +15,36 @@ import {
   BookOpen,
   Layers,
   Target,
+  Share2,
 } from 'lucide-react'
 import { useProfile } from '../contexts/ProfileContext'
 import { useProgress } from '../contexts/ProgressContext'
 import { getTopicId } from '../lib/topicId'
+import { getShareStats } from '../lib/shareStats'
+import { FIELDS } from '../data/fields'
 import FieldIcon from './FieldIcon'
+
+const ShareModal = lazy(() => import('./share/ShareModal'))
 
 export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
   const { profile, roadmap, updatePreferences, isLoading } = useProfile()
   const { completed, toggleTopic } = useProgress()
 
-  // State for quick schedule preference modal/dialog
+  // State for quick schedule preference modal/dialog and share modal
   const [isEditingPreferences, setIsEditingPreferences] = useState(false)
+  const [isShareOpen, setIsShareOpen] = useState(false)
   const [tempHours, setTempHours] = useState(profile?.answers?.hoursPerWeek || '6-10')
   const [tempTimeframe, setTempTimeframe] = useState(profile?.answers?.targetTimeframe || '6m')
+
+  const primaryField = useMemo(
+    () => FIELDS.find((f) => f.id === roadmap?.primaryFieldId) || null,
+    [roadmap?.primaryFieldId]
+  )
+
+  const shareStats = useMemo(
+    () => (primaryField ? getShareStats(primaryField, completed) : null),
+    [primaryField, completed]
+  )
 
   // Expanded phases map
   const [expandedPhases, setExpandedPhases] = useState(() => {
@@ -205,6 +221,16 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {shareStats && shareStats.topicsDone >= 1 && (
+              <button
+                type="button"
+                onClick={() => setIsShareOpen(true)}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] hover:border-[#0A66C2]/40 hover:text-[#0A66C2] text-xs font-medium text-neutral-700 dark:text-neutral-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
+              >
+                <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                Share progress
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -788,6 +814,17 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
           })}
         </div>
       </div>
+
+      {isShareOpen && primaryField && shareStats && (
+        <Suspense fallback={null}>
+          <ShareModal
+            isOpen={isShareOpen}
+            onClose={() => setIsShareOpen(false)}
+            field={primaryField}
+            stats={shareStats}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

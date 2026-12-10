@@ -1,15 +1,21 @@
-import { useState, useEffect, useCallback } from 'react'
-import { ArrowLeft, RotateCcw, CheckCircle2, Map as MapIcon, List as ListIcon } from 'lucide-react'
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react'
+import { ArrowLeft, RotateCcw, CheckCircle2, Map as MapIcon, List as ListIcon, Share2 } from 'lucide-react'
 import PhaseCard from './PhaseCard'
 import FieldIcon from './FieldIcon'
 import RoadmapMap from './map/RoadmapMap'
 import { useProgress } from '../contexts/ProgressContext'
 import { HighlightText } from '../lib/highlight'
 import { loadUiPrefs, saveUiPrefs } from '../lib/progressStorage'
+import { getShareStats } from '../lib/shareStats'
+
+const ShareModal = lazy(() => import('./share/ShareModal'))
 
 export default function RoadmapView({ field, onBack, searchQuery = '' }) {
-  const { getFieldProgress, resetField, setLastVisited } = useProgress()
+  const { completed, getFieldProgress, resetField, setLastVisited } = useProgress()
   const [confirmingReset, setConfirmingReset] = useState(false)
+  const [isShareOpen, setIsShareOpen] = useState(false)
+
+  const shareStats = useMemo(() => getShareStats(field, completed), [field, completed])
 
   // Default to Map on screens >=640px, List on <640px
   const [viewMode, setViewMode] = useState(() => {
@@ -112,6 +118,19 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
                 <span>List</span>
               </button>
             </div>
+
+            {/* Share progress button (only shown when at least 1 topic in track is completed) */}
+            {shareStats.topicsDone >= 1 && (
+              <button
+                type="button"
+                onClick={() => setIsShareOpen(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium py-1.5 px-3 rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] text-[#111827] dark:text-[#eef0f5] hover:border-[#0A66C2]/40 hover:text-[#0A66C2] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
+                title="Share your progress card"
+              >
+                <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Share progress</span>
+              </button>
+            )}
 
             {/* Reset progress button with confirmation step */}
             {done > 0 && (
@@ -241,6 +260,17 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
             </button>
           </div>
         </div>
+      )}
+
+      {isShareOpen && (
+        <Suspense fallback={null}>
+          <ShareModal
+            isOpen={isShareOpen}
+            onClose={() => setIsShareOpen(false)}
+            field={field}
+            stats={shareStats}
+          />
+        </Suspense>
       )}
     </div>
   )
