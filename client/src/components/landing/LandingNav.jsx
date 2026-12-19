@@ -1,58 +1,64 @@
-import { Link, useNavigate } from 'react-router-dom'
+// client/src/components/landing/LandingNav.jsx
+// Floating pill navbar with a frosted-glass finish.
+// Over the blue sky hero it is white-on-glass; after the hero it switches to light glass with navy text.
+
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
-import { useTheme } from '../../contexts/ThemeContext'
-import { useAuth } from '../../contexts/AuthContext'
-import { useProgress } from '../../contexts/ProgressContext'
-import { Menu, X, Moon, Sun, GitBranch, Route } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import { Route, GitBranch, Moon, Sun, Menu, X } from 'lucide-react'
 
 const _m = motion
 
-const NAV_LINKS = [
+const LINKS = [
   { label: 'Tracks', href: '#tracks' },
   { label: 'How it works', href: '#how-it-works' },
-  { label: 'The Heat', href: '#heat-title' },
+  { label: 'The Heat', href: '#the-heat' },
   { label: 'Calibrator', href: '#calibrator' },
   { label: 'Features', href: '#features' },
   { label: 'FAQ', href: '#faq' },
 ]
 
-export default function LandingNav() {
-  const { theme, toggleTheme } = useTheme()
-  const { user } = useAuth()
-  const { completed } = useProgress()
-  const navigate = useNavigate()
-  const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
+const DISPLAY = "var(--font-display, 'Bricolage Grotesque'), ui-sans-serif, system-ui, sans-serif"
 
-  const hasProgress = Boolean(user?.id || (completed && completed.size > 0))
-  const ctaText = hasProgress ? 'Continue your path' : 'Start forging'
+export default function LandingNav({
+  ctaLabel = 'Start forging',
+  isDark = false,
+  onToggleTheme = () => {},
+  githubUrl = 'https://github.com/gouthamkulall615-art/PathForge',
+  startTo = '/app',
+}) {
+  const [onSky, setOnSky] = useState(true) // true while the blue hero is behind the bar
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 8)
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    const check = () => setOnSky(window.scrollY < window.innerHeight * 0.7)
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
   }, [])
 
-  // Close mobile drawer on Escape
   useEffect(() => {
-    if (!mobileOpen) return
-    const handler = (e) => {
-      if (e.key === 'Escape') setMobileOpen(false)
-    }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [mobileOpen])
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
-  const handleAnchor = (e, href) => {
-    e.preventDefault()
-    setMobileOpen(false)
-    const el = document.querySelector(href)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  /* Colour sets: over sky vs. over the light/dark page */
+  const glass = onSky
+    ? 'border-white/35 bg-white/15 shadow-[0_12px_40px_-12px_rgba(6,28,90,0.45),inset_0_1px_0_rgba(255,255,255,0.55)]'
+    : 'border-[#cfe2fb] bg-white/70 shadow-[0_12px_40px_-16px_rgba(17,70,184,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-white/10 dark:bg-[#0b0d14]/60 dark:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]'
+  const text = onSky ? 'text-white' : 'text-[#0a2a72] dark:text-white'
+  const hover = onSky ? 'hover:bg-white/20' : 'hover:bg-[#1d6fe0]/10 dark:hover:bg-white/10'
+  const focus =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] focus-visible:ring-offset-0'
 
   return (
-    <>
+    <header className="fixed inset-x-0 top-4 z-50 px-4">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0A66C2] focus:text-white focus:text-sm focus:font-medium"
@@ -60,199 +66,133 @@ export default function LandingNav() {
         Skip to content
       </a>
 
-      <header
-        role="banner"
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-          scrolled
-            ? 'bg-[var(--forge-canvas)]/90 backdrop-blur-md border-b border-black/[0.08] dark:border-white/[0.08]'
-            : 'bg-transparent'
-        }`}
+      <nav
+        aria-label="Primary"
+        className={`relative mx-auto flex max-w-6xl items-center justify-between rounded-full border px-3 py-2.5 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 ${glass}`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          {/* Logo */}
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 group"
-            aria-label="PathForge home"
+        {/* Glass sheen */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/25 via-transparent to-transparent"
+        />
+
+        {/* Logo */}
+        <Link to="/" className={`relative flex items-center gap-3 rounded-full py-1 pl-1 pr-3 ${text} ${focus}`}>
+          <span
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white shadow-[0_6px_16px_-6px_rgba(17,70,184,0.9)]"
+            style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
           >
-            <div
-              className={`w-7 h-7 rounded-lg flex items-center justify-center text-white shrink-0 transition-colors shadow-sm ${
-                scrolled
-                  ? 'bg-[#0A66C2] group-hover:bg-[#004182]'
-                  : 'bg-white/15 border border-white/25 group-hover:bg-white/25'
-              }`}
-            >
-              <Route className="w-4 h-4" strokeWidth={1.75} />
-            </div>
-            <span
-              className={`text-sm font-semibold tracking-tight transition-colors ${
-                scrolled ? 'text-[var(--forge-ink)]' : 'text-white'
-              }`}
-            >
-              PathForge
-            </span>
+            <Route className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+          </span>
+          <span className="text-[1.375rem] font-semibold" style={{ fontFamily: DISPLAY, letterSpacing: '-0.02em' }}>
+            PathForge
+          </span>
+        </Link>
+
+        {/* Desktop links */}
+        <ul className="relative hidden items-center gap-1 lg:flex">
+          {LINKS.map((l) => (
+            <li key={l.href}>
+              <a
+                href={l.href}
+                className={`rounded-full px-4 py-2 text-[1.0625rem] font-medium transition-colors ${text} ${hover} ${focus}`}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {/* Actions */}
+        <div className="relative flex items-center gap-1.5">
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="PathForge on GitHub"
+            className={`hidden h-11 w-11 items-center justify-center rounded-full transition-colors sm:flex ${text} ${hover} ${focus}`}
+          >
+            <GitBranch className="h-5 w-5" aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            className={`hidden h-11 w-11 items-center justify-center rounded-full transition-colors sm:flex ${text} ${hover} ${focus}`}
+          >
+            {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+          </button>
+
+          <Link
+            to={startTo}
+            className={`ml-1 rounded-full px-6 py-2.5 text-base font-semibold transition-colors ${focus} ${
+              onSky
+                ? 'bg-white text-[#0a2a72] shadow-[0_8px_20px_-8px_rgba(6,28,90,0.5)] hover:bg-[#eef6ff]'
+                : 'text-white shadow-[0_8px_20px_-8px_rgba(17,70,184,0.8)] hover:brightness-110'
+            }`}
+            style={onSky ? undefined : { background: 'linear-gradient(160deg, #3b8ff2 0%, #1146b8 100%)' }}
+          >
+            {ctaLabel}
           </Link>
 
-          {/* Desktop nav anchors */}
-          <nav aria-label="Main navigation" className="hidden md:block">
-            <ul className="flex items-center gap-6 text-sm" role="list">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors lg:hidden ${text} ${hover} ${focus}`}
+          >
+            {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="mx-auto mt-2 max-w-6xl rounded-3xl border border-white/40 bg-white/80 p-3 shadow-[0_24px_60px_-20px_rgba(6,28,90,0.5)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-[#0b0d14]/80 lg:hidden"
+          >
+            <ul className="flex flex-col">
+              {LINKS.map((l) => (
+                <li key={l.href}>
                   <a
-                    href={link.href}
-                    onClick={(e) => handleAnchor(e, link.href)}
-                    className={`transition-colors ${
-                      scrolled
-                        ? 'text-[var(--forge-muted)] hover:text-[var(--forge-ink)]'
-                        : 'text-white/85 hover:text-white'
-                    }`}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-2xl px-4 py-3 text-lg font-medium text-[#0a2a72] hover:bg-[#1d6fe0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] dark:text-white dark:hover:bg-white/10"
                   >
-                    {link.label}
+                    {l.label}
                   </a>
                 </li>
               ))}
             </ul>
-          </nav>
-
-          {/* Desktop actions */}
-          <div className="hidden md:flex items-center gap-2">
-            <a
-              href="https://github.com/gouthamkulall615-art/PathForge"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="PathForge on GitHub"
-              className={`p-2 rounded-lg transition-colors ${
-                scrolled
-                  ? 'text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
-                  : 'text-white/85 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <GitBranch className="w-4 h-4" strokeWidth={1.5} />
-            </a>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className={`p-2 rounded-lg transition-colors ${
-                scrolled
-                  ? 'text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
-                  : 'text-white/85 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/app')}
-              className={`ml-1 px-4 py-1.5 text-xs font-medium rounded-lg transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 ${
-                scrolled
-                  ? 'bg-[#0A66C2] text-white hover:bg-[#004182] focus-visible:ring-[#0A66C2]'
-                  : 'bg-white text-[#0a2a72] hover:bg-[#eef6ff] focus-visible:ring-white'
-              }`}
-            >
-              {ctaText}
-            </button>
-          </div>
-
-          {/* Mobile: theme + hamburger */}
-          <div className="flex md:hidden items-center gap-1">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className={`p-2 rounded-lg transition-colors ${
-                scrolled ? 'text-[var(--forge-muted)]' : 'text-white/90 hover:text-white'
-              }`}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={mobileOpen}
-              className={`p-2 rounded-lg transition-colors ${
-                scrolled ? 'text-[var(--forge-muted)]' : 'text-white/90 hover:text-white'
-              }`}
-            >
-              <Menu className="w-5 h-5" strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile drawer with Framer Motion */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              key="overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black/50"
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
-            <motion.div
-              key="drawer"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Navigation menu"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'tween', duration: 0.22 }}
-              className="fixed top-0 right-0 bottom-0 w-72 z-50 bg-[var(--forge-canvas)] border-l border-black/[0.08] dark:border-white/[0.08] flex flex-col"
-            >
-              <div className="flex items-center justify-between px-5 h-14 border-b border-black/[0.08] dark:border-white/[0.08]">
-                <span className="text-sm font-semibold text-[var(--forge-ink)]">Menu</span>
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  aria-label="Close menu"
-                  className="p-1.5 rounded-lg text-[var(--forge-muted)]"
-                >
-                  <X className="w-5 h-5" strokeWidth={1.5} />
-                </button>
-              </div>
-              <nav className="flex-1 px-4 py-6 flex flex-col gap-1">
-                {NAV_LINKS.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={(e) => handleAnchor(e, link.href)}
-                    className="px-3 py-2.5 rounded-lg text-sm text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-                <div className="mt-4 pt-4 border-t border-black/[0.08] dark:border-white/[0.08] flex flex-col gap-2">
-                  <a
-                    href="https://github.com/yourusername/pathforge"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-[var(--forge-muted)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
-                  >
-                    <GitBranch className="w-4 h-4" strokeWidth={1.5} />
-                    GitHub
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false)
-                      navigate('/app')
-                    }}
-                    className="mt-1 w-full px-4 py-2.5 text-sm font-medium rounded-lg bg-[#0A66C2] text-white hover:bg-[#004182] transition-colors"
-                  >
-                    {ctaText}
-                  </button>
-                </div>
-              </nav>
-            </motion.div>
-          </>
+            <div className="mt-2 flex items-center gap-2 border-t border-[#cfe2fb] px-1 pt-3 dark:border-white/10">
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-11 items-center gap-2 rounded-full px-4 text-base font-medium text-[#0a2a72] hover:bg-[#1d6fe0]/10 dark:text-white dark:hover:bg-white/10"
+              >
+                <GitBranch className="h-5 w-5" aria-hidden="true" /> GitHub
+              </a>
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="flex h-11 items-center gap-2 rounded-full px-4 text-base font-medium text-[#0a2a72] hover:bg-[#1d6fe0]/10 dark:text-white dark:hover:bg-white/10"
+              >
+                {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+                {isDark ? 'Light' : 'Dark'}
+              </button>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </header>
   )
 }

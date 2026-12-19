@@ -64,7 +64,7 @@ export default function HeatScrub() {
   );
 
   return (
-    <section ref={root} data-state="cold" aria-labelledby="heat-title"
+    <section ref={root} id="the-heat" data-state="cold" aria-labelledby="heat-title"
       className="group relative flex min-h-screen items-center bg-[var(--forge-canvas)] px-6 py-24">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 md:grid-cols-2">
         <div>

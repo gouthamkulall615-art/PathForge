@@ -1,5 +1,9 @@
 import { useEffect } from 'react'
 import { ScrollTrigger } from '../lib/gsapSetup'
+import { useTheme } from '../contexts/ThemeContext'
+import { useAuth } from '../contexts/AuthContext'
+import { useProgress } from '../contexts/ProgressContext'
+import { useProfile } from '../contexts/ProfileContext'
 import LandingNav from '../components/landing/LandingNav'
 import Hero from '../components/landing/Hero'
 import StatsStrip from '../components/landing/StatsStrip'
@@ -13,7 +17,16 @@ import FAQ from '../components/landing/FAQ'
 import FinalCTA from '../components/landing/FinalCTA'
 import Footer from '../components/landing/Footer'
 
+const GITHUB_URL = 'https://github.com/gouthamkulall615-art/PathForge'
+
 export default function Landing() {
+  const { theme, toggleTheme } = useTheme()
+  const { user } = useAuth()
+  const { completed } = useProgress()
+  const { hasProfile } = useProfile()
+
+  const hasPath = Boolean(hasProfile || user?.id || (completed && completed.size > 0))
+
   // Pinned sections in a lazy route: refresh ScrollTrigger after mount and fonts ready
   useEffect(() => {
     ScrollTrigger.refresh()
@@ -28,10 +41,15 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-[var(--forge-canvas)] text-[var(--forge-ink)]">
-      <LandingNav />
+      <LandingNav
+        ctaLabel={hasPath ? 'Continue your path' : 'Start forging'}
+        isDark={theme === 'dark'}
+        onToggleTheme={toggleTheme}
+        githubUrl={GITHUB_URL}
+      />
       <main id="main-content">
         {/* 1. Centered Sky Hero */}
-        <Hero githubUrl="https://github.com/gouthamkulall615-art/PathForge" />
+        <Hero githubUrl={GITHUB_URL} />
 
         {/* 2. Stats Strip */}
         <StatsStrip />
