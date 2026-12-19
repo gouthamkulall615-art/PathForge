@@ -75,10 +75,20 @@ export default function LandingNav() {
             className="flex items-center gap-2.5 group"
             aria-label="PathForge home"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#0A66C2] flex items-center justify-center text-white shrink-0 group-hover:bg-[#004182] transition-colors shadow-sm">
+            <div
+              className={`w-7 h-7 rounded-lg flex items-center justify-center text-white shrink-0 transition-colors shadow-sm ${
+                scrolled
+                  ? 'bg-[#0A66C2] group-hover:bg-[#004182]'
+                  : 'bg-white/15 border border-white/25 group-hover:bg-white/25'
+              }`}
+            >
               <Route className="w-4 h-4" strokeWidth={1.75} />
             </div>
-            <span className="text-sm font-semibold text-[var(--forge-ink)] tracking-tight">
+            <span
+              className={`text-sm font-semibold tracking-tight transition-colors ${
+                scrolled ? 'text-[var(--forge-ink)]' : 'text-white'
+              }`}
+            >
               PathForge
             </span>
           </Link>
@@ -91,7 +101,11 @@ export default function LandingNav() {
                   <a
                     href={link.href}
                     onClick={(e) => handleAnchor(e, link.href)}
-                    className="text-[var(--forge-muted)] hover:text-[var(--forge-ink)] transition-colors"
+                    className={`transition-colors ${
+                      scrolled
+                        ? 'text-[var(--forge-muted)] hover:text-[var(--forge-ink)]'
+                        : 'text-white/85 hover:text-white'
+                    }`}
                   >
                     {link.label}
                   </a>
@@ -103,11 +117,15 @@ export default function LandingNav() {
           {/* Desktop actions */}
           <div className="hidden md:flex items-center gap-2">
             <a
-              href="https://github.com/yourusername/pathforge"
+              href="https://github.com/gouthamkulall615-art/PathForge"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PathForge on GitHub"
-              className="p-2 rounded-lg text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
+              className={`p-2 rounded-lg transition-colors ${
+                scrolled
+                  ? 'text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
+                  : 'text-white/85 hover:text-white hover:bg-white/10'
+              }`}
             >
               <GitBranch className="w-4 h-4" strokeWidth={1.5} />
             </a>
@@ -115,14 +133,22 @@ export default function LandingNav() {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-lg text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
+              className={`p-2 rounded-lg transition-colors ${
+                scrolled
+                  ? 'text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
+                  : 'text-white/85 hover:text-white hover:bg-white/10'
+              }`}
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
             </button>
             <button
               type="button"
               onClick={() => navigate('/app')}
-              className="ml-1 px-4 py-1.5 text-xs font-medium rounded-lg bg-[#0A66C2] text-white hover:bg-[#004182] transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
+              className={`ml-1 px-4 py-1.5 text-xs font-medium rounded-lg transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 ${
+                scrolled
+                  ? 'bg-[#0A66C2] text-white hover:bg-[#004182] focus-visible:ring-[#0A66C2]'
+                  : 'bg-white text-[#0a2a72] hover:bg-[#eef6ff] focus-visible:ring-white'
+              }`}
             >
               {ctaText}
             </button>
@@ -134,7 +160,9 @@ export default function LandingNav() {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-lg text-[var(--forge-muted)]"
+              className={`p-2 rounded-lg transition-colors ${
+                scrolled ? 'text-[var(--forge-muted)]' : 'text-white/90 hover:text-white'
+              }`}
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
             </button>
@@ -143,7 +171,9 @@ export default function LandingNav() {
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
               aria-expanded={mobileOpen}
-              className="p-2 rounded-lg text-[var(--forge-muted)]"
+              className={`p-2 rounded-lg transition-colors ${
+                scrolled ? 'text-[var(--forge-muted)]' : 'text-white/90 hover:text-white'
+              }`}
             >
               <Menu className="w-5 h-5" strokeWidth={1.5} />
             </button>

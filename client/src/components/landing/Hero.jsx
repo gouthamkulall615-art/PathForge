@@ -1,133 +1,158 @@
-import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useTheme } from '../../contexts/ThemeContext'
-import DotGrid from '../reactbits/DotGrid'
-import Magnet from '../reactbits/Magnet'
-import SplitText from '../reactbits/SplitText'
-import ForgeHeroMap from './ForgeHeroMap'
-import { toForgePhases } from '../../lib/forgeLayout'
-import { FIELDS } from '../../data/fields'
-import { ArrowRight, GitBranch } from 'lucide-react'
+// client/src/components/landing/Hero.jsx
+// Centered hero on a layered sky: deep blue at the top, clouds drifting at three depths,
+// a cloud bank at the bottom that melts into the next section.
+//
+// Usage:  <Hero githubUrl="https://github.com/you/pathforge"><ForgeHeroMap /></Hero>
+// The children slot is optional (it renders in a frosted panel over the cloud bank).
 
-export default function Hero() {
-  const navigate = useNavigate()
-  const { theme } = useTheme()
+import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'motion/react'
 
-  // Full Stack track, first 3 phases adapted via toForgePhases
-  const fullstackTrack = useMemo(
-    () => FIELDS.find((f) => f.id === 'fullstack') || FIELDS[0],
-    []
+const _m = motion
+
+/* A cloud is a cluster of soft radial puffs: [left%, top%, width%, height%] */
+const PUFFS = [
+  [0, 38, 34, 62],
+  [18, 16, 38, 84],
+  [40, 0, 40, 100],
+  [62, 14, 36, 86],
+  [80, 36, 30, 64],
+  [30, 50, 48, 50],
+]
+
+function Cloud({ className = '', style, duration = 120, delay = 0, tint = '255,255,255' }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pf-cloud absolute ${className}`}
+      style={{ ...style, animationDuration: `${duration}s`, animationDelay: `${delay}s` }}
+    >
+      {PUFFS.map(([l, t, w, h], i) => (
+        <span
+          key={i}
+          className="absolute block rounded-full"
+          style={{
+            left: `${l}%`,
+            top: `${t}%`,
+            width: `${w}%`,
+            height: `${h}%`,
+            background: `radial-gradient(closest-side, rgba(${tint},0.95) 0%, rgba(${tint},0.7) 45%, rgba(${tint},0) 100%)`,
+          }}
+        />
+      ))}
+    </div>
   )
-  const forgePhases = useMemo(
-    () => toForgePhases(fullstackTrack, 3),
-    [fullstackTrack]
-  )
+}
+
+export default function Hero({
+  children,
+  githubUrl = 'https://github.com/gouthamkulall615-art/PathForge',
+  startTo = '/app',
+}) {
+  const reduce = useReducedMotion()
 
   return (
-    <section
-      id="hero"
-      aria-labelledby="hero-heading"
-      className="relative min-h-[92svh] flex flex-col justify-center pt-24 pb-16 px-4 sm:px-6 overflow-hidden bg-[var(--forge-canvas)]"
-    >
-      {/* Background dot grid with 6% opacity and fade mask */}
-      <DotGrid dotColor="#0A66C2" gap={28} radius={1} opacity={0.06} />
+    <section id="hero" aria-labelledby="hero-heading" className="relative isolate overflow-hidden text-white">
+      <style>{`
+        @keyframes pf-drift {
+          from { transform: translate3d(-6%, 0, 0); }
+          to   { transform: translate3d(6%, 0, 0); }
+        }
+        .pf-cloud { animation: pf-drift 120s ease-in-out infinite alternate; will-change: transform; }
+        @media (prefers-reduced-motion: reduce) { .pf-cloud { animation: none; } }
+      `}</style>
 
+      {/* Sky */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#0A66C2]/[0.05] via-[#0A66C2]/[0.02] to-transparent"
+        className="absolute inset-0 -z-30"
+        style={{
+          background:
+            'linear-gradient(180deg, #0a2a72 0%, #1146b8 22%, #1d6fe0 48%, #5aa6f7 72%, #b9dcff 92%)',
+        }}
+      />
+      {/* Soft sun glow behind the headline */}
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-[18%] -z-20 h-[60vmin] w-[90vmin] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            'radial-gradient(closest-side, rgba(140,195,255,0.55), rgba(140,195,255,0) 70%)',
+        }}
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
-        {/* Left Column: Headline, subhead, CTAs */}
-        <div className="lg:col-span-5 flex flex-col items-start gap-6 text-left">
-          {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md border border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-card)]/80 backdrop-blur-sm">
-            <span className="tabular-nums text-[10px] text-[var(--forge-accent)] tracking-[0.04em] uppercase font-semibold">
-              OPEN-SOURCE ENGINEERING ROADMAPS
-            </span>
-            <span className="w-px h-3 bg-black/10 dark:bg-white/10" />
-            <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] tracking-wide">
-              10 TRACKS · 60+ PHASES
-            </span>
-          </div>
+      {/* Far clouds: small, faint, slow */}
+      <Cloud className="-z-20 left-[8%] top-[14%] h-24 w-64 opacity-40" duration={200} />
+      <Cloud className="-z-20 right-[6%] top-[20%] h-20 w-56 opacity-35" duration={240} delay={-60} />
+      <Cloud className="-z-20 left-[44%] top-[7%] h-16 w-44 opacity-30" duration={260} delay={-120} />
 
-          {/* H1 with SplitText */}
+      {/* Mid clouds: flank the headline */}
+      <Cloud className="-z-10 -left-[6%] top-[40%] h-44 w-[34rem] opacity-80" duration={150} />
+      <Cloud className="-z-10 -right-[8%] top-[34%] h-48 w-[38rem] opacity-80" duration={170} delay={-40} />
+
+      {/* Content */}
+      <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col items-center px-6 pb-40 pt-[22vh] text-center sm:pt-[24vh]">
+        <motion.div
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, ease: 'easeOut' }}
+          className="flex flex-col items-center"
+        >
           <h1
             id="hero-heading"
-            className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[var(--forge-ink)] leading-[1.1]"
+            className="font-display max-w-5xl text-balance font-bold"
+            style={{
+              fontFamily: "var(--font-display, 'Bricolage Grotesque'), ui-sans-serif, system-ui, sans-serif",
+              fontSize: 'clamp(3.25rem, 9.5vw, 8rem)',
+              lineHeight: 0.95,
+              letterSpacing: '-0.035em',
+              textShadow: '0 2px 40px rgba(6,28,90,0.35)',
+            }}
           >
-            <SplitText
-              text="Forge your engineering path."
-              delay={0.1}
-              duration={0.65}
-              y={20}
-            />
+            Forge your engineering path.
           </h1>
 
-          {/* Subhead: deterministic roadmap built from a skill check, not a template */}
-          <p className="text-base sm:text-lg text-[var(--forge-muted)] leading-relaxed max-w-md">
-            Deterministic, personalized roadmaps generated from an engineering skill check—not a generic template.
-            Track every milestone from Cold to Forged with free, verified resources.
+          <p className="mt-8 max-w-xl text-pretty text-lg leading-relaxed text-white/90 sm:text-xl">
+            Take a short skill check and get a roadmap built around what you already know,
+            with free videos and docs for every step.
           </p>
 
-          {/* CTAs */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Magnet strength={0.25}>
-              <button
-                type="button"
-                onClick={() => navigate('/app')}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#0A66C2] text-white text-sm font-medium hover:bg-[#004182] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2] focus-visible:outline-offset-2 shadow-sm"
-              >
-                Start forging your path
-                <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-            </Magnet>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to={startTo}
+              className="rounded-full bg-white px-8 py-4 text-base font-semibold text-[#0a2a72] shadow-[0_10px_30px_-8px_rgba(6,28,90,0.5)] transition hover:bg-[#eef6ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1146b8]"
+            >
+              Start forging
+            </Link>
             <a
-              href="https://github.com/yourusername/pathforge"
+              href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] text-sm font-medium text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors"
+              className="rounded-full border border-white/45 bg-white/10 px-8 py-4 text-base font-medium text-white backdrop-blur-md transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1146b8]"
             >
-              <GitBranch className="w-4 h-4" strokeWidth={1.5} />
               View on GitHub
             </a>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Right Column: ForgeHeroMap with engineering drawing annotations */}
-        <div className="lg:col-span-7">
-          <div className="relative rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-card)]/70 backdrop-blur-md p-4 sm:p-6 shadow-sm">
-            {/* Top Drawing Callouts */}
-            <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.06] pb-3 mb-4 font-medium tabular-nums text-[10px] text-[var(--forge-muted)]" aria-hidden="true">
-              <span className="text-[var(--forge-accent)] font-semibold uppercase tracking-wider">
-                TOPOLOGY · FULL STACK MAP
-              </span>
-              <span className="tabular-nums">
-                EST. DURATION · 18 WEEKS
-              </span>
-            </div>
-
-            {/* The Hard Animation Core: ForgeHeroMap */}
-            <ForgeHeroMap phases={forgePhases} themeKey={theme} />
-
-            {/* Engineering Annotations Callouts */}
-            <div className="mt-4 pt-3 border-t border-black/[0.06] dark:border-white/[0.06] grid grid-cols-3 gap-2 font-medium tabular-nums text-[10px] text-[var(--forge-muted)]" aria-hidden="true">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[var(--forge-accent)] font-semibold">PHASE 01</span>
-                <span className="truncate">Web Foundations · 4w</span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[var(--forge-heat)] font-semibold">PHASE 02</span>
-                <span className="truncate">Async JS · 6-8w</span>
-              </div>
-              <div className="flex flex-col gap-0.5 text-right">
-                <span className="text-[var(--forge-ink)] font-semibold">FINISH DATE</span>
-                <span>14 Mar 2027</span>
-              </div>
-            </div>
+        {children && (
+          <div className="relative z-20 mt-20 w-full max-w-5xl rounded-3xl border border-white/50 bg-white/75 p-4 shadow-[0_40px_90px_-24px_rgba(6,28,90,0.55)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b0d14]/75 sm:p-6">
+            {children}
           </div>
-        </div>
+        )}
       </div>
+
+      {/* Front cloud bank: sits on the bottom edge and blends into the page */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[34vh]">
+        <Cloud className="-left-[10%] bottom-[-18%] h-[75%] w-[55%]" duration={110} tint="244,249,255" />
+        <Cloud className="left-[22%] bottom-[-26%] h-[85%] w-[60%]" duration={130} delay={-30} tint="255,255,255" />
+        <Cloud className="right-[-8%] bottom-[-20%] h-[80%] w-[58%]" duration={120} delay={-70} tint="244,249,255" />
+        <Cloud className="left-[48%] bottom-[-30%] h-[70%] w-[50%]" duration={150} delay={-10} tint="255,255,255" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-b from-transparent to-[#f5f7fa] dark:to-[#0b0d14]"
+      />
     </section>
   )
 }

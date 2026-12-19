@@ -30,8 +30,8 @@ export default function Landing() {
     <div className="min-h-screen bg-[var(--forge-canvas)] text-[var(--forge-ink)]">
       <LandingNav />
       <main id="main-content">
-        {/* 1. Hero with ForgeHeroMap */}
-        <Hero />
+        {/* 1. Centered Sky Hero */}
+        <Hero githubUrl="https://github.com/gouthamkulall615-art/PathForge" />
 
         {/* 2. Stats Strip */}
         <StatsStrip />
