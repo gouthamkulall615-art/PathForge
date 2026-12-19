@@ -72,7 +72,7 @@ export default function ShareCard({
         height: `${dims.height}px`,
         backgroundColor: '#0b0d14',
         color: '#eef0f5',
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
         position: 'relative',
         overflow: 'hidden',
         display: 'flex',
@@ -136,9 +136,9 @@ export default function ShareCard({
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+            fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
             fontSize: '13px',
-            letterSpacing: '0.08em',
+            letterSpacing: '0.04em',
             color: '#8a93a6',
           }}
         >
@@ -167,7 +167,7 @@ export default function ShareCard({
                 borderRadius: '8px',
                 backgroundColor: 'rgba(224, 160, 58, 0.12)',
                 border: '1px solid rgba(224, 160, 58, 0.35)',
-                fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                 fontSize: '13px',
                 fontWeight: 600,
                 color: '#e0a03a',
@@ -187,10 +187,10 @@ export default function ShareCard({
               borderRadius: '8px',
               backgroundColor: isFullyForged ? 'rgba(10, 102, 194, 0.22)' : '#11141c',
               border: `1px solid ${isFullyForged ? '#0A66C2' : 'rgba(255, 255, 255, 0.12)'}`,
-              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
               fontSize: '12px',
               fontWeight: 600,
-              letterSpacing: '0.06em',
+              letterSpacing: '0.04em',
               color: isFullyForged ? '#7cb8f7' : '#cbd5e1',
             }}
           >
@@ -234,9 +234,9 @@ export default function ShareCard({
             <div>
               <div
                 style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                   fontSize: '12px',
-                  letterSpacing: '0.1em',
+                  letterSpacing: '0.04em',
                   color: '#4da3ff',
                   textTransform: 'uppercase',
                   marginBottom: '6px',
@@ -246,6 +246,7 @@ export default function ShareCard({
               </div>
               <h2
                 style={{
+                  fontFamily: "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif",
                   margin: 0,
                   fontSize: isSquare ? '48px' : '42px',
                   fontWeight: 700,
@@ -291,9 +292,9 @@ export default function ShareCard({
             >
               <div
                 style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                   fontSize: '12px',
-                  letterSpacing: '0.08em',
+                  letterSpacing: '0.04em',
                   color: '#8a93a6',
                   marginBottom: '8px',
                 }}
@@ -302,7 +303,7 @@ export default function ShareCard({
               </div>
               <div
                 style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                   fontSize: '46px',
                   fontWeight: 700,
                   lineHeight: 1,
@@ -325,9 +326,9 @@ export default function ShareCard({
             >
               <div
                 style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                   fontSize: '12px',
-                  letterSpacing: '0.08em',
+                  letterSpacing: '0.04em',
                   color: '#8a93a6',
                   marginBottom: '8px',
                 }}
@@ -336,7 +337,7 @@ export default function ShareCard({
               </div>
               <div
                 style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                   fontSize: '46px',
                   fontWeight: 700,
                   lineHeight: 1,
@@ -361,9 +362,9 @@ export default function ShareCard({
             >
               <div
                 style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                   fontSize: '12px',
-                  letterSpacing: '0.08em',
+                  letterSpacing: '0.04em',
                   color: '#8a93a6',
                   marginBottom: '8px',
                 }}
@@ -372,7 +373,7 @@ export default function ShareCard({
               </div>
               <div
                 style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                   fontSize: '46px',
                   fontWeight: 700,
                   lineHeight: 1,
@@ -403,7 +404,7 @@ export default function ShareCard({
           >
             <div
               style={{
-                fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                 fontSize: '72px',
                 fontWeight: 700,
                 lineHeight: 0.95,
@@ -421,7 +422,7 @@ export default function ShareCard({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
-                fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                 fontSize: '13px',
                 color: '#8a93a6',
                 fontVariantNumeric: 'tabular-nums',
@@ -461,11 +462,11 @@ export default function ShareCard({
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '10px',
-              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
               fontSize: '12px',
             }}
           >
-            <span style={{ color: '#cbd5e1', letterSpacing: '0.06em', fontWeight: 600 }}>
+            <span style={{ color: '#cbd5e1', letterSpacing: '0.04em', fontWeight: 600 }}>
               FORGE HEAT PROGRESSION
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: '#8a93a6' }}>
@@ -520,7 +521,7 @@ export default function ShareCard({
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '12px',
-              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
               fontSize: '12px',
               color: '#8a93a6',
             }}
@@ -567,7 +568,7 @@ export default function ShareCard({
                   >
                     <span
                       style={{
-                        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                        fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                         fontSize: '11px',
                         fontWeight: 600,
                         color: hs.indexColor,
@@ -631,7 +632,7 @@ export default function ShareCard({
                     <div
                       style={{
                         marginTop: '4px',
-                        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                        fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                         fontSize: '11px',
                         color: hs.badgeText,
                         textTransform: 'uppercase',
@@ -675,12 +676,12 @@ export default function ShareCard({
             <Route style={{ width: '18px', height: '18px' }} strokeWidth={1.8} />
           </div>
           <div>
-            <div style={{ fontSize: '16px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.01em' }}>
+            <div style={{ fontFamily: "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif", fontSize: '16px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.01em' }}>
               PathForge
             </div>
             <div
               style={{
-                fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
                 fontSize: '11px',
                 color: '#8a93a6',
               }}
@@ -695,7 +696,7 @@ export default function ShareCard({
             display: 'flex',
             alignItems: 'center',
             gap: '14px',
-            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
             fontSize: '13px',
             color: '#cbd5e1',
           }}

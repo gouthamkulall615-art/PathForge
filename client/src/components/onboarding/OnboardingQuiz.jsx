@@ -332,10 +332,10 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
           <Compass className="h-6 w-6" strokeWidth={1.5} />
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+        <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
           Calibrating personalized path
         </h2>
-        <p className="mt-2 text-xs font-mono text-[#6b7487] dark:text-[#7a8296] max-w-sm h-5">
+        <p className="mt-2 text-xs font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296] max-w-sm h-5">
           {forgingPhaseText}
         </p>
 
@@ -361,7 +361,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="text-xs font-mono text-[#6b7487] dark:text-[#7a8296] hidden sm:inline tabular-nums">
+            <span className="text-xs font-medium text-[#6b7487] dark:text-[#7a8296] hidden sm:inline tabular-nums">
               Step {step} of 6
             </span>
             {onSkip && (
@@ -395,13 +395,13 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
             {!recommendedTracks ? (
               <div className="space-y-6">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-mono bg-[#0A66C2]/10 text-[#0A66C2] mb-3 border border-[#0A66C2]/20">
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium tabular-nums tracking-[0.04em] bg-[#0A66C2]/10 text-[#0A66C2] mb-3 border border-[#0A66C2]/20">
                     Track discovery ({interestIdx + 1}/4)
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                  <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                     {INTEREST_QUESTIONS[interestIdx]?.prompt}
                   </h2>
-                  <p className="mt-1.5 text-xs text-[#6b7487] dark:text-[#7a8296] font-mono">
+                  <p className="mt-1.5 text-xs text-[#6b7487] dark:text-[#7a8296] font-medium tabular-nums">
                     Press 1–4 on your keyboard or select below.
                   </p>
                 </div>
@@ -414,7 +414,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                       onClick={() => handleInterestChoice(opt.weights)}
                       className="group flex items-start gap-3.5 p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#11141c] hover:border-black/20 dark:hover:border-white/20 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
                     >
-                      <span className="flex-shrink-0 flex items-center justify-center h-6 w-6 rounded-md bg-black/[0.04] dark:bg-[#1a1e28] text-xs font-mono font-medium text-[#6b7487] dark:text-[#7a8296] group-hover:bg-[#0A66C2] group-hover:text-white transition-colors">
+                      <span className="flex-shrink-0 flex items-center justify-center h-6 w-6 rounded-md bg-black/[0.04] dark:bg-[#1a1e28] text-xs tabular-nums tracking-[0.04em] font-medium text-[#6b7487] dark:text-[#7a8296] group-hover:bg-[#0A66C2] group-hover:text-white transition-colors">
                         {idx + 1}
                       </span>
                       <span className="text-sm text-[#111827] dark:text-[#eef0f5] font-medium leading-relaxed">
@@ -430,7 +430,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                   <Check className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                  <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                     Recommended career tracks
                   </h2>
                   <p className="mt-1.5 text-xs text-[#6b7487] dark:text-[#7a8296] max-w-md mx-auto">
@@ -444,12 +444,12 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                       key={field.id}
                       className="p-4 rounded-xl border border-[#0A66C2] bg-black/[0.02] dark:bg-[#1a1e28]"
                     >
-                      <span className="inline-block text-[11px] font-mono font-medium text-[#0A66C2] uppercase tracking-wider mb-2">
+                      <span className="inline-block text-[11px] tabular-nums font-medium text-[#0A66C2] uppercase tracking-[0.04em] mb-2">
                         Primary Track
                       </span>
                       <div className="flex items-center gap-2.5">
                         <FieldIcon fieldId={field.id} className="h-5 w-5 text-[#0A66C2]" />
-                        <h3 className="font-medium text-base text-[#111827] dark:text-[#eef0f5]">{field.name}</h3>
+                        <h3 className="font-display font-medium text-base text-[#111827] dark:text-[#eef0f5]">{field.name}</h3>
                       </div>
                       <p className="mt-2 text-xs text-[#6b7487] dark:text-[#7a8296] line-clamp-2">
                         {field.desc}
@@ -463,12 +463,12 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                         key={field.id}
                         className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#11141c]"
                       >
-                        <span className="inline-block text-[11px] font-mono font-medium text-[#6b7487] dark:text-[#7a8296] uppercase tracking-wider mb-2">
+                        <span className="inline-block text-[11px] tabular-nums font-medium text-[#6b7487] dark:text-[#7a8296] uppercase tracking-[0.04em] mb-2">
                           Secondary Track
                         </span>
                         <div className="flex items-center gap-2.5">
                           <FieldIcon fieldId={field.id} className="h-5 w-5 text-[#6b7487] dark:text-[#7a8296]" />
-                          <h3 className="font-medium text-base text-[#111827] dark:text-[#eef0f5]">{field.name}</h3>
+                          <h3 className="font-display font-medium text-base text-[#111827] dark:text-[#eef0f5]">{field.name}</h3>
                         </div>
                         <p className="mt-2 text-xs text-[#6b7487] dark:text-[#7a8296] line-clamp-2">
                           {field.desc}
@@ -506,7 +506,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
             {step === 1 && (
               <div className="space-y-6">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                  <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                     Select career track
                   </h1>
                   <p className="mt-1.5 text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8]">
@@ -551,12 +551,12 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                           </div>
 
                           {isPrimary && (
-                            <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-md bg-[#0A66C2] text-white uppercase tracking-wider">
+                            <span className="text-[10px] tabular-nums font-medium px-1.5 py-0.5 rounded-md bg-[#0A66C2] text-white uppercase tracking-[0.04em]">
                               Primary
                             </span>
                           )}
                           {isSecondary && (
-                            <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-md bg-black/[0.06] dark:bg-[#1a1e28] text-[#4b5565] dark:text-[#a3a9b8] uppercase tracking-wider">
+                            <span className="text-[10px] tabular-nums font-medium px-1.5 py-0.5 rounded-md bg-black/[0.06] dark:bg-[#1a1e28] text-[#4b5565] dark:text-[#a3a9b8] uppercase tracking-[0.04em]">
                               Secondary
                             </span>
                           )}
@@ -604,7 +604,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
             {step === 2 && (
               <div className="space-y-6">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                  <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                     Current experience in {FIELDS.find((f) => f.id === answers.primaryFieldId)?.name}
                   </h1>
                   <p className="mt-1.5 text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8]">
@@ -652,7 +652,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                         }`}
                       >
                         <div
-                          className={`flex-shrink-0 flex items-center justify-center h-6 w-6 rounded-md font-mono text-xs font-medium transition-colors ${
+                          className={`flex-shrink-0 flex items-center justify-center h-6 w-6 rounded-md tabular-nums tracking-[0.04em] text-xs font-medium transition-colors ${
                             isSelected
                               ? 'bg-[#0A66C2] text-white'
                               : 'bg-black/[0.04] dark:bg-[#1a1e28] text-[#6b7487] dark:text-[#7a8296]'
@@ -665,7 +665,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                             <span className="font-medium text-base text-[#111827] dark:text-[#eef0f5]">
                               {lvl.title}
                             </span>
-                            <span className="text-[11px] font-mono text-[#6b7487] dark:text-[#7a8296]">
+                            <span className="text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
                               {lvl.badge}
                             </span>
                           </div>
@@ -685,10 +685,10 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
               <div className="space-y-6">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono font-medium text-[#0A66C2] uppercase tracking-wider">
+                    <span className="text-xs tabular-nums font-medium text-[#0A66C2] uppercase tracking-[0.04em]">
                       Quick Skill Check
                     </span>
-                    <span className="text-xs font-mono text-[#6b7487] dark:text-[#7a8296] tabular-nums">
+                    <span className="text-xs font-medium text-[#6b7487] dark:text-[#7a8296] tabular-nums">
                       Question {skillQuestionIdx + 1} of {currentSkillQuestions.length}
                     </span>
                   </div>
@@ -696,19 +696,19 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                   {currentSkillQuestions[skillQuestionIdx] && (
                     <>
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-[#1a1e28] text-[#4b5565] dark:text-[#a3a9b8] border border-black/[0.04] dark:border-white/[0.04]">
+                        <span className="text-xs font-medium tabular-nums tracking-[0.04em] px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-[#1a1e28] text-[#4b5565] dark:text-[#a3a9b8] border border-black/[0.04] dark:border-white/[0.04]">
                           {currentSkillQuestions[skillQuestionIdx].concept}
                         </span>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#0A66C2]/10 text-[#0A66C2] capitalize border border-[#0A66C2]/20">
+                        <span className="text-[11px] font-medium tabular-nums tracking-[0.04em] px-2 py-0.5 rounded-md bg-[#0A66C2]/10 text-[#0A66C2] capitalize border border-[#0A66C2]/20">
                           {currentSkillQuestions[skillQuestionIdx].difficulty}
                         </span>
                       </div>
-                      <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                      <h2 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                         {currentSkillQuestions[skillQuestionIdx].question}
                       </h2>
                     </>
                   )}
-                  <p className="mt-1.5 text-xs font-mono text-[#6b7487] dark:text-[#7a8296]">
+                  <p className="mt-1.5 text-xs font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
                     Press 1–4 on your keyboard or select your answer below.
                   </p>
                 </div>
@@ -731,7 +731,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                           }`}
                         >
                           <span
-                            className={`flex-shrink-0 flex items-center justify-center h-6 w-6 rounded-md font-mono text-xs font-medium transition-colors ${
+                            className={`flex-shrink-0 flex items-center justify-center h-6 w-6 rounded-md tabular-nums tracking-[0.04em] text-xs font-medium transition-colors ${
                               isChosen
                                 ? 'bg-[#0A66C2] text-white'
                                 : 'bg-black/[0.04] dark:bg-[#1a1e28] text-[#6b7487] dark:text-[#7a8296] group-hover:bg-[#0A66C2] group-hover:text-white'
@@ -754,7 +754,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
             {step === 4 && (
               <div className="space-y-8">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                  <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                     Time dedication
                   </h1>
                   <p className="mt-1.5 text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8]">
@@ -764,7 +764,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
 
                 {/* Sub-section: Weekly Hours */}
                 <div className="space-y-3">
-                  <label className="block text-xs font-mono font-medium uppercase tracking-wider text-[#6b7487] dark:text-[#7a8296]">
+                  <label className="block text-xs tabular-nums font-medium uppercase tracking-[0.04em] text-[#6b7487] dark:text-[#7a8296]">
                     Weekly commitment
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -803,7 +803,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
 
                 {/* Sub-section: Target Timeframe */}
                 <div className="space-y-3">
-                  <label className="block text-xs font-mono font-medium uppercase tracking-wider text-[#6b7487] dark:text-[#7a8296]">
+                  <label className="block text-xs tabular-nums font-medium uppercase tracking-[0.04em] text-[#6b7487] dark:text-[#7a8296]">
                     Target completion horizon
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -828,7 +828,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
                           <span className="font-medium text-sm text-[#111827] dark:text-[#eef0f5] block">
                             {item.label}
                           </span>
-                          <span className="text-xs font-mono text-[#6b7487] dark:text-[#7a8296]">
+                          <span className="text-xs font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
                             {item.sub}
                           </span>
                         </button>
@@ -843,7 +843,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
             {step === 5 && (
               <div className="space-y-6">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                  <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                     Learning format preference
                   </h1>
                   <p className="mt-1.5 text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8]">
@@ -913,7 +913,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
             {step === 6 && (
               <div className="space-y-6">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+                  <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
                     Primary objective
                   </h1>
                   <p className="mt-1.5 text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8]">
@@ -1004,7 +1004,7 @@ export default function OnboardingQuiz({ onComplete, onSkip }) {
               </button>
 
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono text-[#6b7487] dark:text-[#7a8296] hidden sm:inline">
+                <span className="text-xs font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296] hidden sm:inline">
                   Press Enter ↵
                 </span>
                 <button

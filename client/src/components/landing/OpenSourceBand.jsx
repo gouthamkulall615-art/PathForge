@@ -21,14 +21,14 @@ export default function OpenSourceBand() {
         {/* Copy */}
         <div className="flex-1 text-center sm:text-left">
           <div className="flex items-center justify-center sm:justify-start gap-2 mb-2">
-            <span className="font-mono text-xs text-[var(--forge-accent)] uppercase tracking-widest font-semibold">
+            <span className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] font-semibold">
               Open Source &amp; Built in the Open
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           </div>
           <h2
             id="oss-heading"
-            className="text-xl sm:text-3xl font-bold text-[var(--forge-ink)] tracking-tight mb-2"
+            className="font-display text-xl sm:text-3xl font-bold text-[var(--forge-ink)] tracking-tight mb-2"
           >
             Built for developers, by developers.
           </h2>
@@ -41,7 +41,7 @@ export default function OpenSourceBand() {
             {TECH.map((t) => (
               <span
                 key={t}
-                className="font-mono text-[10px] px-2 py-1 rounded border border-black/[0.08] dark:border-white/[0.08] text-[var(--forge-muted)] bg-[var(--forge-raised)]"
+                className="font-medium tabular-nums tracking-[0.04em] text-[10px] px-2 py-1 rounded border border-black/[0.08] dark:border-white/[0.08] text-[var(--forge-muted)] bg-[var(--forge-raised)]"
               >
                 {t}
               </span>
@@ -61,7 +61,7 @@ export default function OpenSourceBand() {
             <GitBranch className="w-5 h-5 text-[var(--forge-accent)]" strokeWidth={1.75} />
             <div className="text-left">
               <div className="text-sm font-semibold text-[var(--forge-ink)]">Star on GitHub</div>
-              <div className="text-xs text-[var(--forge-muted)] font-mono">pathforge / core</div>
+              <div className="text-xs text-[var(--forge-muted)] font-medium tabular-nums">pathforge / core</div>
             </div>
             <ExternalLink
               className="w-3.5 h-3.5 text-[var(--forge-muted)] group-hover:text-[var(--forge-accent)] transition-colors ml-2"
@@ -69,7 +69,7 @@ export default function OpenSourceBand() {
             />
           </a>
 
-          <div className="text-center font-mono text-[10px] text-[var(--forge-muted)] flex items-center justify-center gap-1">
+          <div className="text-center font-medium tabular-nums text-[10px] text-[var(--forge-muted)] flex items-center justify-center gap-1">
             <Heart className="w-3 h-3 text-[var(--forge-accent)]" fill="currentColor" />
             <span>Contributions welcome via Pull Request</span>
           </div>

@@ -27,7 +27,7 @@ export default function StatsStrip() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x divide-black/[0.08] dark:divide-white/[0.08]">
         {STATS.map((s) => (
           <div key={s.label} className="flex flex-col items-center gap-1 text-center md:px-8">
-            <span className="text-3xl font-bold text-[var(--forge-ink)] font-mono tabular-nums">
+            <span className="text-3xl font-bold text-[var(--forge-ink)] tabular-nums">
               <CountUp end={s.end} suffix={s.suffix} duration={1600} />
             </span>
             <span className="text-xs text-[var(--forge-muted)] tracking-wide">

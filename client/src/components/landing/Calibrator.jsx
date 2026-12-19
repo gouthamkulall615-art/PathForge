@@ -89,12 +89,12 @@ export default function Calibrator() {
       <div className="max-w-5xl mx-auto">
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-xs text-[var(--forge-accent)] uppercase tracking-widest mb-2 font-semibold">
+            <p className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] mb-2 font-semibold">
               Interactive Calibrator
             </p>
             <h2
               id="calibrator-title"
-              className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--forge-ink)]"
+              className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[var(--forge-ink)]"
             >
               Test out what you know. Recalibrate in real time.
             </h2>
@@ -106,7 +106,7 @@ export default function Calibrator() {
 
           {/* Weekly Hours Segmented Control */}
           <div className="flex flex-col gap-2 shrink-0">
-            <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider">
+            <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em]">
               Study Pace Commitment
             </span>
             <div className="flex p-1 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-card)] relative">
@@ -117,7 +117,7 @@ export default function Calibrator() {
                     key={h}
                     type="button"
                     onClick={() => setHoursPerWeek(h)}
-                    className={`relative px-3.5 py-1.5 text-xs font-mono font-medium rounded-lg transition-colors z-10 ${
+                    className={`relative px-3.5 py-1.5 text-xs tabular-nums tracking-[0.04em] font-medium rounded-lg transition-colors z-10 ${
                       active ? 'text-white' : 'text-[var(--forge-muted)] hover:text-[var(--forge-ink)]'
                     }`}
                   >
@@ -141,32 +141,32 @@ export default function Calibrator() {
           {/* Header Strip with Metrics */}
           <div className="px-6 py-4 border-b border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-raised)]/60 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs font-semibold text-[var(--forge-ink)] uppercase tracking-wider">
+              <span className="tabular-nums text-xs font-semibold text-[var(--forge-ink)] uppercase tracking-[0.04em]">
                 {track.name} Track
               </span>
               <span className="w-px h-3.5 bg-black/10 dark:bg-white/10" />
-              <span className="font-mono text-xs text-[var(--forge-muted)]">
+              <span className="font-medium tabular-nums text-xs text-[var(--forge-muted)]">
                 {knownPhases.size} of {phases.length} phases mastered
               </span>
             </div>
 
             <div className="flex items-center gap-6">
               <div className="text-right">
-                <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider block">
+                <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em] block">
                   Remaining Study
                 </span>
                 <span
                   ref={hoursRef}
-                  className="font-mono text-xs sm:text-sm font-semibold text-[var(--forge-accent)] tabular-nums"
+                  className=" text-xs sm:text-sm font-semibold text-[var(--forge-accent)] tabular-nums"
                 >
                   {totalHours} hrs
                 </span>
               </div>
               <div className="text-right border-l border-black/10 dark:border-white/10 pl-6">
-                <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider block">
+                <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em] block">
                   Projected Finish
                 </span>
-                <span className="font-mono text-xs sm:text-sm font-semibold text-[var(--forge-ink)] tabular-nums flex items-center gap-1.5">
+                <span className=" text-xs sm:text-sm font-semibold text-[var(--forge-ink)] tabular-nums flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[var(--forge-accent)]" />
                   {finishDateStr}
                 </span>
@@ -185,23 +185,23 @@ export default function Calibrator() {
                   className="py-4 first:pt-0 last:pb-0 flex flex-col md:flex-row md:items-center justify-between gap-4 group"
                 >
                   <div className="flex items-start gap-4">
-                    <span className="font-mono text-xs text-[var(--forge-muted)] w-6 shrink-0 pt-1">
+                    <span className="font-medium tabular-nums text-xs text-[var(--forge-muted)] w-6 shrink-0 pt-1">
                       0{idx + 1}
                     </span>
 
                     <div>
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h3 className="text-sm font-semibold text-[var(--forge-ink)]">
+                        <h3 className="font-display text-sm font-semibold text-[var(--forge-ink)]">
                           {phase.name}
                         </h3>
 
                         {isMastered ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded bg-[#0A66C2] text-white font-medium">
+                          <span className="inline-flex items-center gap-1 tabular-nums tracking-[0.04em] text-[10px] px-2 py-0.5 rounded bg-[#0A66C2] text-white font-medium">
                             <CheckCircle2 className="w-3 h-3" />
                             mastered
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded border border-[var(--forge-accent)] text-[var(--forge-accent)] font-medium">
+                          <span className="inline-flex items-center gap-1 tabular-nums tracking-[0.04em] text-[10px] px-2 py-0.5 rounded border border-[var(--forge-accent)] text-[var(--forge-accent)] font-medium">
                             <Clock className="w-3 h-3" />
                             scheduled · {phase.duration}
                           </span>
@@ -236,7 +236,7 @@ export default function Calibrator() {
                     <button
                       type="button"
                       onClick={() => togglePhase(phase.id)}
-                      className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-mono transition-all ${
+                      className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-medium tabular-nums tracking-[0.04em] transition-all ${
                         isMastered
                           ? 'border-[#0A66C2]/40 bg-[#0A66C2]/10 text-[var(--forge-accent)] font-medium'
                           : 'border-black/[0.08] dark:border-white/[0.08] text-[var(--forge-muted)] hover:text-[var(--forge-ink)] hover:bg-black/[0.02] dark:hover:bg-white/[0.02]'

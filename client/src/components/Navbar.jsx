@@ -105,7 +105,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                   <span className="text-base font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight">
                     PathForge
                   </span>
-                  <span className="hidden sm:inline-block text-[11px] font-mono text-[#6b7487] dark:text-[#7a8296]">
+                  <span className="hidden sm:inline-block text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
                     roadmaps
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-7 h-7 rounded-full bg-[#0A66C2]/15 text-[#0A66C2] flex items-center justify-center font-mono text-[11px] font-medium border border-[#0A66C2]/20">
+                      <div className="w-7 h-7 rounded-full bg-[#0A66C2]/15 text-[#0A66C2] flex items-center justify-center tabular-nums tracking-[0.04em] text-[11px] font-medium border border-[#0A66C2]/20">
                         {getInitials(user.name)}
                       </div>
                     )}
@@ -168,7 +168,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                         <p className="text-xs font-semibold text-[#111827] dark:text-[#eef0f5] truncate">
                           {user.name}
                         </p>
-                        <p className="text-[11px] font-mono text-[#6b7487] dark:text-[#7a8296] truncate mt-0.5">
+                        <p className="text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296] truncate mt-0.5">
                           {user.email}
                         </p>
                       </div>
@@ -322,7 +322,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-8 h-8 rounded-full bg-[#0A66C2]/15 text-[#0A66C2] flex items-center justify-center font-mono text-xs font-medium border border-[#0A66C2]/20">
+                      <div className="w-8 h-8 rounded-full bg-[#0A66C2]/15 text-[#0A66C2] flex items-center justify-center tabular-nums tracking-[0.04em] text-xs font-medium border border-[#0A66C2]/20">
                         {getInitials(user.name)}
                       </div>
                     )}
@@ -330,7 +330,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                       <p className="text-xs font-semibold text-[#111827] dark:text-[#eef0f5] truncate">
                         {user.name}
                       </p>
-                      <p className="text-[11px] font-mono text-[#6b7487] dark:text-[#7a8296] truncate">
+                      <p className="text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296] truncate">
                         {user.email}
                       </p>
                     </div>
@@ -376,7 +376,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                 className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#4b5565] dark:text-[#a3a9b8] hover:bg-black/[0.02] dark:hover:bg-white/[0.03] rounded-md"
               >
                 <span>Theme</span>
-                <span className="font-mono">{theme === 'dark' ? 'Dark' : 'Light'}</span>
+                <span className="font-medium tabular-nums">{theme === 'dark' ? 'Dark' : 'Light'}</span>
               </button>
             </div>
           </div>

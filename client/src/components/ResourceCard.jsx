@@ -25,7 +25,7 @@ const SENTIMENT_DOT = {
 
 /**
  * Renders a single curated resource card with optional "Top recommendation" badge,
- * publishedYear, "older" badge, version/scope note, and expandable community review chip.
+ * publishedYear, version/scope note, and expandable community review chip.
  */
 export default function ResourceCard({ resource, searchQuery = '' }) {
   const [reviewOpen, setReviewOpen] = useState(false)
@@ -37,8 +37,6 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
   const isOverview = resource.type === 'overview'
   const isRecommended = resource.recommended === true
   const hasYear = typeof resource.publishedYear === 'number'
-  const currentYear = new Date().getFullYear()
-  const isOlder = hasYear && currentYear - resource.publishedYear > 3
   const review = resource.review || null
 
   const dotClass = review ? SENTIMENT_DOT[review.sentiment] || SENTIMENT_DOT.mixed : ''
@@ -80,22 +78,17 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
             {(hasMetaRow || showRecommendedReason || resource.note) && (
               <div className="mt-1 space-y-1">
                 {hasMetaRow && (
-                  <div className="flex items-center gap-1.5 flex-wrap font-mono text-[10px] text-[#6b7487] dark:text-[#7a8296]">
+                  <div className="flex items-center gap-1.5 flex-wrap font-medium tabular-nums text-[10px] text-[#6b7487] dark:text-[#7a8296]">
                     {isRecommended && (
                       <span
                         title={resource.recommendedReason || 'Top community-reviewed pick'}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[10px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/25"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded tabular-nums tracking-[0.04em] text-[10px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/25"
                       >
                         <Award className="h-3 w-3" strokeWidth={1.75} />
                         <span>Top recommendation</span>
                       </span>
                     )}
                     {hasYear && <span>{resource.publishedYear}</span>}
-                    {isOlder && (
-                      <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                        older
-                      </span>
-                    )}
                     {isOverview && (
                       <span className="px-1.5 py-0.2 rounded bg-black/[0.04] dark:bg-white/[0.06] text-[#4b5565] dark:text-[#a3a9b8] border border-black/[0.06] dark:border-white/[0.08]">
                         overview
@@ -193,7 +186,7 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
               )}
 
               {(review.sources?.length > 0 || review.checkedOn) && (
-                <div className="flex items-center justify-between gap-2 flex-wrap pt-1 font-mono text-[10px] text-[#6b7487] dark:text-[#7a8296]">
+                <div className="flex items-center justify-between gap-2 flex-wrap pt-1 font-medium tabular-nums text-[10px] text-[#6b7487] dark:text-[#7a8296]">
                   {review.sources?.length > 0 && (
                     <div className="flex items-center gap-2 flex-wrap">
                       {review.sources.map((src, idx) => (

@@ -81,14 +81,14 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
             <div className="w-9 h-9 rounded-lg bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15 flex items-center justify-center text-[#0A66C2]">
               <FieldIcon fieldId={field.id} className="h-5 w-5" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight">
               <HighlightText text={field.name} query={searchQuery} />
             </h1>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* View Mode Switcher: Map | List */}
-            <div className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/[0.08] p-0.5 bg-black/[0.02] dark:bg-[#1a1e28] text-xs font-mono">
+            <div className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/[0.08] p-0.5 bg-black/[0.02] dark:bg-[#1a1e28] text-xs font-medium tabular-nums tracking-[0.04em]">
               <button
                 type="button"
                 onClick={() => handleViewChange('map')}
@@ -137,7 +137,7 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
               <div>
                 {confirmingReset ? (
                   <div className="flex items-center gap-2 p-1 bg-black/[0.04] dark:bg-[#1a1e28] rounded-lg border border-black/[0.08] dark:border-white/[0.08]">
-                    <span className="text-[11px] text-[#4b5565] dark:text-[#a3a9b8] px-2 font-mono">
+                    <span className="text-[11px] text-[#4b5565] dark:text-[#a3a9b8] px-2 font-medium tabular-nums">
                       Reset progress?
                     </span>
                     <button
@@ -173,7 +173,7 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
         </p>
 
         {/* Quiet Meta Stats */}
-        <div className="flex items-center gap-4 text-xs font-mono text-[#6b7487] dark:text-[#7a8296] tabular-nums">
+        <div className="flex items-center gap-4 text-xs font-medium text-[#6b7487] dark:text-[#7a8296] tabular-nums">
           <span>
             {phaseCount} {phaseCount === 1 ? 'phase' : 'phases'}
           </span>
@@ -203,13 +203,13 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
                   Overall roadmap progress
                 </span>
                 {isComplete && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium tabular-nums tracking-[0.04em] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     <CheckCircle2 className="h-3 w-3 stroke-[2]" />
                     100% Completed
                   </span>
                 )}
               </div>
-              <div className="text-xs font-mono tabular-nums text-[#6b7487] dark:text-[#7a8296]">
+              <div className="text-xs font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
                 <span className="font-medium text-[#111827] dark:text-[#eef0f5]">
                   {done}
                 </span>
@@ -245,7 +245,7 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
           {/* Quiet End Note */}
           <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-[#11141c] border border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-medium text-[#111827] dark:text-[#eef0f5] mb-1">
+              <h3 className="font-display text-sm font-medium text-[#111827] dark:text-[#eef0f5] mb-1">
                 Self-paced progression
               </h3>
               <p className="text-xs text-[#6b7487] dark:text-[#7a8296] leading-relaxed">

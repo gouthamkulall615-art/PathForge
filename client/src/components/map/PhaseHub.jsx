@@ -84,21 +84,21 @@ function PhaseHubComponent({
         <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-              <span className="font-mono text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+              <span className="tabular-nums text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
                 Phase {formattedIndex}
               </span>
 
               {isMastered ? (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md font-mono text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md font-medium tabular-nums tracking-[0.04em] text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   Skipped
                 </span>
               ) : isReview ? (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md font-mono text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md font-medium tabular-nums tracking-[0.04em] text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                   Review
                 </span>
               ) : (
                 <span
-                  className={`px-1.5 py-0.2 rounded-md font-mono text-[10px] border ${
+                  className={`px-1.5 py-0.2 rounded-md font-medium tabular-nums tracking-[0.04em] text-[10px] border ${
                     LEVEL_COLORS[phase.level] || LEVEL_COLORS.beginner
                   }`}
                 >
@@ -106,18 +106,18 @@ function PhaseHubComponent({
                 </span>
               )}
 
-              <span className="text-[10px] font-mono text-neutral-400 dark:text-neutral-500 truncate">
+              <span className="text-[10px] font-medium tabular-nums text-neutral-400 dark:text-neutral-500 truncate">
                 {phase.duration}
               </span>
             </div>
 
-            <h3 className="text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate group-hover:text-[#0A66C2] transition-colors">
+            <h3 className="font-display text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate group-hover:text-[#0A66C2] transition-colors">
               {phase.name}
             </h3>
           </div>
 
           {/* Bottom status chip */}
-          <div className="flex items-center gap-1 text-[11px] font-mono text-neutral-500">
+          <div className="flex items-center gap-1 text-[11px] font-medium tabular-nums text-neutral-500">
             {!isExpanded ? (
               <span className="inline-flex items-center gap-0.5 text-[#0A66C2] hover:underline">
                 <Layers className="h-3 w-3" />+{topicsCount} topics
@@ -157,7 +157,7 @@ function PhaseHubComponent({
                 className={`${ringStroke} transition-[stroke-dashoffset] duration-300`}
               />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center font-mono text-[10px] font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="absolute inset-0 flex items-center justify-center tabular-nums text-[10px] font-medium text-neutral-700 dark:text-neutral-300">
               {isComplete ? (
                 <Check className="h-3.5 w-3.5 text-emerald-500 stroke-[2.5]" />
               ) : (

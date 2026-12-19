@@ -16,12 +16,12 @@ export default function HeroSection({ onExplore, onLearnMore }) {
 
         {/* Left Column: Heading, purpose, actions */}
         <div className="lg:col-span-7">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.06] text-xs font-mono text-[#4b5565] dark:text-[#a3a9b8] mb-4">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.06] text-xs font-medium tabular-nums tracking-[0.04em] text-[#4b5565] dark:text-[#a3a9b8] mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#0A66C2]" />
             10 engineering career tracks
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight leading-[1.15] mb-4">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight leading-[1.15] mb-4">
             Structured learning paths for software careers
           </h1>
 
@@ -50,7 +50,7 @@ export default function HeroSection({ onExplore, onLearnMore }) {
           </div>
 
           {/* Metric row */}
-          <div className="flex items-center gap-6 pt-6 border-t border-black/[0.06] dark:border-white/[0.06] text-xs font-mono text-[#6b7487] dark:text-[#7a8296]">
+          <div className="flex items-center gap-6 pt-6 border-t border-black/[0.06] dark:border-white/[0.06] text-xs font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
             <div>
               <span className="text-sm font-medium text-[#111827] dark:text-[#eef0f5] tabular-nums block">
                 {TRACK_COUNT}
@@ -87,12 +87,12 @@ export default function HeroSection({ onExplore, onLearnMore }) {
                   <div className="text-xs font-semibold text-[#111827] dark:text-[#eef0f5]">
                     Frontend Dev
                   </div>
-                  <div className="text-[11px] font-mono text-[#6b7487] dark:text-[#7a8296]">
+                  <div className="text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
                     Phase 01 · 3–5 weeks
                   </div>
                 </div>
               </div>
-              <span className="px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="px-2 py-0.5 text-[11px] font-medium tabular-nums tracking-[0.04em] rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 Beginner
               </span>
             </div>
@@ -125,7 +125,7 @@ export default function HeroSection({ onExplore, onLearnMore }) {
                   <PlayCircle className="h-3.5 w-3.5 text-[#0A66C2]" strokeWidth={1.5} />
                   freeCodeCamp · HTML Full Course
                 </span>
-                <span className="font-mono">Free</span>
+                <span className="font-medium tabular-nums">Free</span>
               </div>
             </div>
           </div>

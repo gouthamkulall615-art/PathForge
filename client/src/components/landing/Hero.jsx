@@ -42,11 +42,11 @@ export default function Hero() {
         <div className="lg:col-span-5 flex flex-col items-start gap-6 text-left">
           {/* Eyebrow */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md border border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-card)]/80 backdrop-blur-sm">
-            <span className="font-mono text-[10px] text-[var(--forge-accent)] tracking-widest uppercase font-semibold">
+            <span className="tabular-nums text-[10px] text-[var(--forge-accent)] tracking-[0.04em] uppercase font-semibold">
               OPEN-SOURCE ENGINEERING ROADMAPS
             </span>
             <span className="w-px h-3 bg-black/10 dark:bg-white/10" />
-            <span className="font-mono text-[10px] text-[var(--forge-muted)] tracking-wide">
+            <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] tracking-wide">
               10 TRACKS · 60+ PHASES
             </span>
           </div>
@@ -54,7 +54,7 @@ export default function Hero() {
           {/* H1 with SplitText */}
           <h1
             id="hero-heading"
-            className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--forge-ink)] leading-[1.1]"
+            className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[var(--forge-ink)] leading-[1.1]"
           >
             <SplitText
               text="Forge your engineering path."
@@ -98,7 +98,7 @@ export default function Hero() {
         <div className="lg:col-span-7">
           <div className="relative rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-card)]/70 backdrop-blur-md p-4 sm:p-6 shadow-sm">
             {/* Top Drawing Callouts */}
-            <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.06] pb-3 mb-4 font-mono text-[10px] text-[var(--forge-muted)]" aria-hidden="true">
+            <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.06] pb-3 mb-4 font-medium tabular-nums text-[10px] text-[var(--forge-muted)]" aria-hidden="true">
               <span className="text-[var(--forge-accent)] font-semibold uppercase tracking-wider">
                 TOPOLOGY · FULL STACK MAP
               </span>
@@ -111,7 +111,7 @@ export default function Hero() {
             <ForgeHeroMap phases={forgePhases} themeKey={theme} />
 
             {/* Engineering Annotations Callouts */}
-            <div className="mt-4 pt-3 border-t border-black/[0.06] dark:border-white/[0.06] grid grid-cols-3 gap-2 font-mono text-[10px] text-[var(--forge-muted)]" aria-hidden="true">
+            <div className="mt-4 pt-3 border-t border-black/[0.06] dark:border-white/[0.06] grid grid-cols-3 gap-2 font-medium tabular-nums text-[10px] text-[var(--forge-muted)]" aria-hidden="true">
               <div className="flex flex-col gap-0.5">
                 <span className="text-[var(--forge-accent)] font-semibold">PHASE 01</span>
                 <span className="truncate">Web Foundations · 4w</span>

@@ -391,17 +391,17 @@ export default function RoadmapMap({
 
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+              <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 The Forge: {field.name}
               </h2>
               {percent === 100 && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md font-mono text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md font-medium tabular-nums tracking-[0.04em] text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   <CheckCircle2 className="h-3 w-3 stroke-[2]" />
                   Forged
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 mt-0.5">
+            <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-neutral-500 mt-0.5">
               <span>
                 {done} of {total} topics forged
               </span>
@@ -415,7 +415,7 @@ export default function RoadmapMap({
         <div className="flex items-center gap-2 flex-wrap">
           {/* Personalized Route Toggle (if user has taken quiz for this track) */}
           {isPersonalizedForField && (
-            <div className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/[0.08] p-0.5 bg-black/[0.02] dark:bg-[#1a1e28] text-xs font-mono">
+            <div className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/[0.08] p-0.5 bg-black/[0.02] dark:bg-[#1a1e28] text-xs font-medium tabular-nums tracking-[0.04em]">
               <button
                 type="button"
                 onClick={() => setRouteFilter('myRoute')}
@@ -447,7 +447,7 @@ export default function RoadmapMap({
           <button
             type="button"
             onClick={handleToggleFocusMode}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium tabular-nums tracking-[0.04em] transition-colors ${
               focusMode
                 ? 'border-[#0A66C2]/40 bg-[#0A66C2]/10 text-[#0A66C2] font-medium'
                 : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
@@ -523,7 +523,7 @@ export default function RoadmapMap({
       {/* ───────────────────────────────────────────────────────────── */}
       {/* KEYBOARD SHORTCUTS HINT FOOTER                                */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="hidden sm:flex items-center justify-between text-[11px] font-mono text-neutral-400 dark:text-neutral-500 px-1 pt-1">
+      <div className="hidden sm:flex items-center justify-between text-[11px] font-medium tabular-nums text-neutral-400 dark:text-neutral-500 px-1 pt-1">
         <div className="flex items-center gap-4">
           <span>
             <kbd className="px-1.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.08] text-neutral-600 dark:text-neutral-300">

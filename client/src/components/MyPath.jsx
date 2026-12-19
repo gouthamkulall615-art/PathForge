@@ -164,7 +164,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
         <div className="h-12 w-12 rounded-xl bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center mx-auto mb-4 border border-[#0A66C2]/20">
           <Compass className="h-6 w-6" strokeWidth={1.5} />
         </div>
-        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
+        <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#eef0f5]">
           No personalized roadmap yet
         </h2>
         <p className="mt-2 text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8] max-w-md mx-auto leading-relaxed">
@@ -193,23 +193,23 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-black/[0.06] dark:border-white/[0.06]">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/20">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/20">
                 <FieldIcon fieldId={roadmap.primaryFieldId} className="h-3.5 w-3.5" />
                 {roadmap.primaryFieldName} Track
               </span>
               {roadmap.profileSummary?.motivationBadge && (
-                <span className="px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-black/[0.04] dark:bg-white/[0.04] text-neutral-600 dark:text-neutral-400 border border-black/[0.08] dark:border-white/[0.08]">
+                <span className="px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-black/[0.04] dark:bg-white/[0.04] text-neutral-600 dark:text-neutral-400 border border-black/[0.08] dark:border-white/[0.08]">
                   {roadmap.profileSummary.motivationBadge}
                 </span>
               )}
               {roadmap.secondaryFieldName && (
-                <span className="px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-black/[0.04] dark:bg-white/[0.04] text-neutral-600 dark:text-neutral-400 border border-black/[0.08] dark:border-white/[0.08]">
+                <span className="px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-black/[0.04] dark:bg-white/[0.04] text-neutral-600 dark:text-neutral-400 border border-black/[0.08] dark:border-white/[0.08]">
                   + {roadmap.secondaryFieldName} Foundations
                 </span>
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+            <h1 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
               Personalized path
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
@@ -265,36 +265,36 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
         {/* Key Metrics Row */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
           <div className="space-y-1">
-            <span className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider block">
+            <span className="text-[11px] font-medium tabular-nums text-neutral-500 uppercase tracking-[0.04em] block">
               Projected finish
             </span>
-            <div className="text-base sm:text-lg font-mono font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+            <div className="text-base sm:text-lg tabular-nums font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-[#0A66C2]" strokeWidth={1.5} />
               {formatMonthYear(roadmap.projectedFinishDate)}
             </div>
-            <span className="text-xs font-mono text-neutral-500 block">
+            <span className="text-xs font-medium tabular-nums text-neutral-500 block">
               {roadmap.totalCalendarWeeks} calendar weeks
             </span>
           </div>
 
           <div className="space-y-1">
-            <span className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider block">
+            <span className="text-[11px] font-medium tabular-nums text-neutral-500 uppercase tracking-[0.04em] block">
               Weekly target
             </span>
-            <div className="text-base sm:text-lg font-mono font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+            <div className="text-base sm:text-lg tabular-nums font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-neutral-500" strokeWidth={1.5} />
               {roadmap.profileSummary?.hoursPerWeek || 8} hrs/wk
             </div>
-            <span className="text-xs font-mono text-neutral-500 block">
+            <span className="text-xs font-medium tabular-nums text-neutral-500 block">
               ~{roadmap.totalEstimatedHours} hours total
             </span>
           </div>
 
           <div className="space-y-1">
-            <span className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider block">
+            <span className="text-[11px] font-medium tabular-nums text-neutral-500 uppercase tracking-[0.04em] block">
               Progress
             </span>
-            <div className="text-base sm:text-lg font-mono font-medium text-neutral-900 dark:text-neutral-100">
+            <div className="text-base sm:text-lg tabular-nums font-medium text-neutral-900 dark:text-neutral-100">
               {roadmapStats.percent}%
             </div>
             <div className="w-full bg-neutral-100 dark:bg-white/[0.06] h-1.5 rounded-full overflow-hidden mt-1">
@@ -306,23 +306,23 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
           </div>
 
           <div className="space-y-1">
-            <span className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider block">
+            <span className="text-[11px] font-medium tabular-nums text-neutral-500 uppercase tracking-[0.04em] block">
               Status
             </span>
             <div>
               {roadmap.fitsTimeframe ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   <CheckCircle2 className="h-3 w-3" strokeWidth={1.5} />
                   On track
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                   <AlertTriangle className="h-3 w-3" strokeWidth={1.5} />
                   Pacing alert
                 </span>
               )}
             </div>
-            <span className="text-xs font-mono text-neutral-500 block">
+            <span className="text-xs font-medium tabular-nums text-neutral-500 block">
               {roadmap.fitsTimeframe ? 'Fits target timeframe' : 'Exceeds duration'}
             </span>
           </div>
@@ -372,14 +372,14 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
             aria-modal="true"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-base text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+              <h3 className="font-display font-semibold text-base text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                 <Sliders className="h-4 w-4 text-[#0A66C2]" strokeWidth={1.5} />
                 Adjust schedule preferences
               </h3>
               <button
                 type="button"
                 onClick={() => setIsEditingPreferences(false)}
-                className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-xs font-mono"
+                className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-xs font-medium tabular-nums"
               >
                 esc
               </button>
@@ -387,7 +387,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
 
             <form onSubmit={handleSavePreferences} className="space-y-4">
               <div>
-                <label className="block text-[11px] font-mono text-neutral-500 dark:text-neutral-400 mb-2 uppercase tracking-wider">
+                <label className="block text-[11px] font-medium tabular-nums text-neutral-500 dark:text-neutral-400 mb-2 uppercase tracking-[0.04em]">
                   Weekly study hours
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -401,7 +401,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                       key={h.id}
                       type="button"
                       onClick={() => setTempHours(h.id)}
-                      className={`p-2.5 rounded-lg border text-xs font-mono transition-colors ${tempHours === h.id
+                      className={`p-2.5 rounded-lg border text-xs font-medium tabular-nums tracking-[0.04em] transition-colors ${tempHours === h.id
                           ? 'border-[#0A66C2] bg-[#0A66C2]/10 text-[#0A66C2]'
                           : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.02] dark:hover:bg-[#202532]'
                         }`}
@@ -413,7 +413,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-neutral-500 dark:text-neutral-400 mb-2 uppercase tracking-wider">
+                <label className="block text-[11px] font-medium tabular-nums text-neutral-500 dark:text-neutral-400 mb-2 uppercase tracking-[0.04em]">
                   Target timeframe
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -427,7 +427,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                       key={t.id}
                       type="button"
                       onClick={() => setTempTimeframe(t.id)}
-                      className={`p-2.5 rounded-lg border text-xs font-mono transition-colors ${tempTimeframe === t.id
+                      className={`p-2.5 rounded-lg border text-xs font-medium tabular-nums tracking-[0.04em] transition-colors ${tempTimeframe === t.id
                           ? 'border-[#0A66C2] bg-[#0A66C2]/10 text-[#0A66C2]'
                           : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.02] dark:hover:bg-[#202532]'
                         }`}
@@ -469,10 +469,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                 <Target className="h-4 w-4" strokeWidth={1.5} />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                   This week's focus topics
                 </h2>
-                <p className="text-[11px] font-mono text-neutral-500">
+                <p className="text-[11px] font-medium tabular-nums text-neutral-500">
                   Direct milestones from your current phase
                 </p>
               </div>
@@ -516,7 +516,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                     >
                       {topic.name}
                     </span>
-                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.04] text-neutral-500 border border-black/[0.06] dark:border-white/[0.06]">
+                    <span className="text-[11px] font-medium tabular-nums tracking-[0.04em] px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.04] text-neutral-500 border border-black/[0.06] dark:border-white/[0.06]">
                       {phase.label}
                     </span>
                   </div>
@@ -537,10 +537,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
       {/* ───────────────────────────────────────────────────────────── */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+          <h2 className="font-display text-base font-semibold text-neutral-900 dark:text-neutral-100">
             Curriculum timeline
           </h2>
-          <span className="text-xs font-mono text-neutral-500">
+          <span className="text-xs font-medium tabular-nums text-neutral-500">
             {roadmap.phases.length} phases total
           </span>
         </div>
@@ -575,7 +575,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                   {isMastered ? (
                     <Check className="h-3.5 w-3.5 stroke-[2]" />
                   ) : (
-                    <span className="text-[11px] font-mono font-medium">{index + 1}</span>
+                    <span className="text-[11px] tabular-nums font-medium">{index + 1}</span>
                   )}
                 </div>
 
@@ -593,34 +593,34 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span className="text-[11px] font-mono font-medium text-neutral-500 uppercase tracking-wider">
+                          <span className="text-[11px] tabular-nums font-medium text-neutral-500 uppercase tracking-[0.04em]">
                             {phase.label}
                           </span>
 
                           {/* Status Badge */}
                           {isMastered ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                               <Check className="h-3 w-3 stroke-[2]" />
                               Skipped – Already mastered
                             </span>
                           ) : isReview ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                               Accelerated review (~{phase.estimatedHours}h)
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md tabular-nums tracking-[0.04em] text-[11px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/20">
                               Core milestone (~{phase.estimatedHours}h)
                             </span>
                           )}
 
                           {isStartHere && !isMastered && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[10px] font-medium bg-[#0A66C2] text-white uppercase tracking-wider">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md tabular-nums text-[10px] font-medium bg-[#0A66C2] text-white uppercase tracking-[0.04em]">
                               Start here
                             </span>
                           )}
                         </div>
 
-                        <h3 className="text-base sm:text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                        <h3 className="font-display text-base sm:text-lg font-semibold text-neutral-900 dark:text-neutral-100">
                           {phase.name}
                         </h3>
                       </div>
@@ -629,10 +629,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                       <div className="flex items-center gap-3">
                         {phase.startDate && phase.finishDate && (
                           <div className="text-right hidden sm:block">
-                            <span className="text-xs font-mono text-neutral-700 dark:text-neutral-300 block">
+                            <span className="text-xs font-medium tabular-nums text-neutral-700 dark:text-neutral-300 block">
                               {formatShortDate(phase.startDate)} – {formatShortDate(phase.finishDate)}
                             </span>
-                            <span className="text-[11px] font-mono text-neutral-500">
+                            <span className="text-[11px] font-medium tabular-nums text-neutral-500">
                               {phase.calendarWeeks} {phase.calendarWeeks === 1 ? 'week' : 'weeks'}
                             </span>
                           </div>
@@ -666,7 +666,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                             style={{ width: `${phasePercent}%` }}
                           />
                         </div>
-                        <span className="text-xs font-mono text-neutral-500 flex-shrink-0">
+                        <span className="text-xs font-medium tabular-nums text-neutral-500 flex-shrink-0">
                           {phaseDone}/{phaseTotal} topics
                         </span>
                       </div>
@@ -678,7 +678,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                     <div className="px-5 pb-6 sm:px-6 pt-3 border-t border-black/[0.04] dark:border-white/[0.04] space-y-5 bg-neutral-50/40 dark:bg-black/15">
                       {/* Topics Section */}
                       <div className="space-y-2">
-                        <h4 className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
+                        <h4 className="text-[11px] font-medium tabular-nums uppercase tracking-[0.04em] text-neutral-500">
                           Core topics
                         </h4>
                         <div className="grid grid-cols-1 gap-2">
@@ -759,7 +759,7 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                       {/* Sorted Resources Section */}
                       {phase.resources && phase.resources.length > 0 && (
                         <div className="space-y-2">
-                          <h4 className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
+                          <h4 className="text-[11px] font-medium tabular-nums uppercase tracking-[0.04em] text-neutral-500">
                             Recommended resources
                           </h4>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

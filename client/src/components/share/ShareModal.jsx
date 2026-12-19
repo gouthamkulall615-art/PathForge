@@ -305,7 +305,7 @@ export default function ShareModal({ isOpen, onClose, field, stats, streak = nul
           <div>
             <h2
               id="share-modal-title"
-              className="text-sm sm:text-base font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight"
+              className="font-display text-sm sm:text-base font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight"
             >
               Share progress card
             </h2>
@@ -331,14 +331,14 @@ export default function ShareModal({ isOpen, onClose, field, stats, streak = nul
         <div className="p-5 space-y-4">
           {/* Format Toggle */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#6b7487] dark:text-[#7a8296]">
+            <span className="font-medium tabular-nums text-[11px] uppercase tracking-[0.04em] text-[#6b7487] dark:text-[#7a8296]">
               Card dimensions
             </span>
 
             <div
               role="group"
               aria-label="Card size format"
-              className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/[0.08] p-0.5 bg-black/[0.02] dark:bg-[#1a1e28] text-xs font-mono"
+              className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/[0.08] p-0.5 bg-black/[0.02] dark:bg-[#1a1e28] text-xs font-medium tabular-nums tracking-[0.04em]"
             >
               {Object.values(SHARE_FORMATS).map((item) => {
                 const active = format === item.id
@@ -398,7 +398,7 @@ export default function ShareModal({ isOpen, onClose, field, stats, streak = nul
 
           {/* Caption Preview */}
           <div className="rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-[#f5f7fa] dark:bg-[#0b0d14] px-3.5 py-2.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6b7487] dark:text-[#7a8296] mb-1">
+            <div className="font-medium tabular-nums text-[10px] uppercase tracking-[0.04em] text-[#6b7487] dark:text-[#7a8296] mb-1">
               Ready-to-post caption
             </div>
             <p className="text-xs text-[#374151] dark:text-[#cbd5e1] whitespace-pre-line leading-relaxed select-all">

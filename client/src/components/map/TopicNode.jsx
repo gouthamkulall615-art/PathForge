@@ -90,7 +90,7 @@ function TopicNodeComponent({
             topic.name
           )}
         </div>
-        <div className="text-[10px] font-mono text-neutral-400 dark:text-neutral-500 truncate">
+        <div className="text-[10px] font-medium tabular-nums text-neutral-400 dark:text-neutral-500 truncate">
           {phase.label}
         </div>
       </div>

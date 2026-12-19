@@ -28,7 +28,7 @@ export default function Footer() {
             </div>
             <span className="text-sm font-semibold text-[var(--forge-ink)]">PathForge</span>
           </Link>
-          <p className="font-mono text-[10px] text-[var(--forge-muted)]">
+          <p className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)]">
             &copy; {year} PathForge · MIT License · <span className="text-[var(--forge-accent)]">v1.0.0</span> · SHA c4b91f0
           </p>
         </div>

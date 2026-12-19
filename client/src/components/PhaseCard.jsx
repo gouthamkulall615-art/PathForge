@@ -72,32 +72,32 @@ export default function PhaseCard({ phase, index, searchQuery = '' }) {
       >
         <div className="flex items-center gap-3 sm:gap-4">
           {/* Milestone Number */}
-          <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-[#1a1e28] flex items-center justify-center font-mono text-xs font-medium text-[#111827] dark:text-[#eef0f5] tabular-nums">
+          <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-[#1a1e28] flex items-center justify-center tracking-[0.04em] text-xs font-medium text-[#111827] dark:text-[#eef0f5] tabular-nums">
             {formattedIndex}
           </div>
 
           {/* Phase title & meta */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <h3 className="text-sm sm:text-base font-medium text-[#111827] dark:text-[#eef0f5] truncate">
+              <h3 className="font-display text-sm sm:text-base font-medium text-[#111827] dark:text-[#eef0f5] truncate">
                 <HighlightText text={phase.name} query={searchQuery} />
               </h3>
 
               <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono border ${level.badge}`}
+                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium tabular-nums tracking-[0.04em] border ${level.badge}`}
               >
                 {level.label}
               </span>
 
               {isAllDone && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium tabular-nums tracking-[0.04em] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   <Check className="h-3 w-3 stroke-[2]" />
                   Completed
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-3 text-xs font-mono text-[#6b7487] dark:text-[#7a8296] tabular-nums">
+            <div className="flex items-center gap-3 text-xs font-medium text-[#6b7487] dark:text-[#7a8296] tabular-nums">
               <span>{phase.duration}</span>
               <span className="text-black/20 dark:text-white/20">·</span>
               <span>
@@ -148,7 +148,7 @@ export default function PhaseCard({ phase, index, searchQuery = '' }) {
               <h4 className="text-xs font-medium text-[#111827] dark:text-[#eef0f5]">
                 Topics to cover
               </h4>
-              <span className="text-[11px] font-mono text-[#6b7487] dark:text-[#7a8296] tabular-nums">
+              <span className="text-[11px] font-medium text-[#6b7487] dark:text-[#7a8296] tabular-nums">
                 {done} of {total} completed
               </span>
             </div>
@@ -218,7 +218,7 @@ export default function PhaseCard({ phase, index, searchQuery = '' }) {
                   <div
                     role="group"
                     aria-label="Filter resources by language"
-                    className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-mono bg-black/[0.02] dark:bg-[#1a1e28]"
+                    className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-medium tabular-nums tracking-[0.04em] bg-black/[0.02] dark:bg-[#1a1e28]"
                   >
                     {[
                       { id: 'all', label: 'All' },

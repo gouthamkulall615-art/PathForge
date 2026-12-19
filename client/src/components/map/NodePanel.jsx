@@ -74,7 +74,7 @@ export function NodePanel({ node, onClose }) {
       >
         {/* Panel Header */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-black/[0.06] dark:border-white/[0.06]">
-          <div className="flex items-center gap-2 text-xs font-mono text-neutral-500">
+          <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-neutral-500">
             {isTopic && (
               <>
                 <span>{node.phase?.label}</span>
@@ -156,7 +156,7 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
     <>
       {/* Title & Checkbox */}
       <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
+        <h2 className="font-display text-lg font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
           {topic.name}
         </h2>
 
@@ -191,7 +191,7 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
       {/* Description / Details */}
       {topic.detail && (
         <div className="space-y-1.5">
-          <span className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-medium tabular-nums text-neutral-400 uppercase tracking-[0.04em] block">
             Scope & concept
           </span>
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
@@ -204,7 +204,7 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
       {resources.length > 0 && (
         <div className="space-y-3 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider">
+            <span className="text-[11px] font-medium tabular-nums text-neutral-400 uppercase tracking-[0.04em]">
               Phase resources ({resources.length})
             </span>
 
@@ -247,7 +247,7 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
   return (
     <>
       <div className="space-y-2">
-        <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+        <h2 className="font-display text-lg font-semibold text-neutral-900 dark:text-neutral-100">
           {phase.name}
         </h2>
         <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
@@ -256,7 +256,7 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
 
         {/* Phase progress stats */}
         <div className="pt-2">
-          <div className="flex items-center justify-between text-xs font-mono text-neutral-500 mb-1">
+          <div className="flex items-center justify-between text-xs font-medium tabular-nums text-neutral-500 mb-1">
             <span>Progress</span>
             <span>
               {doneCount}/{topics.length} topics ({percent}%)
@@ -273,7 +273,7 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
 
       {/* Topics Checklist */}
       <div className="space-y-2.5 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
-        <span className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider block">
+        <span className="text-[11px] font-medium tabular-nums text-neutral-400 uppercase tracking-[0.04em] block">
           Phase milestones ({topics.length})
         </span>
 
@@ -328,7 +328,7 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
       {resources.length > 0 && (
         <div className="space-y-2.5 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider">
+            <span className="text-[11px] font-medium tabular-nums text-neutral-400 uppercase tracking-[0.04em]">
               Phase resources ({resources.length})
             </span>
 
@@ -353,7 +353,7 @@ function LangFilterToggle({ value, onChange }) {
     <div
       role="group"
       aria-label="Filter resources by language"
-      className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-mono bg-black/[0.02] dark:bg-[#1a1e28]"
+      className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-medium tabular-nums tracking-[0.04em] bg-black/[0.02] dark:bg-[#1a1e28]"
     >
       {[
         { id: 'all', label: 'All' },
@@ -386,7 +386,7 @@ function FinalContent({ courses }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+        <h2 className="font-display text-lg font-semibold text-neutral-900 dark:text-neutral-100">
           Level Up: Advanced Specialization
         </h2>
         <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
@@ -410,20 +410,20 @@ function FinalContent({ courses }) {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#0A66C2]">
+                    <span className="text-[10px] font-medium tabular-nums uppercase tracking-[0.04em] text-[#0A66C2]">
                       {c.platform || 'Certification'}
                     </span>
                     {isRecommended && (
                       <span
                         title={c.recommendedReason || 'Top community-reviewed pick'}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[10px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/25"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded tabular-nums tracking-[0.04em] text-[10px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/25"
                       >
                         <Award className="h-3 w-3" strokeWidth={1.75} />
                         <span>Top recommendation</span>
                       </span>
                     )}
                   </div>
-                  <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                  <h3 className="font-display text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                     {c.title}
                   </h3>
                   {c.instructor && (
@@ -470,7 +470,7 @@ function FinalContent({ courses }) {
             )}
 
             {(c.rating || c.priceChecked) && (
-              <div className="pt-1 space-y-1 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+              <div className="pt-1 space-y-1 font-medium tabular-nums text-[11px] text-neutral-500 dark:text-neutral-400">
                 {c.rating && <div>Rating: {c.rating}</div>}
                 {c.priceChecked && (
                   <div>
@@ -492,7 +492,7 @@ function FinalContent({ courses }) {
                   c.covers.map((tag, tIdx) => (
                     <span
                       key={tIdx}
-                      className="px-1.5 py-0.5 rounded-md font-mono text-[10px] bg-black/[0.04] dark:bg-white/[0.04] text-neutral-500"
+                      className="px-1.5 py-0.5 rounded-md font-medium tabular-nums tracking-[0.04em] text-[10px] bg-black/[0.04] dark:bg-white/[0.04] text-neutral-500"
                     >
                       {tag}
                     </span>

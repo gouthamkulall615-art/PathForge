@@ -107,7 +107,7 @@ export default function SearchFilters({
 
             {/* "/" Keyboard hint badge */}
             <kbd
-              className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-mono text-[#6b7487] dark:text-[#7a8296] bg-black/[0.04] dark:bg-[#1a1e28] border border-black/[0.08] dark:border-white/[0.08] rounded-md select-none pointer-events-none"
+              className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-medium tabular-nums tracking-[0.04em] text-[#6b7487] dark:text-[#7a8296] bg-black/[0.04] dark:bg-[#1a1e28] border border-black/[0.08] dark:border-white/[0.08] rounded-md select-none pointer-events-none"
               title="Press / to focus search"
             >
               /
@@ -119,7 +119,7 @@ export default function SearchFilters({
       {/* Filter Row (Responsive with horizontal scrolling on mobile) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-          <div className="inline-flex items-center gap-1.5 text-xs text-[#6b7487] dark:text-[#7a8296] mr-1 flex-shrink-0 font-mono">
+          <div className="inline-flex items-center gap-1.5 text-xs text-[#6b7487] dark:text-[#7a8296] mr-1 flex-shrink-0 font-medium tabular-nums">
             <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Filters:</span>
           </div>
@@ -193,7 +193,7 @@ export default function SearchFilters({
 
         {/* Results Counter with aria-live for screen readers */}
         <div
-          className="text-xs font-mono text-[#6b7487] dark:text-[#7a8296] tabular-nums whitespace-nowrap flex-shrink-0"
+          className="text-xs font-medium text-[#6b7487] dark:text-[#7a8296] tabular-nums whitespace-nowrap flex-shrink-0"
           aria-live="polite"
           aria-atomic="true"
         >

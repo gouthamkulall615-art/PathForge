@@ -89,12 +89,12 @@ export default function FAQ() {
     >
       <div className="max-w-2xl mx-auto">
         <div className="mb-10 text-center">
-          <p className="font-mono text-xs text-[var(--forge-accent)] uppercase tracking-widest mb-2 font-semibold">
+          <p className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] mb-2 font-semibold">
             FAQ
           </p>
           <h2
             id="faq-heading"
-            className="text-2xl sm:text-4xl font-bold text-[var(--forge-ink)] tracking-tight"
+            className="font-display text-2xl sm:text-4xl font-bold text-[var(--forge-ink)] tracking-tight"
           >
             Frequently answered questions
           </h2>

@@ -148,7 +148,7 @@ export default function ForgeHeroMap({ phases = [], themeKey = 'dark' }) {
       <button
         type="button"
         onClick={() => tlRef.current?.restart()}
-        className="absolute right-0 top-0 rounded-md border border-black/[0.08] px-2 py-1 font-mono text-[11px] text-[var(--forge-muted)] hover:text-[var(--forge-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:border-white/[0.08]"
+        className="absolute right-0 top-0 rounded-md border border-black/[0.08] px-2 py-1 font-medium tabular-nums tracking-[0.04em] text-[11px] text-[var(--forge-muted)] hover:text-[var(--forge-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:border-white/[0.08]"
       >
         replay
       </button>

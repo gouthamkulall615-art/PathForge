@@ -18,12 +18,12 @@ export default function TracksGrid() {
     >
       <div className="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs text-[var(--forge-accent)] uppercase tracking-widest mb-2 font-semibold">
+          <p className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] mb-2 font-semibold">
             Curriculum Catalog
           </p>
           <h2
             id="tracks-heading"
-            className="text-2xl sm:text-4xl font-bold text-[var(--forge-ink)] tracking-tight"
+            className="font-display text-2xl sm:text-4xl font-bold text-[var(--forge-ink)] tracking-tight"
           >
             Ten engineering disciplines
           </h2>
@@ -34,7 +34,7 @@ export default function TracksGrid() {
         <button
           type="button"
           onClick={() => navigate('/app')}
-          className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--forge-accent)] hover:underline shrink-0"
+          className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--forge-accent)] hover:underline shrink-0"
         >
           <span>OPEN IN APP CATALOG</span>
           <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -69,7 +69,7 @@ export default function TracksGrid() {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <h3 className="text-sm font-semibold text-[var(--forge-ink)] group-hover:text-[var(--forge-accent)] transition-colors truncate">
+                  <h3 className="font-display text-sm font-semibold text-[var(--forge-ink)] group-hover:text-[var(--forge-accent)] transition-colors truncate">
                     {field.name}
                   </h3>
                   <ArrowRight
@@ -80,7 +80,7 @@ export default function TracksGrid() {
                 <p className="text-xs text-[var(--forge-muted)] line-clamp-2 leading-relaxed mb-2.5">
                   {field.desc}
                 </p>
-                <div className="flex items-center gap-3 font-mono text-[10px] text-[var(--forge-muted)]">
+                <div className="flex items-center gap-3 font-medium tabular-nums text-[10px] text-[var(--forge-muted)]">
                   <span>{phaseCount} phases</span>
                   <span className="w-px h-2.5 bg-black/10 dark:bg-white/10" />
                   <span>{topicCount} topics</span>

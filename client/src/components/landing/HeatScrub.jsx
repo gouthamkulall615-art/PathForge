@@ -68,13 +68,13 @@ export default function HeatScrub() {
       className="group relative flex min-h-screen items-center bg-[var(--forge-canvas)] px-6 py-24">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 md:grid-cols-2">
         <div>
-          <h2 id="heat-title" className="text-3xl font-semibold tracking-tight text-[var(--forge-ink)] md:text-5xl">
+          <h2 id="heat-title" className="font-display text-3xl font-semibold tracking-tight text-[var(--forge-ink)] md:text-5xl">
             Progress you can see.
           </h2>
           <p className="mt-4 max-w-md text-[var(--forge-muted)]">
             Every topic starts cold. Start it and it heats. Finish it and it is forged into the map.
           </p>
-          <ul className="mt-8 space-y-3 font-mono text-sm text-[var(--forge-muted)]">
+          <ul className="mt-8 space-y-3 font-medium tabular-nums text-sm text-[var(--forge-muted)]">
             <li className="transition-colors group-data-[state=cold]:text-[var(--forge-ink)]">cold: not started</li>
             <li className="transition-colors group-data-[state=heating]:text-[var(--forge-heat)]">heating: in progress</li>
             <li className="transition-colors group-data-[state=forged]:text-[var(--forge-accent)]">forged: done</li>
@@ -96,7 +96,7 @@ export default function HeatScrub() {
             <div className="h-1.5 flex-1 overflow-hidden rounded-md bg-[var(--forge-raised)]">
               <div className="hs-bar h-full w-full bg-[var(--forge-heat)]" />
             </div>
-            <span ref={pct} className="font-mono text-sm tabular-nums text-[var(--forge-ink)]">000%</span>
+            <span ref={pct} className="font-medium text-sm tabular-nums text-[var(--forge-ink)]">000%</span>
           </div>
         </div>
       </div>

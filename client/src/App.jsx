@@ -268,12 +268,12 @@ function AppContent() {
                       <FieldIcon fieldId={lastVisitedField.id} className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs text-[#6b7487] dark:text-[#7a8296] font-mono">
+                      <div className="text-xs text-[#6b7487] dark:text-[#7a8296] font-medium tabular-nums">
                         Continue where you left off
                       </div>
                       <div className="text-sm font-medium text-[#111827] dark:text-[#eef0f5] truncate">
                         {lastVisitedField.name} ·{' '}
-                        <span className="text-[#0A66C2] font-mono">
+                        <span className="text-[#0A66C2] font-medium tabular-nums">
                           {lastVisitedProgress?.percent || 0}% completed
                         </span>
                       </div>
@@ -347,7 +347,7 @@ function AppContent() {
           <p>
             © {new Date().getFullYear()} PathForge. Structured engineering roadmaps.
           </p>
-          <p className="font-mono">
+          <p className="font-medium tabular-nums">
             All linked resources are freely accessible.
           </p>
         </div>
@@ -363,7 +363,7 @@ function AboutSection({ onBrowse }) {
   return (
     <div className="max-w-3xl mx-auto py-4">
       <div className="mb-8 pb-6 border-b border-black/[0.08] dark:border-white/[0.08]">
-        <h1 className="text-2xl sm:text-3xl font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight mb-2">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight mb-2">
           About PathForge
         </h1>
         <p className="text-sm text-[#4b5565] dark:text-[#a3a9b8] leading-relaxed">
@@ -373,7 +373,7 @@ function AboutSection({ onBrowse }) {
 
       <div className="space-y-4">
         <div className="bg-white dark:bg-[#11141c] border border-black/[0.08] dark:border-white/[0.08] rounded-xl p-5 sm:p-6">
-          <h2 className="text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-2">
+          <h2 className="font-display text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-2">
             Structure & methodology
           </h2>
           <p className="text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8] leading-relaxed mb-3">
@@ -386,7 +386,7 @@ function AboutSection({ onBrowse }) {
         </div>
 
         <div className="bg-white dark:bg-[#11141c] border border-black/[0.08] dark:border-white/[0.08] rounded-xl p-5 sm:p-6">
-          <h2 className="text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-2">
+          <h2 className="font-display text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-2">
             Curated, not generated
           </h2>
           <p className="text-xs sm:text-sm text-[#4b5565] dark:text-[#a3a9b8] leading-relaxed">
@@ -398,7 +398,7 @@ function AboutSection({ onBrowse }) {
         {/* Data & Privacy notice with optional Reset All button */}
         <div className="bg-white dark:bg-[#11141c] border border-black/[0.08] dark:border-white/[0.08] rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-1">
+            <h2 className="font-display text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-1">
               Local progress & privacy
             </h2>
             <p className="text-xs text-[#6b7487] dark:text-[#7a8296] leading-relaxed">
@@ -442,7 +442,7 @@ function AboutSection({ onBrowse }) {
 
         <div className="bg-white dark:bg-[#11141c] border border-black/[0.08] dark:border-white/[0.08] rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-1">
+            <h2 className="font-display text-sm font-semibold text-[#111827] dark:text-[#eef0f5] mb-1">
               Zero cost, completely open
             </h2>
             <p className="text-xs text-[#6b7487] dark:text-[#7a8296] leading-relaxed">
@@ -476,7 +476,7 @@ const App = () => {
                   element={
                     <Suspense fallback={
                       <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0b0d14] flex items-center justify-center">
-                        <span className="font-mono text-xs text-[#6b7487] dark:text-[#7a8296]">Loading&hellip;</span>
+                        <span className="font-medium tabular-nums text-xs text-[#6b7487] dark:text-[#7a8296]">Loading&hellip;</span>
                       </div>
                     }>
                       <Landing />

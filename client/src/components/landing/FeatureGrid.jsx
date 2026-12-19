@@ -17,12 +17,12 @@ export default function FeatureGrid() {
     >
       <div className="max-w-6xl mx-auto">
         <div className="mb-12 text-center">
-          <p className="font-mono text-xs text-[var(--forge-accent)] uppercase tracking-widest mb-2 font-semibold">
+          <p className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] mb-2 font-semibold">
             System Capabilities
           </p>
           <h2
             id="features-heading"
-            className="text-2xl sm:text-4xl font-bold text-[var(--forge-ink)] tracking-tight"
+            className="font-display text-2xl sm:text-4xl font-bold text-[var(--forge-ink)] tracking-tight"
           >
             Built for focused, technical learning
           </h2>
@@ -38,11 +38,11 @@ export default function FeatureGrid() {
                   <div className="w-8 h-8 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center">
                     <Map className="w-4 h-4 text-[var(--forge-accent)]" strokeWidth={1.5} />
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider">
+                  <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em]">
                     CANVAS ENGINE · PAN &amp; ZOOM
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-[var(--forge-ink)] mb-1">
+                <h3 className="font-display text-base font-semibold text-[var(--forge-ink)] mb-1">
                   Infinite canvas with real-time minimap
                 </h3>
                 <p className="text-xs text-[var(--forge-muted)] leading-relaxed max-w-lg">
@@ -52,7 +52,7 @@ export default function FeatureGrid() {
               </div>
 
               {/* Minimap UI Fragment */}
-              <div className="p-3 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] flex items-center justify-between font-mono text-[11px]">
+              <div className="p-3 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] flex items-center justify-between font-medium tabular-nums tracking-[0.04em] text-[11px]">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[var(--forge-accent)] animate-pulse" />
                   <span className="text-[var(--forge-ink)]">Viewport: X=240, Y=120</span>
@@ -70,11 +70,11 @@ export default function FeatureGrid() {
                   <div className="w-8 h-8 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center">
                     <Keyboard className="w-4 h-4 text-[var(--forge-accent)]" strokeWidth={1.5} />
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider">
+                  <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em]">
                     INPUT
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-[var(--forge-ink)] mb-1">
+                <h3 className="font-display text-base font-semibold text-[var(--forge-ink)] mb-1">
                   Full keyboard control
                 </h3>
                 <p className="text-xs text-[var(--forge-muted)] leading-relaxed">
@@ -84,19 +84,19 @@ export default function FeatureGrid() {
 
               {/* Keyboard Legend UI Snippet */}
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex items-center justify-between text-[10px] font-medium tabular-nums">
                   <span className="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.06] text-[var(--forge-ink)] font-semibold">X</span>
                   <span className="text-[var(--forge-muted)]">Toggle Done</span>
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex items-center justify-between text-[10px] font-medium tabular-nums">
                   <span className="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.06] text-[var(--forge-ink)] font-semibold">F</span>
                   <span className="text-[var(--forge-muted)]">Focus Mode</span>
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex items-center justify-between text-[10px] font-medium tabular-nums">
                   <span className="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.06] text-[var(--forge-ink)] font-semibold">+ / -</span>
                   <span className="text-[var(--forge-muted)]">Zoom Level</span>
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex items-center justify-between text-[10px] font-medium tabular-nums">
                   <span className="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/[0.06] text-[var(--forge-ink)] font-semibold">Arrows</span>
                   <span className="text-[var(--forge-muted)]">Pan Canvas</span>
                 </div>
@@ -112,11 +112,11 @@ export default function FeatureGrid() {
                   <div className="w-8 h-8 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center">
                     <Focus className="w-4 h-4 text-[var(--forge-accent)]" strokeWidth={1.5} />
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider">
+                  <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em]">
                     DISTRACTION-FREE
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-[var(--forge-ink)] mb-1">
+                <h3 className="font-display text-base font-semibold text-[var(--forge-ink)] mb-1">
                   Phase focus mode
                 </h3>
                 <p className="text-xs text-[var(--forge-muted)] leading-relaxed">
@@ -124,7 +124,7 @@ export default function FeatureGrid() {
                 </p>
               </div>
 
-              <div className="p-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] font-mono text-[10px] text-[var(--forge-accent)] flex items-center gap-2">
+              <div className="p-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] font-medium tabular-nums tracking-[0.04em] text-[10px] text-[var(--forge-accent)] flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[var(--forge-accent)]" />
                 <span>Focus: Phase 02 (Async JavaScript)</span>
               </div>
@@ -139,11 +139,11 @@ export default function FeatureGrid() {
                   <div className="w-8 h-8 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center">
                     <Share2 className="w-4 h-4 text-[var(--forge-accent)]" strokeWidth={1.5} />
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider">
+                  <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em]">
                     PERSISTENCE
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-[var(--forge-ink)] mb-1">
+                <h3 className="font-display text-base font-semibold text-[var(--forge-ink)] mb-1">
                   Guest merge on sign-in
                 </h3>
                 <p className="text-xs text-[var(--forge-muted)] leading-relaxed">
@@ -151,7 +151,7 @@ export default function FeatureGrid() {
                 </p>
               </div>
 
-              <div className="p-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] font-mono text-[10px] text-[var(--forge-muted)] flex items-center justify-between">
+              <div className="p-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] font-medium tabular-nums tracking-[0.04em] text-[10px] text-[var(--forge-muted)] flex items-center justify-between">
                 <span>Guest LocalStorage</span>
                 <span className="text-[var(--forge-accent)]">→ Merged to Account</span>
               </div>
@@ -166,11 +166,11 @@ export default function FeatureGrid() {
                   <div className="w-8 h-8 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center">
                     <Globe className="w-4 h-4 text-[var(--forge-accent)]" strokeWidth={1.5} />
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--forge-muted)] uppercase tracking-wider">
+                  <span className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)] uppercase tracking-[0.04em]">
                     LOCALIZATION
                   </span>
                 </div>
-                <h3 className="text-base font-semibold text-[var(--forge-ink)] mb-1">
+                <h3 className="font-display text-base font-semibold text-[var(--forge-ink)] mb-1">
                   EN / HI resource filter
                 </h3>
                 <p className="text-xs text-[var(--forge-muted)] leading-relaxed">
@@ -178,7 +178,7 @@ export default function FeatureGrid() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 font-mono text-[10px]">
+              <div className="flex items-center gap-2 font-medium tabular-nums text-[10px]">
                 <span className="px-2 py-1 rounded bg-[#0A66C2] text-white">English (Docs)</span>
                 <span className="px-2 py-1 rounded border border-black/[0.08] dark:border-white/[0.08] text-[var(--forge-muted)]">हिन्दी (Videos)</span>
               </div>
@@ -193,7 +193,7 @@ export default function FeatureGrid() {
                   <BookOpen className="w-5 h-5 text-[var(--forge-accent)]" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-[var(--forge-ink)] mb-1">
+                  <h3 className="font-display text-base font-semibold text-[var(--forge-ink)] mb-1">
                     100% Free &amp; Open Curation
                   </h3>
                   <p className="text-xs text-[var(--forge-muted)] leading-relaxed max-w-xl">
@@ -203,7 +203,7 @@ export default function FeatureGrid() {
                 </div>
               </div>
 
-              <div className="shrink-0 font-mono text-xs text-[var(--forge-accent)] px-3 py-1.5 rounded-lg border border-[var(--forge-accent)]/30 bg-[var(--forge-accent)]/10">
+              <div className="shrink-0 font-medium tabular-nums tracking-[0.04em] text-xs text-[var(--forge-accent)] px-3 py-1.5 rounded-lg border border-[var(--forge-accent)]/30 bg-[var(--forge-accent)]/10">
                 0 Paywalls · 0 Ads · 100% Free
               </div>
             </SpotlightCard>

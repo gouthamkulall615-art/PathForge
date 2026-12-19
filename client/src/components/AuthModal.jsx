@@ -111,7 +111,7 @@ export default function AuthModal({ isOpen, onClose }) {
         <div className="mb-6">
           <h2
             id="auth-modal-title"
-            className="text-base font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight mb-1"
+            className="font-display text-base font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight mb-1"
           >
             Sign in to PathForge
           </h2>

@@ -40,14 +40,14 @@ function FinalNodeComponent({ node, isSelected, isDimmed, onSelect }) {
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+            <span className="font-medium tabular-nums text-[10px] uppercase tracking-[0.04em] text-neutral-400">
               Next level
             </span>
           </div>
-          <h3 className="text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate group-hover:text-[#0A66C2] transition-colors">
+          <h3 className="font-display text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate group-hover:text-[#0A66C2] transition-colors">
             Advanced Certifications
           </h3>
-          <p className="text-[11px] font-mono text-neutral-500">
+          <p className="text-[11px] font-medium tabular-nums text-neutral-500">
             {courseCount} {courseCount === 1 ? 'curated course' : 'curated courses'}
           </p>
         </div>

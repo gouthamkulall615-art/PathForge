@@ -30,7 +30,7 @@ function MapControlsComponent({
       </button>
 
       {/* Zoom display */}
-      <span className="font-mono text-[11px] px-1 text-neutral-500 min-w-[34px] text-center tabular-nums">
+      <span className="font-medium text-[11px] px-1 text-neutral-500 min-w-[34px] text-center tabular-nums">
         {Math.round(zoom * 100)}%
       </span>
 
@@ -75,7 +75,7 @@ function MapControlsComponent({
       <button
         type="button"
         onClick={onToggleFocusMode}
-        className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono transition-colors ${
+        className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium tabular-nums tracking-[0.04em] transition-colors ${
           focusMode
             ? 'bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/20 font-medium'
             : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'

@@ -21,13 +21,13 @@ export default function FinalCTA() {
       />
 
       <div className="relative z-10 max-w-2xl mx-auto text-center flex flex-col items-center gap-6">
-        <span className="font-mono text-xs text-[var(--forge-accent)] uppercase tracking-widest font-semibold px-3 py-1 rounded bg-[#0A66C2]/10 border border-[#0A66C2]/20">
+        <span className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] font-semibold px-3 py-1 rounded bg-[#0A66C2]/10 border border-[#0A66C2]/20">
           ENGINEER YOUR ROADMAP
         </span>
 
         <h2
           id="cta-heading"
-          className="text-3xl sm:text-5xl font-bold text-[var(--forge-ink)] tracking-tight leading-tight"
+          className="font-display text-3xl sm:text-5xl font-bold text-[var(--forge-ink)] tracking-tight leading-tight"
         >
           Stop collecting bookmarks.
           <br />
