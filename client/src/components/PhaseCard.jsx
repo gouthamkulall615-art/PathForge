@@ -1,8 +1,10 @@
 import { useState, useMemo } from 'react'
-import { ChevronDown, ExternalLink, PlayCircle, BookOpen, Check } from 'lucide-react'
+import { ChevronDown, Check } from 'lucide-react'
 import { useProgress } from '../contexts/ProgressContext'
 import { getTopicId } from '../lib/topicId'
 import { HighlightText } from '../lib/highlight'
+import { hasLangResources, filterAndSortResources } from '../lib/resourceUtils'
+import ResourceCard from './ResourceCard'
 
 const LEVEL_STYLES = {
   beginner: {
@@ -19,14 +21,20 @@ const LEVEL_STYLES = {
   },
 }
 
-const RESOURCE_ICON = {
-  yt: PlayCircle,
-  docs: BookOpen,
-}
-
 export default function PhaseCard({ phase, index, searchQuery = '' }) {
   const { completed, toggleTopic, getPhaseProgress } = useProgress()
   const [userExpanded, setUserExpanded] = useState(null)
+  const [langFilter, setLangFilter] = useState('all')
+
+  const hasLangField = useMemo(
+    () => hasLangResources(phase.resources),
+    [phase.resources]
+  )
+
+  const displayedResources = useMemo(
+    () => filterAndSortResources(phase.resources, langFilter),
+    [phase.resources, langFilter]
+  )
 
   const level = LEVEL_STYLES[phase.level] || LEVEL_STYLES.beginner
   const formattedIndex = String(index + 1).padStart(2, '0')
@@ -201,36 +209,44 @@ export default function PhaseCard({ phase, index, searchQuery = '' }) {
           {/* Curated Resources */}
           {phase.resources?.length > 0 && (
             <div>
-              <h4 className="text-xs font-medium text-[#111827] dark:text-[#eef0f5] mb-2.5">
-                Curated resources
-              </h4>
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <h4 className="text-xs font-medium text-[#111827] dark:text-[#eef0f5]">
+                  Curated resources
+                </h4>
+
+                {hasLangField && (
+                  <div
+                    role="group"
+                    aria-label="Filter resources by language"
+                    className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-mono bg-black/[0.02] dark:bg-[#1a1e28]"
+                  >
+                    {[
+                      { id: 'all', label: 'All' },
+                      { id: 'en', label: 'EN' },
+                      { id: 'hi', label: 'HI' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setLangFilter(opt.id)}
+                        aria-pressed={langFilter === opt.id}
+                        className={`px-1.5 py-0.5 rounded transition-colors ${
+                          langFilter === opt.id
+                            ? 'bg-white dark:bg-[#11141c] text-[#0A66C2] font-medium shadow-xs'
+                            : 'text-[#6b7487] dark:text-[#7a8296] hover:text-[#111827] dark:hover:text-[#eef0f5]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-2">
-                {phase.resources.map((res, i) => {
-                  const Icon = RESOURCE_ICON[res.type] || ExternalLink
-                  return (
-                    <a
-                      key={i}
-                      href={res.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-3 p-2.5 rounded-lg bg-black/[0.02] dark:bg-[#1a1e28] hover:bg-black/[0.05] dark:hover:bg-[#202532] border border-black/[0.04] dark:border-white/[0.04] transition-colors"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon
-                          className="h-4 w-4 text-[#0A66C2] flex-shrink-0"
-                          strokeWidth={1.5}
-                        />
-                        <span className="text-xs font-medium text-[#111827] dark:text-[#eef0f5] truncate">
-                          <HighlightText text={res.label} query={searchQuery} />
-                        </span>
-                      </div>
-                      <ExternalLink
-                        className="h-3.5 w-3.5 text-[#6b7487] dark:text-[#7a8296] flex-shrink-0"
-                        strokeWidth={1.5}
-                      />
-                    </a>
-                  )
-                })}
+                {displayedResources.map((res, i) => (
+                  <ResourceCard key={res.url || i} resource={res} searchQuery={searchQuery} />
+                ))}
               </div>
             </div>
           )}

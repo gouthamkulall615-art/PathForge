@@ -147,6 +147,7 @@ export default function SearchFilters({
             <option value="all">Resources: All</option>
             <option value="yt">Videos (YT)</option>
             <option value="docs">Documentation</option>
+            <option value="overview">Overviews</option>
           </select>
 
           {/* Progress Status Filter */}

@@ -10,9 +10,6 @@ import {
   Sliders,
   Check,
   ChevronDown,
-  ExternalLink,
-  PlayCircle,
-  BookOpen,
   Layers,
   Target,
   Share2,
@@ -23,6 +20,7 @@ import { getTopicId } from '../lib/topicId'
 import { getShareStats } from '../lib/shareStats'
 import { FIELDS } from '../data/fields'
 import FieldIcon from './FieldIcon'
+import ResourceCard from './ResourceCard'
 
 const ShareModal = lazy(() => import('./share/ShareModal'))
 
@@ -403,11 +401,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                       key={h.id}
                       type="button"
                       onClick={() => setTempHours(h.id)}
-                      className={`p-2.5 rounded-lg border text-xs font-mono transition-colors ${
-                        tempHours === h.id
+                      className={`p-2.5 rounded-lg border text-xs font-mono transition-colors ${tempHours === h.id
                           ? 'border-[#0A66C2] bg-[#0A66C2]/10 text-[#0A66C2]'
                           : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.02] dark:hover:bg-[#202532]'
-                      }`}
+                        }`}
                     >
                       {h.label}
                     </button>
@@ -430,11 +427,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                       key={t.id}
                       type="button"
                       onClick={() => setTempTimeframe(t.id)}
-                      className={`p-2.5 rounded-lg border text-xs font-mono transition-colors ${
-                        tempTimeframe === t.id
+                      className={`p-2.5 rounded-lg border text-xs font-mono transition-colors ${tempTimeframe === t.id
                           ? 'border-[#0A66C2] bg-[#0A66C2]/10 text-[#0A66C2]'
                           : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] text-neutral-700 dark:text-neutral-300 hover:bg-black/[0.02] dark:hover:bg-[#202532]'
-                      }`}
+                        }`}
                     >
                       {t.label}
                     </button>
@@ -487,11 +483,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
             {upcomingTopics.map(({ topicId, topic, phase, isDone }) => (
               <div
                 key={topicId}
-                className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${
-                  isDone
+                className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${isDone
                     ? 'border-black/[0.04] dark:border-white/[0.04] bg-neutral-50/50 dark:bg-[#1a1e28]/40 opacity-60'
                     : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] hover:border-black/20 dark:hover:border-white/20'
-                }`}
+                  }`}
               >
                 <label className="relative flex items-center justify-center h-4 w-4 mt-0.5 cursor-pointer">
                   <input
@@ -502,11 +497,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                     aria-label={`Mark ${topic.name} as complete`}
                   />
                   <div
-                    className={`h-4 w-4 rounded border flex items-center justify-center transition-colors ${
-                      isDone
+                    className={`h-4 w-4 rounded border flex items-center justify-center transition-colors ${isDone
                         ? 'bg-[#0A66C2] border-[#0A66C2] text-white'
                         : 'border-black/30 dark:border-white/30 bg-white dark:bg-[#11141c] hover:border-[#0A66C2]'
-                    }`}
+                      }`}
                   >
                     {isDone && <Check className="h-3 w-3 stroke-[2]" />}
                   </div>
@@ -515,11 +509,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-xs font-medium truncate ${
-                        isDone
+                      className={`text-xs font-medium truncate ${isDone
                           ? 'line-through text-neutral-400 dark:text-neutral-500'
                           : 'text-neutral-900 dark:text-neutral-100'
-                      }`}
+                        }`}
                     >
                       {topic.name}
                     </span>
@@ -572,13 +565,12 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
               <div key={phase.phaseId} className="relative pl-6 sm:pl-7">
                 {/* Timeline node icon */}
                 <div
-                  className={`absolute -left-[15px] top-4 flex items-center justify-center h-7 w-7 rounded-full border transition-colors ${
-                    isMastered
+                  className={`absolute -left-[15px] top-4 flex items-center justify-center h-7 w-7 rounded-full border transition-colors ${isMastered
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
                       : isStartHere
-                      ? 'border-[#0A66C2] bg-[#0A66C2] text-white ring-4 ring-[#0A66C2]/15'
-                      : 'border-black/[0.12] dark:border-white/[0.12] bg-white dark:bg-[#11141c] text-neutral-600 dark:text-neutral-400'
-                  }`}
+                        ? 'border-[#0A66C2] bg-[#0A66C2] text-white ring-4 ring-[#0A66C2]/15'
+                        : 'border-black/[0.12] dark:border-white/[0.12] bg-white dark:bg-[#11141c] text-neutral-600 dark:text-neutral-400'
+                    }`}
                 >
                   {isMastered ? (
                     <Check className="h-3.5 w-3.5 stroke-[2]" />
@@ -589,13 +581,12 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
 
                 {/* Phase Card Content */}
                 <div
-                  className={`rounded-xl border transition-colors overflow-hidden ${
-                    isMastered
+                  className={`rounded-xl border transition-colors overflow-hidden ${isMastered
                       ? 'border-black/[0.06] dark:border-white/[0.06] bg-neutral-50/50 dark:bg-[#11141c]/60 opacity-80'
                       : isStartHere
-                      ? 'border-[#0A66C2]/40 bg-white dark:bg-[#11141c] ring-1 ring-[#0A66C2]/20'
-                      : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#11141c]'
-                  }`}
+                        ? 'border-[#0A66C2]/40 bg-white dark:bg-[#11141c] ring-1 ring-[#0A66C2]/20'
+                        : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#11141c]'
+                    }`}
                 >
                   {/* Phase Card Header */}
                   <div className="p-5 sm:p-6">
@@ -654,9 +645,8 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                           aria-label={isExpanded ? 'Collapse phase' : 'Expand phase'}
                         >
                           <ChevronDown
-                            className={`h-4 w-4 transition-transform duration-150 ${
-                              isExpanded ? 'rotate-180' : ''
-                            }`}
+                            className={`h-4 w-4 transition-transform duration-150 ${isExpanded ? 'rotate-180' : ''
+                              }`}
                             strokeWidth={1.5}
                           />
                         </button>
@@ -699,11 +689,10 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                             return (
                               <div
                                 key={topicId}
-                                className={`flex items-start gap-3 p-2.5 rounded-lg border transition-colors ${
-                                  isDone
+                                className={`flex items-start gap-3 p-2.5 rounded-lg border transition-colors ${isDone
                                     ? 'border-black/[0.04] dark:border-white/[0.04] bg-neutral-100/40 dark:bg-[#1a1e28]/40 opacity-60'
                                     : 'border-black/[0.06] dark:border-white/[0.06] bg-white dark:bg-[#1a1e28]'
-                                }`}
+                                  }`}
                               >
                                 <label className="relative flex items-center justify-center h-4 w-4 mt-0.5 cursor-pointer">
                                   <input
@@ -713,22 +702,20 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                                     className="sr-only"
                                   />
                                   <div
-                                    className={`h-4 w-4 rounded border flex items-center justify-center transition-colors ${
-                                      isDone
+                                    className={`h-4 w-4 rounded border flex items-center justify-center transition-colors ${isDone
                                         ? 'bg-[#0A66C2] border-[#0A66C2] text-white'
                                         : 'border-black/30 dark:border-white/30 bg-white dark:bg-[#11141c]'
-                                    }`}
+                                      }`}
                                   >
                                     {isDone && <Check className="h-3 w-3 stroke-[2]" />}
                                   </div>
                                 </label>
                                 <div className="flex-1">
                                   <span
-                                    className={`text-xs font-medium ${
-                                      isDone
+                                    className={`text-xs font-medium ${isDone
                                         ? 'line-through text-neutral-400 dark:text-neutral-500'
                                         : 'text-neutral-900 dark:text-neutral-100'
-                                    }`}
+                                      }`}
                                   >
                                     {t.name}
                                   </span>
@@ -776,33 +763,9 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
                             Recommended resources
                           </h4>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {phase.resources.map((r, rIdx) => {
-                              const isVideo = r.type === 'yt'
-                              const ResIcon = isVideo ? PlayCircle : BookOpen
-
-                              return (
-                                <a
-                                  key={rIdx}
-                                  href={r.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="group flex items-center justify-between p-2.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] hover:border-[#0A66C2]/40 transition-colors"
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <ResIcon
-                                      className={`h-4 w-4 flex-shrink-0 ${
-                                        isVideo ? 'text-neutral-600 dark:text-neutral-400' : 'text-[#0A66C2]'
-                                      }`}
-                                      strokeWidth={1.5}
-                                    />
-                                    <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-white truncate">
-                                      {r.label}
-                                    </span>
-                                  </div>
-                                  <ExternalLink className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-600 dark:group-hover:text-neutral-200 flex-shrink-0 ml-2" strokeWidth={1.5} />
-                                </a>
-                              )
-                            })}
+                            {phase.resources.map((r, rIdx) => (
+                              <ResourceCard key={rIdx} resource={r} />
+                            ))}
                           </div>
                         </div>
                       )}

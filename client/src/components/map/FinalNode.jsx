@@ -48,7 +48,7 @@ function FinalNodeComponent({ node, isSelected, isDimmed, onSelect }) {
             Advanced Certifications
           </h3>
           <p className="text-[11px] font-mono text-neutral-500">
-            {courseCount} curated courses
+            {courseCount} {courseCount === 1 ? 'curated course' : 'curated courses'}
           </p>
         </div>
 

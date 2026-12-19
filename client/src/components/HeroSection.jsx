@@ -1,5 +1,13 @@
 import { ArrowDown, CheckCircle2, PlayCircle } from 'lucide-react'
 import FieldIcon from './FieldIcon'
+import { FIELDS } from '../data/fields'
+
+const TRACK_COUNT = FIELDS.length
+const PHASE_COUNT = FIELDS.reduce((sum, f) => sum + (f.phases?.length || 0), 0)
+const RESOURCE_COUNT = FIELDS.reduce(
+  (sum, f) => sum + (f.phases?.reduce((ps, p) => ps + (p.resources?.length || 0), 0) || 0),
+  0
+)
 
 export default function HeroSection({ onExplore, onLearnMore }) {
   return (
@@ -45,21 +53,21 @@ export default function HeroSection({ onExplore, onLearnMore }) {
           <div className="flex items-center gap-6 pt-6 border-t border-black/[0.06] dark:border-white/[0.06] text-xs font-mono text-[#6b7487] dark:text-[#7a8296]">
             <div>
               <span className="text-sm font-medium text-[#111827] dark:text-[#eef0f5] tabular-nums block">
-                10
+                {TRACK_COUNT}
               </span>
               Tracks
             </div>
             <div className="h-4 w-px bg-black/[0.08] dark:bg-white/[0.08]" />
             <div>
               <span className="text-sm font-medium text-[#111827] dark:text-[#eef0f5] tabular-nums block">
-                41
+                {PHASE_COUNT}
               </span>
               Phases
             </div>
             <div className="h-4 w-px bg-black/[0.08] dark:bg-white/[0.08]" />
             <div>
               <span className="text-sm font-medium text-[#111827] dark:text-[#eef0f5] tabular-nums block">
-                160+
+                {RESOURCE_COUNT}
               </span>
               Curated links
             </div>

@@ -12,15 +12,14 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import {
   X,
   Check,
-  PlayCircle,
-  BookOpen,
   ExternalLink,
-  Layers,
   GraduationCap,
-  Globe,
+  Award,
 } from 'lucide-react'
 import { useProgress } from '../../contexts/ProgressContext'
 import { getTopicId } from '../../lib/topicId'
+import { hasLangResources, filterAndSortResources } from '../../lib/resourceUtils'
+import ResourceCard from '../ResourceCard'
 
 export function NodePanel({ node, onClose }) {
   const { completed, toggleTopic } = useProgress()
@@ -146,15 +145,12 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
   const resources = useMemo(() => phase?.resources || [], [phase?.resources])
 
   // Check if any resource has `lang` defined
-  const hasLangField = useMemo(
-    () => resources.some((r) => r.lang === 'en' || r.lang === 'hi'),
-    [resources]
-  )
+  const hasLangField = useMemo(() => hasLangResources(resources), [resources])
 
-  const filteredResources = useMemo(() => {
-    if (!hasLangField || langFilter === 'all') return resources
-    return resources.filter((r) => !r.lang || r.lang === langFilter)
-  }, [resources, hasLangField, langFilter])
+  const filteredResources = useMemo(
+    () => filterAndSortResources(resources, langFilter),
+    [resources, langFilter]
+  )
 
   return (
     <>
@@ -214,82 +210,14 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
 
             {/* Optional Language Filter Toggle */}
             {hasLangField && (
-              <div className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-mono bg-black/[0.02] dark:bg-[#1a1e28]">
-                <button
-                  type="button"
-                  onClick={() => onLangChange('all')}
-                  className={`px-1.5 py-0.5 rounded ${
-                    langFilter === 'all'
-                      ? 'bg-white dark:bg-[#11141c] text-neutral-900 dark:text-white shadow-xs'
-                      : 'text-neutral-500'
-                  }`}
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onLangChange('en')}
-                  className={`px-1.5 py-0.5 rounded ${
-                    langFilter === 'en'
-                      ? 'bg-white dark:bg-[#11141c] text-neutral-900 dark:text-white shadow-xs'
-                      : 'text-neutral-500'
-                  }`}
-                >
-                  EN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onLangChange('hi')}
-                  className={`px-1.5 py-0.5 rounded ${
-                    langFilter === 'hi'
-                      ? 'bg-white dark:bg-[#11141c] text-neutral-900 dark:text-white shadow-xs'
-                      : 'text-neutral-500'
-                  }`}
-                >
-                  HI
-                </button>
-              </div>
+              <LangFilterToggle value={langFilter} onChange={onLangChange} />
             )}
           </div>
 
           <div className="space-y-2">
-            {filteredResources.map((res, idx) => {
-              const isVideo = res.type === 'yt'
-              const ResIcon = isVideo ? PlayCircle : BookOpen
-
-              return (
-                <a
-                  key={idx}
-                  href={res.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between p-2.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] hover:border-[#0A66C2]/40 transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <ResIcon
-                      className={`h-4 w-4 flex-shrink-0 ${
-                        isVideo ? 'text-neutral-600 dark:text-neutral-400' : 'text-[#0A66C2]'
-                      }`}
-                      strokeWidth={1.5}
-                    />
-                    <div className="min-w-0">
-                      <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-white truncate block">
-                        {res.label}
-                      </span>
-                      {res.lang && (
-                        <span className="text-[10px] font-mono text-neutral-400 uppercase">
-                          {res.lang === 'hi' ? 'Hindi' : 'English'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <ExternalLink
-                    className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-600 dark:group-hover:text-neutral-200 flex-shrink-0 ml-2"
-                    strokeWidth={1.5}
-                  />
-                </a>
-              )
-            })}
+            {filteredResources.map((res, idx) => (
+              <ResourceCard key={res.url || idx} resource={res} />
+            ))}
           </div>
         </div>
       )}
@@ -309,15 +237,12 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
   })
   const percent = topics.length > 0 ? Math.round((doneCount / topics.length) * 100) : 0
 
-  const hasLangField = useMemo(
-    () => resources.some((r) => r.lang === 'en' || r.lang === 'hi'),
-    [resources]
-  )
+  const hasLangField = useMemo(() => hasLangResources(resources), [resources])
 
-  const filteredResources = useMemo(() => {
-    if (!hasLangField || langFilter === 'all') return resources
-    return resources.filter((r) => !r.lang || r.lang === langFilter)
-  }, [resources, hasLangField, langFilter])
+  const filteredResources = useMemo(
+    () => filterAndSortResources(resources, langFilter),
+    [resources, langFilter]
+  )
 
   return (
     <>
@@ -408,66 +333,14 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
             </span>
 
             {hasLangField && (
-              <div className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-mono bg-black/[0.02] dark:bg-[#1a1e28]">
-                <button
-                  type="button"
-                  onClick={() => onLangChange('all')}
-                  className={`px-1.5 py-0.5 rounded ${
-                    langFilter === 'all' ? 'bg-white dark:bg-[#11141c] text-neutral-900 dark:text-white' : 'text-neutral-500'
-                  }`}
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onLangChange('en')}
-                  className={`px-1.5 py-0.5 rounded ${
-                    langFilter === 'en' ? 'bg-white dark:bg-[#11141c] text-neutral-900 dark:text-white' : 'text-neutral-500'
-                  }`}
-                >
-                  EN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onLangChange('hi')}
-                  className={`px-1.5 py-0.5 rounded ${
-                    langFilter === 'hi' ? 'bg-white dark:bg-[#11141c] text-neutral-900 dark:text-white' : 'text-neutral-500'
-                  }`}
-                >
-                  HI
-                </button>
-              </div>
+              <LangFilterToggle value={langFilter} onChange={onLangChange} />
             )}
           </div>
 
-          <div className="space-y-1.5">
-            {filteredResources.map((res, idx) => {
-              const isVideo = res.type === 'yt'
-              const ResIcon = isVideo ? PlayCircle : BookOpen
-
-              return (
-                <a
-                  key={idx}
-                  href={res.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between p-2.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] hover:border-[#0A66C2]/40 transition-colors"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <ResIcon
-                      className={`h-4 w-4 flex-shrink-0 ${
-                        isVideo ? 'text-neutral-600 dark:text-neutral-400' : 'text-[#0A66C2]'
-                      }`}
-                      strokeWidth={1.5}
-                    />
-                    <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-white truncate">
-                      {res.label}
-                    </span>
-                  </div>
-                  <ExternalLink className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-600 dark:group-hover:text-neutral-200 flex-shrink-0 ml-2" strokeWidth={1.5} />
-                </a>
-              )
-            })}
+          <div className="space-y-2">
+            {filteredResources.map((res, idx) => (
+              <ResourceCard key={res.url || idx} resource={res} />
+            ))}
           </div>
         </div>
       )}
@@ -475,8 +348,40 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
   )
 }
 
+function LangFilterToggle({ value, onChange }) {
+  return (
+    <div
+      role="group"
+      aria-label="Filter resources by language"
+      className="inline-flex rounded-md border border-black/[0.08] dark:border-white/[0.08] p-0.5 text-[10px] font-mono bg-black/[0.02] dark:bg-[#1a1e28]"
+    >
+      {[
+        { id: 'all', label: 'All' },
+        { id: 'en', label: 'EN' },
+        { id: 'hi', label: 'HI' },
+      ].map((opt) => (
+        <button
+          key={opt.id}
+          type="button"
+          onClick={() => onChange(opt.id)}
+          aria-pressed={value === opt.id}
+          className={`px-1.5 py-0.5 rounded transition-colors ${
+            value === opt.id
+              ? 'bg-white dark:bg-[#11141c] text-[#0A66C2] font-medium shadow-xs'
+              : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function FinalContent({ courses }) {
-  const courseList = Array.isArray(courses) ? courses : []
+  const courseList = Array.isArray(courses)
+    ? [...courses].sort((a, b) => Number(!!b.recommended) - Number(!!a.recommended))
+    : []
 
   return (
     <div className="space-y-4">
@@ -490,40 +395,94 @@ function FinalContent({ courses }) {
       </div>
 
       <div className="space-y-3 pt-2">
-        {courseList.map((c, i) => (
-          <div
-            key={i}
-            className="p-3.5 rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] space-y-2"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#0A66C2] block">
-                  {c.platform || 'Certification'}
-                </span>
-                <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                  {c.title}
-                </h3>
-                {c.instructor && (
-                  <p className="text-xs text-neutral-500">Instructor: {c.instructor}</p>
+        {courseList.map((c, i) => {
+          const isRecommended = c.recommended === true
+
+          return (
+            <div
+              key={c.url || i}
+              className={`p-3.5 rounded-xl border bg-white dark:bg-[#1a1e28] space-y-2 ${
+                isRecommended
+                  ? 'border-[#0A66C2]/35 dark:border-[#0A66C2]/45'
+                  : 'border-black/[0.08] dark:border-white/[0.08]'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#0A66C2]">
+                      {c.platform || 'Certification'}
+                    </span>
+                    {isRecommended && (
+                      <span
+                        title={c.recommendedReason || 'Top community-reviewed pick'}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[10px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/25"
+                      >
+                        <Award className="h-3 w-3" strokeWidth={1.75} />
+                        <span>Top recommendation</span>
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    {c.title}
+                  </h3>
+                  {c.instructor && (
+                    <p className="text-xs text-neutral-500">Instructor: {c.instructor}</p>
+                  )}
+                  {c.recommendedReason && (
+                    <p className="text-[11px] text-[#0A66C2]/80 dark:text-[#60a5fa]/80 mt-0.5">
+                      {c.recommendedReason}
+                    </p>
+                  )}
+                </div>
+                {c.url && (
+                  <a
+                    href={c.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] hover:border-[#0A66C2] text-[#0A66C2] transition-colors flex-shrink-0"
+                    aria-label={`Open ${c.title}`}
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
                 )}
               </div>
-              {c.url && (
-                <a
-                  href={c.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] hover:border-[#0A66C2] text-[#0A66C2] transition-colors"
-                  aria-label={`Open ${c.title}`}
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
-            </div>
 
             {c.bestFor && (
               <p className="text-xs text-neutral-600 dark:text-neutral-400">
                 <span className="font-medium text-neutral-700 dark:text-neutral-300">Best for: </span>
                 {c.bestFor}
+              </p>
+            )}
+
+            {c.whyThis && (
+              <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                <span className="font-medium text-neutral-700 dark:text-neutral-300">Why this: </span>
+                {c.whyThis}
+              </p>
+            )}
+
+            {c.freeAlternative && (
+              <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                <span className="font-medium text-neutral-700 dark:text-neutral-300">Free alternative: </span>
+                {c.freeAlternative}
+              </p>
+            )}
+
+            {(c.rating || c.priceChecked) && (
+              <div className="pt-1 space-y-1 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+                {c.rating && <div>Rating: {c.rating}</div>}
+                {c.priceChecked && (
+                  <div>
+                    Price{c.checkedOn ? ` (${c.checkedOn})` : ''}: {c.priceChecked}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {c.note && (
+              <p className="text-[11px] text-amber-700 dark:text-amber-400 leading-snug">
+                {c.note}
               </p>
             )}
 
@@ -543,8 +502,9 @@ function FinalContent({ courses }) {
                 )}
               </div>
             )}
-          </div>
-        ))}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
