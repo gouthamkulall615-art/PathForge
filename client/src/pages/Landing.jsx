@@ -15,6 +15,7 @@ import OpenSourceBand from '../components/landing/OpenSourceBand'
 import FAQ from '../components/landing/FAQ'
 import FinalCTA from '../components/landing/FinalCTA'
 import Footer from '../components/landing/Footer'
+import PaperPlaneTrail from '../components/landing/PaperPlaneTrail'
 
 const GITHUB_URL = 'https://github.com/gouthamkulall615-art/PathForge'
 
@@ -47,7 +48,8 @@ export default function Landing() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[var(--forge-canvas)] text-[var(--forge-ink)]">
+    <div className="relative min-h-screen bg-[var(--forge-canvas)] text-[var(--forge-ink)]">
+      <PaperPlaneTrail />
       <LandingNav
         ctaLabel={hasPath ? 'Continue your path' : 'Start forging'}
         githubUrl={GITHUB_URL}
