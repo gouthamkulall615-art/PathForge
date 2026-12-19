@@ -13,7 +13,6 @@ import Calibrator from '../components/landing/Calibrator'
 import FeatureGrid from '../components/landing/FeatureGrid'
 import OpenSourceBand from '../components/landing/OpenSourceBand'
 import FAQ from '../components/landing/FAQ'
-import FinalCTA from '../components/landing/FinalCTA'
 import Footer from '../components/landing/Footer'
 import PaperPlaneTrail from '../components/landing/PaperPlaneTrail'
 
@@ -78,12 +77,9 @@ export default function Landing() {
 
         {/* 9. FAQ Accordion */}
         <FAQ />
-
-        {/* 10. Final Call To Action */}
-        <FinalCTA />
       </main>
       {/* 11. Minimal Footer */}
-      <Footer />
+      <Footer githubUrl={GITHUB_URL} />
     </div>
   )
 }

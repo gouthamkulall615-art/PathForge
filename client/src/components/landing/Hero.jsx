@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
+import Magnet from '../reactbits/Magnet'
 
 const _m = motion
 
@@ -123,12 +124,14 @@ export default function Hero({
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to={startTo}
-              className="rounded-full bg-white px-8 py-4 text-base font-semibold text-[#0a2a72] shadow-[0_10px_30px_-8px_rgba(6,28,90,0.5)] transition hover:bg-[#eef6ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1146b8]"
-            >
-              Start forging
-            </Link>
+            <Magnet strength={0.3} className="inline-block p-2 -m-2">
+              <Link
+                to={startTo}
+                className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-base font-semibold text-[#0a2a72] shadow-[0_10px_30px_-8px_rgba(6,28,90,0.5)] transition hover:bg-[#eef6ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1146b8]"
+              >
+                Start forging
+              </Link>
+            </Magnet>
             <a
               href={githubUrl}
               target="_blank"

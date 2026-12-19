@@ -1,65 +1,330 @@
-import { Link } from 'react-router-dom'
-import { GitBranch, Route } from 'lucide-react'
+// client/src/components/landing/Footer.jsx
+// "Dusk at the forge": a pale top with the brand and links, a dusk sky below with
+// drifting clouds and rising embers, and a giant frosted-glass PathForge wordmark
+// sinking into an ember-colored haze.
+//
+// No video needed. If you later make a looping dusk video, pass it as videoSrc (and poster).
 
-const LINKS = [
-  { label: 'Tracks', href: '#tracks' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'Calibrator', href: '#calibrator' },
-  { label: 'Features', href: '#features' },
-  { label: 'Open Source', href: '#open-source' },
-  { label: 'FAQ', href: '#faq' },
-]
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useReducedMotion } from "motion/react";
+import { Route } from "lucide-react";
+import { FIELDS as fields } from "../../data/fields";
 
-export default function Footer() {
-  const year = new Date().getFullYear()
+const DISPLAY = "var(--font-display, 'Bricolage Grotesque'), ui-sans-serif, system-ui, sans-serif";
+const EMBER_COLORS = ["#ff8a3d", "#ffc857", "#ff5d73"];
+
+/* ---------- Embers: small particles that rise from the bottom and fade ---------- */
+
+function Embers({ active }) {
+  const canvasRef = useRef(null);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || reduce) return;
+    const ctx = canvas.getContext("2d");
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let raf = 0;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth * dpr;
+      h = canvas.clientHeight * dpr;
+      canvas.width = w;
+      canvas.height = h;
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const spawn = (anywhere) => ({
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : h + Math.random() * h * 0.2,
+      r: (1 + Math.random() * 2.2) * dpr,
+      vy: (0.25 + Math.random() * 0.6) * dpr,
+      phase: Math.random() * Math.PI * 2,
+      sway: 0.2 + Math.random() * 0.5,
+      color: EMBER_COLORS[Math.floor(Math.random() * EMBER_COLORS.length)],
+    });
+    const embers = Array.from({ length: 46 }, () => spawn(true));
+
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const e of embers) {
+        e.y -= e.vy;
+        e.phase += 0.012;
+        e.x += Math.sin(e.phase) * e.sway * dpr * 0.5;
+        const a = Math.max(0, e.y / h); // bright near the bottom, fading as it rises
+        if (e.y < h * 0.12) Object.assign(e, spawn(false));
+        ctx.fillStyle = e.color;
+        ctx.globalAlpha = a * 0.16;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r * 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = a * 0.95;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    };
+    if (active) frame();
+    else ctx.clearRect(0, 0, w, h);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [active, reduce]);
+
+  return <canvas ref={canvasRef} aria-hidden="true" className="h-full w-full" />;
+}
+
+/* ---------- Dusk clouds ---------- */
+
+const PUFFS = [
+  [0, 38, 34, 62],
+  [18, 16, 38, 84],
+  [40, 0, 40, 100],
+  [62, 14, 36, 86],
+  [80, 36, 30, 64],
+];
+
+function DuskCloud({ className, duration, delay = 0 }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pf-dusk-cloud absolute ${className}`}
+      style={{ animationDuration: `${duration}s`, animationDelay: `${delay}s` }}
+    >
+      {PUFFS.map(([l, t, w, h], i) => (
+        <span
+          key={i}
+          className="absolute block rounded-full"
+          style={{
+            left: `${l}%`,
+            top: `${t}%`,
+            width: `${w}%`,
+            height: `${h}%`,
+            background:
+              "radial-gradient(closest-side, rgba(255,214,232,0.55) 0%, rgba(255,214,232,0.28) 50%, rgba(255,214,232,0) 100%)",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Footer ---------- */
+
+function Column({ title, children }) {
+  return (
+    <nav aria-label={title}>
+      <h3
+        className="text-lg font-semibold text-[#0a2a72] dark:text-white"
+        style={{ fontFamily: DISPLAY, letterSpacing: "-0.02em" }}
+      >
+        {title}
+      </h3>
+      <ul className="mt-5 grid gap-3.5 text-[1.0625rem] text-[#35507f] dark:text-white/75">{children}</ul>
+    </nav>
+  );
+}
+
+const linkCls = "transition-opacity hover:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] rounded";
+
+export default function Footer({
+  githubUrl = "https://github.com/gouthamkulall615-art/PathForge",
+  author = "Goutham M",
+  videoSrc,
+  poster,
+}) {
+  const rootRef = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const topics = fields.reduce((n, f) => n + (f.phases ?? []).reduce((m, p) => m + (p.topics?.length ?? 0), 0), 0);
+  const resources = fields.reduce((n, f) => n + (f.phases ?? []).reduce((m, p) => m + (p.resources?.length ?? 0), 0), 0);
+
+  const chip =
+    "inline-flex items-center gap-2 rounded-full border border-[#0a2a72]/15 bg-white/60 px-3.5 py-1.5 text-sm font-medium text-[#0a2a72] dark:border-white/15 dark:bg-white/10 dark:text-white";
 
   return (
     <footer
-      role="contentinfo"
-      className="border-t border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-card)]"
+      ref={rootRef}
+      className="relative isolate min-h-[min(100svh,60rem)] overflow-hidden bg-[var(--paper)] [--paper:#f5f7fa] dark:[--paper:#0b0d14]"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-        {/* Brand & Version Info */}
-        <div className="flex flex-col items-center sm:items-start gap-1.5">
-          <Link to="/" className="flex items-center gap-2 group" aria-label="PathForge home">
-            <div className="w-6 h-6 rounded-md bg-[#0A66C2] flex items-center justify-center text-white group-hover:bg-[#004182] transition-colors">
-              <Route className="w-3.5 h-3.5" strokeWidth={1.75} />
-            </div>
-            <span className="text-sm font-semibold text-[var(--forge-ink)]">PathForge</span>
+      <style>{`
+        @keyframes pf-dusk-drift { from { transform: translate3d(-8%,0,0); } to { transform: translate3d(8%,0,0); } }
+        .pf-dusk-cloud { animation: pf-dusk-drift 90s ease-in-out infinite alternate; will-change: transform; }
+        @media (prefers-reduced-motion: reduce) { .pf-dusk-cloud { animation: none; } }
+      `}</style>
+
+      {/* Stage: dusk sky that grows out of the paper top */}
+      <div aria-hidden="true" className="absolute inset-0 z-0">
+        {videoSrc && (
+          <video
+            className="h-full w-full object-cover"
+            style={{ objectPosition: "50% 100%", transform: "translateY(9%)" }}
+            src={videoSrc}
+            poster={poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          />
+        )}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, var(--paper) 0%, var(--paper) 30%, #cfe0fb 46%, #7fb0f5 60%, #3563c9 74%, #1a2f7a 88%, #2a2466 100%)",
+            opacity: videoSrc ? 0.35 : 1,
+          }}
+        />
+        {/* ember glow on the horizon */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-[55%]"
+          style={{
+            background:
+              "radial-gradient(70% 80% at 50% 100%, rgba(255,138,61,0.55) 0%, rgba(255,93,115,0.25) 45%, rgba(255,93,115,0) 75%)",
+          }}
+        />
+        <DuskCloud className="left-[-6%] bottom-[34%] h-36 w-[32rem]" duration={110} />
+        <DuskCloud className="right-[-8%] bottom-[46%] h-32 w-[28rem]" duration={140} delay={-50} />
+        <DuskCloud className="left-[34%] bottom-[22%] h-28 w-[26rem]" duration={125} delay={-25} />
+      </div>
+
+      {/* Giant frosted-glass wordmark */}
+      <p
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 z-[1] m-0 select-none whitespace-nowrap font-bold"
+        style={{
+          fontFamily: DISPLAY,
+          fontSize: "min(20vw, 18rem)",
+          lineHeight: 0.74,
+          letterSpacing: "-0.045em",
+          bottom: "-0.5vw",
+          transform: "translateX(-50%)",
+          color: "rgb(232 234 250 / .4)",
+          background:
+            "linear-gradient(to bottom, rgb(255 255 255 / .8), rgb(214 218 246 / .34) 48%, rgb(255 255 255 / .6))",
+          WebkitBackgroundClip: "text",
+          backgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+          filter: "drop-shadow(0 -1px 0 rgb(255 255 255 / .55)) drop-shadow(0 0 18px rgb(255 190 160 / .5))",
+        }}
+      >
+        PathForge
+      </p>
+
+      {/* Embers rise in front of the wordmark */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[58%]">
+        <Embers active={inView} />
+      </div>
+
+      {/* Ember haze the wordmark sinks into */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[17%]"
+        style={{
+          background:
+            "linear-gradient(to top, #ffb98a 0%, rgb(255 185 138 / .6) 30%, rgb(255 185 138 / 0) 100%)",
+        }}
+      />
+
+      {/* Content */}
+      <div className="relative z-[3] mx-auto grid max-w-6xl gap-x-10 gap-y-12 px-6 pb-[34vw] pt-20 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:pb-[24rem] lg:pt-24">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Link to="/" className="inline-flex items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]" aria-label="PathForge home">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-full text-white shadow-[0_6px_16px_-6px_rgba(17,70,184,0.9)]"
+              style={{ background: "linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)" }}
+            >
+              <Route className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="text-[1.375rem] font-semibold text-[#0a2a72] dark:text-white" style={{ fontFamily: DISPLAY, letterSpacing: "-0.02em" }}>
+              PathForge
+            </span>
           </Link>
-          <p className="font-medium tabular-nums text-[10px] text-[var(--forge-muted)]">
-            &copy; {year} PathForge · MIT License · <span className="text-[var(--forge-accent)]">v1.0.0</span> · SHA c4b91f0
+
+          <h2
+            className="mt-6 text-3xl font-semibold text-[#0a2a72] dark:text-white"
+            style={{ fontFamily: DISPLAY, letterSpacing: "-0.035em", lineHeight: 1.1 }}
+          >
+            Forge your engineering path.
+          </h2>
+          <p className="mt-3 max-w-sm text-[1.0625rem] leading-relaxed text-[#4a6490] dark:text-white/65">
+            Skill-checked roadmaps for ten engineering tracks, with free videos and docs for every step.
           </p>
+
+          <Link
+            to="/app"
+            className="mt-6 inline-flex h-12 items-center rounded-full px-7 text-base font-semibold text-white shadow-[0_10px_24px_-10px_rgba(17,70,184,0.9)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] focus-visible:ring-offset-2"
+            style={{ background: "linear-gradient(160deg, #3b8ff2 0%, #1146b8 100%)" }}
+          >
+            Start forging
+          </Link>
+
+          <p className="mt-7 text-sm text-[#6a80a8] dark:text-white/50">© 2026 PathForge. Open source.</p>
+          <p className="mt-2 text-sm font-medium text-[#35507f] dark:text-white/70">Built with 💙 by {author}</p>
+
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="PathForge in numbers">
+            <li className={chip}>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2fb36a] shadow-[0_0_0_3px_rgba(47,179,106,0.2)]" aria-hidden="true" />
+              Free to use
+            </li>
+            <li className={chip}>{fields.length} tracks</li>
+            <li className={chip}>{topics} topics</li>
+            <li className={chip}>{resources} resources</li>
+          </ul>
         </div>
 
-        {/* Navigation Links */}
-        <nav aria-label="Footer navigation">
-          <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs" role="list">
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  className="text-[var(--forge-muted)] hover:text-[var(--forge-ink)] transition-colors"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href="https://github.com/yourusername/pathforge"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub repository"
-                className="text-[var(--forge-muted)] hover:text-[var(--forge-ink)] transition-colors inline-flex items-center gap-1"
-              >
-                <GitBranch className="w-3.5 h-3.5" strokeWidth={1.5} />
-                <span>GitHub</span>
-              </a>
+        <Column title="Explore">
+          {[
+            ["Tracks", "#tracks"],
+            ["How it works", "#how-it-works"],
+            ["Features", "#features"],
+            ["FAQ", "#faq"],
+          ].map(([label, href]) => (
+            <li key={label}>
+              <a href={href} className={linkCls}>{label}</a>
             </li>
-          </ul>
-        </nav>
+          ))}
+        </Column>
+
+        <Column title="Tracks">
+          {fields.slice(0, 5).map((f) => {
+            const name = f.name ?? f.title;
+            return (
+              <li key={f.id}>
+                <Link to={`/app?q=${encodeURIComponent(name)}`} className={linkCls}>{name}</Link>
+              </li>
+            );
+          })}
+          <li>
+            <a href="#tracks" className={linkCls}>All {fields.length} tracks</a>
+          </li>
+        </Column>
+
+        <Column title="Project">
+          <li><a href={githubUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>GitHub</a></li>
+          <li><a href={`${githubUrl.replace(/\/$/, "")}/issues`} target="_blank" rel="noopener noreferrer" className={linkCls}>Report an issue</a></li>
+          <li><a href={githubUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>Contribute a resource</a></li>
+        </Column>
       </div>
     </footer>
-  )
+  );
 }
