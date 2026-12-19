@@ -63,7 +63,7 @@ export default function Landing() {
         {/* 3. Tracks Grid */}
         <TracksGrid />
 
-        {/* 4. How It Works (Pinned 3-step scrub) */}
+        {/* 4. How It Works (Auto-playing 3-step stepper + live mini demo) */}
         <HowItWorksPinned />
 
         {/* 5. Heat Metaphor (Pinned single-node scrub) */}
