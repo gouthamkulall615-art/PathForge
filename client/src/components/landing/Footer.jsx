@@ -4,7 +4,6 @@ import { GitBranch, Route } from 'lucide-react'
 const LINKS = [
   { label: 'Tracks', href: '#tracks' },
   { label: 'How it works', href: '#how-it-works' },
-  { label: 'The Heat', href: '#heat-title' },
   { label: 'Calibrator', href: '#calibrator' },
   { label: 'Features', href: '#features' },
   { label: 'Open Source', href: '#open-source' },

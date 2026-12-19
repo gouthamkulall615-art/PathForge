@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useTheme } from '../contexts/ThemeContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useProfile } from '../contexts/ProfileContext'
-import { Sun, Moon, Menu, X, Route, LogIn, LogOut, Compass, RotateCcw } from 'lucide-react'
+import { Sun, Moon, Menu, X, LogIn, LogOut, Compass, RotateCcw } from 'lucide-react'
 import AuthModal from './AuthModal'
 
 function getInitials(name) {
@@ -98,9 +98,12 @@ export default function Navbar({ activeSection, onNavigate }) {
                 onClick={() => onNavigate?.('home')}
                 className="flex items-center gap-2.5 text-left cursor-pointer group"
               >
-                <div className="w-7 h-7 rounded-md bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15 flex items-center justify-center text-[#0A66C2]">
-                  <Route className="h-4 w-4" strokeWidth={1.75} />
-                </div>
+                <img
+                  src="/favicon.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-7 h-7 rounded-md object-cover border border-black/[0.08] dark:border-white/[0.1]"
+                />
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-base font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight">
                     PathForge
@@ -260,9 +263,12 @@ export default function Navbar({ activeSection, onNavigate }) {
           <div className="absolute top-0 left-0 h-full w-72 bg-white dark:bg-[#11141c] border-r border-black/[0.08] dark:border-white/[0.08] shadow-lg flex flex-col">
             <div className="flex items-center justify-between px-4 h-14 border-b border-black/[0.08] dark:border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-md bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15 flex items-center justify-center text-[#0A66C2]">
-                  <Route className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </div>
+                <img
+                  src="/favicon.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-6 h-6 rounded-md object-cover border border-black/[0.08] dark:border-white/[0.1]"
+                />
                 <span className="text-sm font-semibold text-[#111827] dark:text-[#eef0f5]">
                   PathForge
                 </span>

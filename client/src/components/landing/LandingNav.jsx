@@ -5,14 +5,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Route, GitBranch, Menu, X } from 'lucide-react'
+import { GitBranch, Menu, X } from 'lucide-react'
 
 const _m = motion
 
 const LINKS = [
   { label: 'Tracks', href: '#tracks' },
   { label: 'How it works', href: '#how-it-works' },
-  { label: 'The Heat', href: '#the-heat' },
   { label: 'Calibrator', href: '#calibrator' },
   { label: 'Features', href: '#features' },
   { label: 'FAQ', href: '#faq' },
@@ -76,12 +75,12 @@ export default function LandingNav({
 
         {/* Logo */}
         <Link to="/" className={`relative flex items-center gap-2.5 rounded-full py-0.5 pl-1 pr-2.5 ${text} ${focus}`}>
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-full text-white shadow-[0_6px_16px_-6px_rgba(17,70,184,0.9)]"
-            style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
-          >
-            <Route className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-          </span>
+          <img
+            src="/favicon.png"
+            alt=""
+            aria-hidden="true"
+            className="h-8 w-8 rounded-full object-cover shadow-[0_6px_16px_-6px_rgba(17,70,184,0.9)] ring-1 ring-white/25"
+          />
           <span className="text-lg font-semibold" style={{ fontFamily: DISPLAY, letterSpacing: '-0.02em' }}>
             PathForge
           </span>

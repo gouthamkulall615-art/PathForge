@@ -1,554 +1,372 @@
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { Check, Flame, Pause, Play, RotateCcw, Snowflake } from 'lucide-react'
+// client/src/components/landing/HowItWorksPinned.jsx
+// Same file name, so your imports keep working. No GSAP, no pinning.
+//
+// Layout: centered headline, a three-step rail, and one wide glass stage underneath.
+// The stage's glow shifts from sky blue to forge orange as the steps advance,
+// which is the one memorable move in this section. Everything else stays quiet.
+//
+// Behavior: steps auto-advance (about 7s each) only while on screen. Hover, focus,
+// or the Pause button stops it. Clicking a step jumps to it.
+// With reduced motion there is no autoplay and every demo shows its final state.
 
-const _m = motion
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Check, Pause, Play } from "lucide-react";
 
-const STEP_DURATION_MS = 6000
+const _m = motion;
+
+const DISPLAY = "var(--font-display, 'Bricolage Grotesque'), ui-sans-serif, system-ui, sans-serif";
+const STEP_MS = 7000;
 
 const STEPS = [
   {
-    id: 'quiz',
-    label: 'Step 01',
-    title: 'Answer a short skill check',
-    body: 'Six questions: your tracks, experience, five technical checks, weekly hours, and target date.',
+    title: "Answer a short skill check",
+    body: "Six questions on your tracks, experience, weekly hours and target date.",
+    glow: "0 40px 120px -30px rgba(29,111,224,0.55)",
   },
   {
-    id: 'phases',
-    label: 'Step 02',
-    title: 'Skip what you already know',
-    body: 'Phases you pass are marked mastered. Familiar ones become a faster review. The rest lands on a real calendar.',
+    title: "Skip what you already know",
+    body: "Passed phases are mastered. Partly familiar ones become a quick review.",
+    glow: "0 40px 120px -30px rgba(70,120,230,0.5), 0 0 0 1px rgba(255,170,100,0.25)",
   },
   {
-    id: 'forge',
-    label: 'Step 03',
-    title: 'Forge the map',
-    body: 'Mark topics done and watch the map heat up from Cold to Forged, with a finish date that updates live.',
+    title: "Forge the map",
+    body: "Mark topics done and watch the map heat up, with a finish date that updates.",
+    glow: "0 40px 120px -30px rgba(255,138,61,0.6), 0 0 0 1px rgba(255,138,61,0.4)",
   },
-]
+];
 
-const QUIZ_OPTIONS = [
-  'Not modified',
-  'Unauthorized',
-  'Server error',
-  'Moved permanently',
-]
-
-const PHASE_ITEMS = [
-  { name: 'Internet fundamentals', target: 'mastered', at: 0.14 },
-  { name: 'JavaScript core', target: 'review', at: 0.28 },
-  { name: 'Node and Express', target: 'scheduled', at: 0.42 },
-  { name: 'Databases', target: 'scheduled', at: 0.54 },
-]
-
-const FORGE_TOPICS = [
-  { name: 'HTML and CSS', heatingAt: 0.08, forgedAt: 0.20 },
-  { name: 'Git basics', heatingAt: 0.26, forgedAt: 0.38 },
-  { name: 'REST APIs', heatingAt: 0.44, forgedAt: 1.5 }, // stays heating
-  { name: 'Auth', heatingAt: 1.5, forgedAt: 1.5 }, // stays cold
-]
-
-const START_DATE_MS = Date.UTC(2027, 3, 28) // 28 Apr 2027
-const END_DATE_MS = Date.UTC(2027, 2, 14)   // 14 Mar 2027
-const DATE_FMT = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-function clamp01(value) {
-  return Math.max(0, Math.min(1, value))
+/* Counts 0 -> count, one step every `gap` ms, once `run` is true. */
+function useStages(count, gap, run, reduce) {
+  const [stage, setStage] = useState(reduce ? count : 0);
+  useEffect(() => {
+    if (reduce || !run) return;
+    const timers = [];
+    for (let i = 1; i <= count; i++) timers.push(setTimeout(() => setStage(i), 500 + i * gap));
+    return () => timers.forEach(clearTimeout);
+  }, [run, reduce, count, gap]);
+  return reduce ? count : stage;
 }
 
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - clamp01(t), 3)
-}
+const rowBase =
+  "flex items-center justify-between gap-4 rounded-2xl border px-5 py-4 transition-colors duration-500";
 
-function QuizPanel({ progress }) {
-  const isHovered = progress >= 0.16 && progress < 0.29
-  const isSelected = progress >= 0.29
+/* ---------- Step 1: the quiz answers itself ---------- */
 
+function QuizDemo({ run, reduce }) {
+  const stage = useStages(2, 1100, run, reduce);
+  const options = ["Not modified", "Unauthorized", "Server error", "Moved permanently"];
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs font-medium tracking-[0.04em] text-[var(--forge-muted)]">
-        <span className="tabular-nums">question 3 of 5</span>
-        <span
-          className={`tabular-nums transition-opacity duration-300 ${
-            isSelected ? 'opacity-100 text-[#0A66C2]' : 'opacity-0'
-          }`}
-        >
-          +1 proficiency
-        </span>
+    <div>
+      <div className="flex items-center justify-between text-base text-[#4a6490] dark:text-slate-300">
+        <span>Question 3 of 5</span>
+        <span className="tabular-nums">Backend track</span>
       </div>
-
-      <p className="text-base font-medium leading-snug text-[var(--forge-ink)] sm:text-lg">
+      <div className="mt-3 flex gap-1.5" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${
+              i < 2 || (i === 2 && stage >= 2) ? "bg-[#1d6fe0]" : "bg-[#d8e6fa] dark:bg-white/15"
+            }`}
+          />
+        ))}
+      </div>
+      <p
+        className="mt-6 text-2xl font-semibold leading-snug text-[#0a2a72] dark:text-white sm:text-3xl"
+        style={{ fontFamily: DISPLAY, letterSpacing: "-0.02em" }}
+      >
         What does an HTTP 304 response mean?
       </p>
-
-      <div className="space-y-2.5 pt-1">
-        {QUIZ_OPTIONS.map((option, index) => {
-          const isAnswer = index === 0
-          const showHover = isAnswer && isHovered
-          const showSelected = isAnswer && isSelected
-
-          return (
-            <div
-              key={option}
-              className={`flex items-center justify-between rounded-lg border px-4 py-2.5 text-sm transition-all duration-300 ${
-                showSelected
-                  ? 'border-[#0A66C2] bg-[#0A66C2]/[0.07] font-medium text-[var(--forge-ink)]'
-                  : showHover
-                  ? 'border-[#0A66C2]/50 bg-black/[0.02] text-[var(--forge-ink)] dark:bg-white/[0.03]'
-                  : 'border-black/[0.08] text-[var(--forge-muted)] dark:border-white/[0.08]'
-              }`}
-            >
-              <span>{option}</span>
-              <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full border transition-all duration-300 ${
-                  showSelected
-                    ? 'scale-100 border-[#0A66C2] bg-[#0A66C2] text-white'
-                    : showHover
-                    ? 'scale-95 border-[#0A66C2]/60 bg-transparent'
-                    : 'scale-90 border-black/15 bg-transparent dark:border-white/15'
-                }`}
-                aria-hidden="true"
-              >
-                <Check
-                  className={`h-3 w-3 stroke-[2.5] transition-opacity duration-200 ${
-                    showSelected ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
-              </span>
-            </div>
-          )
-        })}
-      </div>
-
-      <p
-        className={`pt-1 text-[11px] font-medium transition-opacity duration-300 ${
-          isSelected
-            ? 'opacity-100 text-emerald-700 dark:text-emerald-400'
-            : 'opacity-40 text-[var(--forge-muted)]'
-        }`}
-      >
-        {isSelected
-          ? 'Answer locked — calibrating track difficulty…'
-          : 'Selecting answer automatically…'}
-      </p>
-    </div>
-  )
-}
-
-function PhasesPanel({ progress }) {
-  const hoursSaved = Math.round(easeOutCubic((progress - 0.1) / 0.45) * 28)
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs font-medium tracking-[0.04em] text-[var(--forge-muted)]">
-        <span>track calibration</span>
-        <span className="tabular-nums text-[#0A66C2]">
-          {hoursSaved} hrs skipped
-        </span>
-      </div>
-
-      <ul className="space-y-2.5 pt-1">
-        {PHASE_ITEMS.map(({ name, target, at }) => {
-          const revealed = progress >= at
-          const state = revealed ? target : 'evaluating'
-
-          const badgeClass =
-            state === 'mastered'
-              ? 'border-[#0A66C2] bg-[#0A66C2] text-white'
-              : state === 'review'
-              ? 'border-[var(--forge-heat)] bg-[var(--forge-heat)]/10 text-[var(--forge-heat)]'
-              : state === 'scheduled'
-              ? 'border-black/[0.12] bg-black/[0.03] text-[var(--forge-ink)] dark:border-white/[0.14] dark:bg-white/[0.05]'
-              : 'border-black/[0.08] text-[var(--forge-muted)] opacity-60 dark:border-white/[0.08]'
-
-          const rowClass =
-            state === 'mastered'
-              ? 'border-[#0A66C2]/30 bg-[#0A66C2]/[0.04]'
-              : state === 'review'
-              ? 'border-[var(--forge-heat)]/35 bg-[var(--forge-heat)]/[0.04]'
-              : 'border-black/[0.08] dark:border-white/[0.08]'
-
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        {options.map((o, i) => {
+          const picked = i === 0 && stage >= 1;
           return (
             <li
-              key={name}
-              className={`flex items-center justify-between rounded-lg border px-4 py-3 transition-all duration-300 ${rowClass}`}
+              key={o}
+              className={`${rowBase} text-lg ${
+                picked
+                  ? "border-[#1d6fe0] bg-[#e3efff] font-medium text-[#0a2a72] dark:bg-[#1d6fe0]/25 dark:text-white"
+                  : "border-[#d8e6fa] bg-white text-[#4a6490] dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+              }`}
             >
-              <span className="text-sm text-[var(--forge-ink)]">{name}</span>
+              {o}
+              {picked && <Check className="h-5 w-5 shrink-0 text-[#1d6fe0]" aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------- Step 2: phases get sorted ---------- */
+
+const PHASES = [
+  { name: "Internet fundamentals", state: "Mastered" },
+  { name: "JavaScript core", state: "Review" },
+  { name: "Node and Express", state: "Scheduled" },
+  { name: "Databases", state: "Scheduled" },
+];
+const PHASE_STYLE = {
+  Checking: "bg-[#eef2f8] text-[#8aa0c4] dark:bg-white/10 dark:text-slate-400",
+  Mastered: "bg-[#1d6fe0] text-white",
+  Review: "bg-[#fff1dd] text-[#b45309]",
+  Scheduled: "bg-[#eef2f8] text-[#4a6490] dark:bg-white/10 dark:text-slate-300",
+};
+
+function PhasesDemo({ run, reduce }) {
+  const stage = useStages(PHASES.length, 700, run, reduce);
+  const done = stage >= PHASES.length;
+  return (
+    <div>
+      <div className="flex items-center justify-between text-base text-[#4a6490] dark:text-slate-300">
+        <span>Your calibrated path</span>
+        <span
+          className={`font-semibold tabular-nums transition-opacity duration-500 ${
+            done ? "opacity-100 text-[#1d6fe0]" : "opacity-0"
+          }`}
+        >
+          28 hours skipped
+        </span>
+      </div>
+      <ul className="mt-5 space-y-3">
+        {PHASES.map((p, i) => {
+          const ready = stage > i;
+          const label = ready ? p.state : "Checking";
+          return (
+            <li
+              key={p.name}
+              className={`${rowBase} ${
+                ready && p.state === "Mastered"
+                  ? "border-[#1d6fe0]/40 bg-[#eef5ff] dark:bg-[#1d6fe0]/20"
+                  : "border-[#d8e6fa] bg-white dark:border-white/10 dark:bg-white/5"
+              }`}
+            >
+              <span className="text-lg font-medium text-[#0a2a72] dark:text-white">{p.name}</span>
               <span
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium capitalize tracking-[0.04em] tabular-nums transition-all duration-300 ${badgeClass}`}
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold transition-colors duration-500 ${PHASE_STYLE[label]}`}
               >
-                {state === 'mastered' && <Check className="h-3 w-3 stroke-[2.5]" />}
-                {state}
+                {ready && p.state === "Mastered" && <Check className="h-4 w-4" aria-hidden="true" />}
+                {label}
               </span>
             </li>
-          )
+          );
+        })}
+      </ul>
+      <p className="mt-4 text-base text-[#4a6490] dark:text-slate-300">
+        1 phase mastered, 1 fast review, 2 scheduled on your calendar.
+      </p>
+    </div>
+  );
+}
+
+/* ---------- Step 3: the map heats up ---------- */
+
+const TOPICS = [
+  { name: "Routing", heat: ["Cold", "Heating", "Forged", "Forged", "Forged"] },
+  { name: "Middleware", heat: ["Cold", "Cold", "Heating", "Forged", "Forged"] },
+  { name: "Authentication", heat: ["Cold", "Cold", "Cold", "Heating", "Heating"] },
+  { name: "Database queries", heat: ["Cold", "Cold", "Cold", "Cold", "Heating"] },
+];
+const HEAT_STYLE = {
+  Forged: "bg-[#ff8a3d] text-white",
+  Heating: "bg-[#ffd9b8] text-[#9a3f00]",
+  Cold: "bg-[#e3efff] text-[#1146b8] dark:bg-white/10 dark:text-slate-200",
+};
+const FORGED_PERCENT = [0, 10, 22, 38, 46];
+const WEEKS_LEFT = [24, 23, 21, 18, 16];
+
+function MapDemo({ run, reduce }) {
+  const stage = useStages(4, 1000, run, reduce);
+  return (
+    <div className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-stretch">
+      <ul className="space-y-3">
+        {TOPICS.map((t) => {
+          const heat = t.heat[stage];
+          return (
+            <li
+              key={t.name}
+              className={`${rowBase} border-[#d8e6fa] bg-white dark:border-white/10 dark:bg-white/5`}
+            >
+              <span className="text-lg font-medium text-[#0a2a72] dark:text-white">{t.name}</span>
+              <span
+                className={`rounded-full px-3 py-1 text-sm font-semibold transition-colors duration-700 ${HEAT_STYLE[heat]}`}
+              >
+                {heat}
+              </span>
+            </li>
+          );
         })}
       </ul>
 
-      <p className="pt-1 text-[11px] font-medium text-[var(--forge-muted)] tabular-nums">
-        {progress >= 0.56
-          ? '1 phase mastered · 1 fast review · 2 scheduled'
-          : 'Scoring phases against your skill check…'}
-      </p>
-    </div>
-  )
-}
-
-function ForgePanel({ progress }) {
-  const heatRatio = easeOutCubic(progress / 0.58)
-  const heatPercent = Math.round(heatRatio * 63)
-  const currentDateMs = Math.round(
-    START_DATE_MS + (END_DATE_MS - START_DATE_MS) * heatRatio
-  )
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs font-medium tracking-[0.04em] text-[var(--forge-muted)]">
-        <span>forge status</span>
-        <span className="tabular-nums text-[var(--forge-ink)]">
-          {heatPercent}% forged
-        </span>
-      </div>
-
-      {/* Live heat progress bar */}
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
-        <div
-          className="h-full rounded-full transition-[width,background-color] duration-150"
-          style={{
-            width: `${heatPercent}%`,
-            backgroundColor:
-              heatPercent >= 50 ? '#0A66C2' : 'var(--forge-heat)',
-          }}
-        />
-      </div>
-
-      <div className="space-y-2.5 pt-1 text-sm font-medium tabular-nums">
-        {FORGE_TOPICS.map(({ name, heatingAt, forgedAt }) => {
-          const state =
-            progress >= forgedAt
-              ? 'forged'
-              : progress >= heatingAt
-              ? 'heating'
-              : 'cold'
-
-          const cardClass =
-            state === 'forged'
-              ? 'border-[#0A66C2] bg-[#0A66C2] text-white'
-              : state === 'heating'
-              ? 'border-[var(--forge-heat)] bg-[var(--forge-heat)]/[0.08] text-[var(--forge-ink)]'
-              : 'border-black/[0.08] bg-transparent text-[var(--forge-muted)] dark:border-white/[0.08]'
-
-          return (
-            <div
-              key={name}
-              className={`flex items-center justify-between rounded-lg border px-4 py-2.5 transition-all duration-300 ${cardClass}`}
-            >
-              <span>{name}</span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium capitalize tracking-[0.04em]">
-                {state === 'forged' && (
-                  <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-                )}
-                {state === 'heating' && (
-                  <Flame className="h-3.5 w-3.5 text-[var(--forge-heat)]" />
-                )}
-                {state === 'cold' && (
-                  <Snowflake className="h-3 w-3 opacity-60" />
-                )}
-                {state}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-
-      <div className="flex items-center justify-between border-t border-black/[0.06] pt-3 text-xs font-medium dark:border-white/[0.06]">
-        <span className="tracking-[0.04em] text-[var(--forge-muted)]">projected finish</span>
-        <span
-          className={`tabular-nums font-medium transition-colors duration-300 ${
-            heatPercent >= 55 ? 'text-[#0A66C2]' : 'text-[var(--forge-ink)]'
-          }`}
+      <div className="flex flex-col justify-between rounded-2xl bg-[#0a2a72] p-6 text-white">
+        <p className="text-base text-white/75">Projected finish</p>
+        <p
+          className="mt-1 text-4xl font-bold tabular-nums"
+          style={{ fontFamily: DISPLAY, letterSpacing: "-0.02em" }}
         >
-          {DATE_FMT.format(currentDateMs)}
-        </span>
+          14 Mar 2027
+        </p>
+        <div>
+          <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+            <div
+              className="h-full rounded-full bg-[#ff8a3d] transition-[width] duration-700"
+              style={{ width: `${FORGED_PERCENT[stage]}%` }}
+            />
+          </div>
+          <p className="mt-2 text-sm tabular-nums text-white/80">
+            {FORGED_PERCENT[stage]}% forged, {WEEKS_LEFT[stage]} weeks left
+          </p>
+        </div>
       </div>
     </div>
-  )
+  );
 }
 
-const PANELS = [QuizPanel, PhasesPanel, ForgePanel]
+const DEMOS = [QuizDemo, PhasesDemo, MapDemo];
+
+/* ---------- Section ---------- */
 
 export default function HowItWorksPinned() {
-  const sectionRef = useRef(null)
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  )
-  const [inView, setInView] = useState(false)
-  const [activeStep, setActiveStep] = useState(0)
-  const [stepProgress, setStepProgress] = useState(0)
-  const [isHovered, setIsHovered] = useState(false)
-  const [isFocused, setIsFocused] = useState(false)
-  const [userPaused, setUserPaused] = useState(false)
-  const [playNonce, setPlayNonce] = useState(0)
+  const reduce = useReducedMotion();
+  const rootRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
 
-  const elapsedRef = useRef(0)
-
-  // Listen for OS reduced-motion changes
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = (e) => setReducedMotion(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-  // Start the story once the section scrolls into view
-  useEffect(() => {
-    const el = sectionRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true)
-        }
-      },
-      { threshold: 0.3 }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  const isRunning =
-    inView && !reducedMotion && !isHovered && !isFocused && !userPaused
-
-  // Single rAF loop drives both the active step's progress bar and the card's mini demo
-  useEffect(() => {
-    if (!isRunning) return
-
-    let frameId = 0
-    let lastTime = performance.now()
-
-    const tick = (now) => {
-      const delta = Math.min(now - lastTime, 100) // guard against tab-switch jumps
-      lastTime = now
-      elapsedRef.current += delta
-
-      const nextProgress = elapsedRef.current / STEP_DURATION_MS
-      if (nextProgress >= 1) {
-        elapsedRef.current = 0
-        setStepProgress(0)
-        setActiveStep((prev) => (prev + 1) % STEPS.length)
-        return
-      }
-
-      setStepProgress(nextProgress)
-      frameId = requestAnimationFrame(tick)
-    }
-
-    frameId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frameId)
-  }, [isRunning, activeStep, playNonce])
-
-  const jumpToStep = (index) => {
-    elapsedRef.current = 0
-    setActiveStep(index)
-    setStepProgress(reducedMotion ? 1 : 0)
-    setPlayNonce((n) => n + 1)
-  }
-
-  const handleReplay = () => {
-    elapsedRef.current = 0
-    setActiveStep(0)
-    setUserPaused(false)
-    setStepProgress(reducedMotion ? 1 : 0)
-    setPlayNonce((n) => n + 1)
-  }
-
-  const handleStepKeyDown = (e, index) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      e.preventDefault()
-      jumpToStep((index + 1) % STEPS.length)
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      e.preventDefault()
-      jumpToStep((index - 1 + STEPS.length) % STEPS.length)
-    }
-  }
-
-  const visualProgress = reducedMotion ? 1 : stepProgress
-  const ActivePanel = PANELS[activeStep]
+  const playing = inView && !hovered && !userPaused && !reduce;
+  const Demo = DEMOS[active];
 
   return (
     <section
-      ref={sectionRef}
       id="how-it-works"
-      aria-labelledby="how-title"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          setIsFocused(false)
-        }
-      }}
-      className="relative bg-[var(--forge-canvas)] px-6 py-20 sm:py-24"
+      ref={rootRef}
+      className="relative overflow-hidden px-4 py-24 sm:py-32"
+      style={{ background: "linear-gradient(180deg, var(--pf-sky-top, #eaf3ff) 0%, var(--pf-sky-bottom, #f6f9ff) 100%)" }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
     >
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-12">
-        {/* Left: Static 3-step auto-playing stepper with progress bar */}
-        <div>
-          <h2
-            id="how-title"
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--forge-ink)] md:text-5xl"
-          >
-            From skill check to finish date.
-          </h2>
+      <style>{`
+        :root { --pf-sky-top: #eaf3ff; --pf-sky-bottom: #f6f9ff; }
+        .dark { --pf-sky-top: #0b1730; --pf-sky-bottom: #0b1220; }
+        @keyframes pf-step-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .pf-step-fill { transform-origin: left; animation-name: pf-step-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+      `}</style>
 
-          <div
-            role="tablist"
-            aria-label="How PathForge works"
-            className="mt-10 space-y-2"
-          >
-            {STEPS.map((step, index) => {
-              const isActive = index === activeStep
-              const barScale = isActive
-                ? visualProgress
-                : index < activeStep
-                ? 1
-                : 0
+      {/* soft cloud wash, static, echoes the hero */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 h-[28rem] w-[80rem] -translate-x-1/2 rounded-full opacity-70 blur-3xl dark:opacity-20"
+        style={{ background: "radial-gradient(closest-side, #ffffff, rgba(255,255,255,0))" }}
+      />
 
-              return (
+      <div className="relative mx-auto max-w-5xl">
+        <h2
+          className="mx-auto max-w-3xl text-balance text-center font-bold text-[#0a2a72] dark:text-white"
+          style={{
+            fontFamily: DISPLAY,
+            fontSize: "clamp(2.25rem, 5.5vw, 4rem)",
+            lineHeight: 1.02,
+            letterSpacing: "-0.035em",
+          }}
+        >
+          From skill check to finish date.
+        </h2>
+
+        {/* step rail */}
+        <ol className="mt-12 grid gap-3 md:grid-cols-3 md:gap-5">
+          {STEPS.map((s, i) => {
+            const isActive = i === active;
+            return (
+              <li key={s.title}>
                 <button
-                  key={step.id}
                   type="button"
-                  role="tab"
-                  id={`how-tab-${step.id}`}
-                  aria-selected={isActive}
-                  aria-controls="how-demo-panel"
-                  onClick={() => jumpToStep(index)}
-                  onKeyDown={(e) => handleStepKeyDown(e, index)}
-                  className={`group relative w-full overflow-hidden rounded-xl border px-5 py-4 pl-6 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] ${
-                    isActive
-                      ? 'border-black/[0.12] bg-[var(--forge-card)] dark:border-white/[0.14]'
-                      : 'border-transparent bg-transparent hover:border-black/[0.06] hover:bg-black/[0.02] dark:hover:border-white/[0.08] dark:hover:bg-white/[0.02]'
+                  onClick={() => setActive(i)}
+                  aria-current={isActive ? "step" : undefined}
+                  className={`block h-full w-full rounded-2xl px-4 pb-4 pt-3 text-left transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] ${
+                    isActive ? "opacity-100" : "opacity-55 hover:opacity-85"
                   }`}
                 >
-                  {/* Vertical rail + thin filling bar */}
+                  <span className="block h-[3px] overflow-hidden rounded-full bg-[#1d6fe0]/20" aria-hidden="true">
+                    {isActive && !reduce ? (
+                      <span
+                        key={`bar-${active}`}
+                        className="pf-step-fill block h-full w-full rounded-full bg-[#1d6fe0]"
+                        style={{
+                          animationDuration: `${STEP_MS}ms`,
+                          animationPlayState: playing ? "running" : "paused",
+                        }}
+                        onAnimationEnd={() => setActive((a) => (a + 1) % STEPS.length)}
+                      />
+                    ) : (
+                      <span
+                        className="block h-full rounded-full bg-[#1d6fe0]"
+                        style={{ width: isActive || i < active ? "100%" : "0%" }}
+                      />
+                    )}
+                  </span>
                   <span
-                    className="absolute bottom-3 left-0 top-3 w-0.5 rounded-full bg-black/[0.08] dark:bg-white/[0.08]"
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="absolute bottom-3 left-0 top-3 w-0.5 origin-top rounded-full bg-[#0A66C2] transition-opacity duration-200"
-                    style={{
-                      transform: `scaleY(${barScale})`,
-                      opacity: isActive || index < activeStep ? 1 : 0,
-                    }}
-                    aria-hidden="true"
-                  />
-
-                  <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--forge-muted)] tabular-nums">
-                    {step.label}
-                  </p>
-                  <h3
-                    className={`mt-1 font-display text-lg font-medium transition-colors ${
-                      isActive
-                        ? 'text-[var(--forge-ink)]'
-                        : 'text-[var(--forge-muted)] group-hover:text-[var(--forge-ink)]'
-                    }`}
+                    className="mt-4 block text-xl font-semibold text-[#0a2a72] dark:text-white sm:text-2xl"
+                    style={{ fontFamily: DISPLAY, letterSpacing: "-0.015em" }}
                   >
-                    {step.title}
-                  </h3>
-                  <p
-                    className={`mt-1 max-w-md text-sm leading-relaxed transition-opacity ${
-                      isActive
-                        ? 'text-[var(--forge-muted)] opacity-100'
-                        : 'text-[var(--forge-muted)] opacity-70'
-                    }`}
-                  >
-                    {step.body}
-                  </p>
+                    {s.title}
+                  </span>
+                  <span className="mt-2 block text-base leading-relaxed text-[#4a6490] dark:text-slate-300 sm:text-lg">
+                    {s.body}
+                  </span>
                 </button>
-              )
-            })}
-          </div>
-        </div>
+              </li>
+            );
+          })}
+        </ol>
 
-        {/* Right: Crossfading card running each step's live mini demo */}
+        {/* stage */}
         <div
-          id="how-demo-panel"
-          role="tabpanel"
-          aria-labelledby={`how-tab-${STEPS[activeStep].id}`}
-          className="rounded-xl border border-black/[0.08] bg-[var(--forge-card)] p-6 dark:border-white/[0.08]"
+          className="relative mt-8 rounded-[2rem] border border-white/80 bg-white/85 p-6 backdrop-blur-xl transition-shadow duration-700 dark:border-white/10 dark:bg-[#0f1b34]/80 sm:p-10"
+          style={{ boxShadow: STEPS[active].glow }}
+          aria-live="polite"
         >
-          {/* Card header with status & Replay / Pause controls */}
-          <div className="mb-5 flex items-center justify-between border-b border-black/[0.06] pb-3 dark:border-white/[0.06]">
-            <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--forge-muted)] tabular-nums">
-              Live preview · {STEPS[activeStep].label}
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              {!reducedMotion && (
-                <button
-                  type="button"
-                  onClick={() => setUserPaused((p) => !p)}
-                  aria-pressed={userPaused}
-                  aria-label={userPaused ? 'Resume demo' : 'Pause demo'}
-                  className="inline-flex items-center gap-1 rounded-md border border-black/[0.08] px-2 py-1 text-[10px] font-medium tracking-[0.04em] text-[var(--forge-muted)] transition-colors hover:border-[#0A66C2]/40 hover:text-[var(--forge-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:border-white/[0.08]"
-                >
-                  {userPaused ? (
-                    <>
-                      <Play className="h-3 w-3" />
-                      Play
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="h-3 w-3" />
-                      {isHovered || isFocused ? 'Paused' : 'Pause'}
-                    </>
-                  )}
-                </button>
-              )}
-
+          <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+            {!reduce && (
               <button
                 type="button"
-                onClick={handleReplay}
-                aria-label="Replay demo from step 1"
-                className="inline-flex items-center gap-1 rounded-md border border-black/[0.08] px-2 py-1 text-[10px] font-medium tracking-[0.04em] text-[var(--forge-muted)] transition-colors hover:border-[#0A66C2]/40 hover:text-[var(--forge-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:border-white/[0.08]"
+                onClick={() => setUserPaused((p) => !p)}
+                aria-label={userPaused ? "Resume the walkthrough" : "Pause the walkthrough"}
+                className="flex items-center gap-1.5 rounded-full border border-[#d8e6fa] bg-white/80 px-3 py-1.5 text-sm text-[#4a6490] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] dark:border-white/10 dark:bg-white/10 dark:text-slate-200"
               >
-                <RotateCcw className="h-3 w-3" />
-                Replay
+                {userPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                {userPaused ? "Play" : "Pause"}
               </button>
-            </div>
+            )}
           </div>
 
-          <div className="min-h-[300px]">
-            <AnimatePresence mode="wait" initial={false}>
+          <div className="min-h-[22rem] pt-8 sm:pt-4">
+            <AnimatePresence mode="wait">
               <motion.div
-                key={`${activeStep}-${playNonce}`}
-                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
-                transition={{ duration: 0.28, ease: 'easeOut' }}
+                key={active}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
               >
-                <ActivePanel progress={visualProgress} />
+                <Demo run={inView} reduce={!!reduce} />
               </motion.div>
             </AnimatePresence>
-          </div>
-
-          {/* Thin bottom progress bar synced to active step */}
-          <div className="mt-5 h-0.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
-            <div
-              className="h-full w-full origin-left bg-[#0A66C2]"
-              style={{ transform: `scaleX(${visualProgress})` }}
-              aria-hidden="true"
-            />
           </div>
         </div>
       </div>
     </section>
-  )
+  );
 }

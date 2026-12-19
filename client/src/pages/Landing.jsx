@@ -9,7 +9,6 @@ import Hero from '../components/landing/Hero'
 import StatsStrip from '../components/landing/StatsStrip'
 import TracksGrid from '../components/landing/TracksGrid'
 import HowItWorksPinned from '../components/landing/HowItWorksPinned'
-import HeatScrub from '../components/landing/HeatScrub'
 import Calibrator from '../components/landing/Calibrator'
 import FeatureGrid from '../components/landing/FeatureGrid'
 import OpenSourceBand from '../components/landing/OpenSourceBand'
@@ -66,10 +65,7 @@ export default function Landing() {
         {/* 4. How It Works (Auto-playing 3-step stepper + live mini demo) */}
         <HowItWorksPinned />
 
-        {/* 5. Heat Metaphor (Pinned single-node scrub) */}
-        <HeatScrub />
-
-        {/* 6. Interactive Calibrator */}
+        {/* 5. Interactive Calibrator */}
         <Calibrator />
 
         {/* 7. Bento Feature Grid */}

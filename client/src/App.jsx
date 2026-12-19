@@ -475,8 +475,16 @@ const App = () => {
                   path="/"
                   element={
                     <Suspense fallback={
-                      <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0b0d14] flex items-center justify-center">
-                        <span className="font-medium tabular-nums text-xs text-[#6b7487] dark:text-[#7a8296]">Loading&hellip;</span>
+                      <div
+                        role="status"
+                        aria-label="Loading PathForge"
+                        className="min-h-screen bg-[#f5f7fa] dark:bg-[#0b0d14] flex items-center justify-center"
+                      >
+                        <img
+                          src="/favicon.png"
+                          alt="PathForge"
+                          className="h-12 w-12 rounded-2xl object-cover shadow-[0_12px_30px_-10px_rgba(17,70,184,0.45)]"
+                        />
                       </div>
                     }>
                       <Landing />
