@@ -20,12 +20,20 @@ import Footer from '../components/landing/Footer'
 const GITHUB_URL = 'https://github.com/gouthamkulall615-art/PathForge'
 
 export default function Landing() {
-  const { theme, toggleTheme } = useTheme()
+  const { theme } = useTheme()
   const { user } = useAuth()
   const { completed } = useProgress()
   const { hasProfile } = useProfile()
 
   const hasPath = Boolean(hasProfile || user?.id || (completed && completed.size > 0))
+
+  // Keep landing page in its single sky-light theme; restore user's theme preference when leaving.
+  useEffect(() => {
+    document.documentElement.classList.remove('dark')
+    return () => {
+      document.documentElement.classList.toggle('dark', theme === 'dark')
+    }
+  }, [theme])
 
   // Pinned sections in a lazy route: refresh ScrollTrigger after mount and fonts ready
   useEffect(() => {
@@ -43,8 +51,6 @@ export default function Landing() {
     <div className="min-h-screen bg-[var(--forge-canvas)] text-[var(--forge-ink)]">
       <LandingNav
         ctaLabel={hasPath ? 'Continue your path' : 'Start forging'}
-        isDark={theme === 'dark'}
-        onToggleTheme={toggleTheme}
         githubUrl={GITHUB_URL}
       />
       <main id="main-content">
