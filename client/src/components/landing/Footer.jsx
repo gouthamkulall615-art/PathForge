@@ -8,7 +8,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "motion/react";
-import { Route } from "lucide-react";
 import { FIELDS as fields } from "../../data/fields";
 
 const DISPLAY = "var(--font-display, 'Bricolage Grotesque'), ui-sans-serif, system-ui, sans-serif";
@@ -249,12 +248,12 @@ export default function Footer({
       <div className="relative z-[3] mx-auto grid max-w-6xl gap-x-10 gap-y-12 px-6 pb-[34vw] pt-20 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:pb-[24rem] lg:pt-24">
         <div className="sm:col-span-2 lg:col-span-1">
           <Link to="/" className="inline-flex items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]" aria-label="PathForge home">
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-full text-white shadow-[0_6px_16px_-6px_rgba(17,70,184,0.9)]"
-              style={{ background: "linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)" }}
-            >
-              <Route className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <img
+              src="/favicon.png"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10 rounded-full object-cover shadow-[0_6px_16px_-6px_rgba(17,70,184,0.9)] ring-1 ring-[#0a2a72]/15 dark:ring-white/25"
+            />
             <span className="text-[1.375rem] font-semibold text-[#0a2a72] dark:text-white" style={{ fontFamily: DISPLAY, letterSpacing: "-0.02em" }}>
               PathForge
             </span>

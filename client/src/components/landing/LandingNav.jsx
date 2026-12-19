@@ -1,15 +1,14 @@
 // client/src/components/landing/LandingNav.jsx
-// Floating pill navbar with a frosted-glass finish (single light/sky theme).
-// Over the blue sky hero it is white-on-glass; after the hero it switches to light glass with navy text.
+// Floating pill navbar powered by React Bits <PillNav /> (single light/sky theme).
+// Over the blue sky hero it uses frosted deep-sky glass with white text;
+// after the hero it switches to light glass with navy text and blue highlights.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
-import { GitBranch, Menu, X } from 'lucide-react'
+import { GitBranch } from 'lucide-react'
+import PillNav from '../reactbits/PillNav'
 
-const _m = motion
-
-const LINKS = [
+const NAV_ITEMS = [
   { label: 'Tracks', href: '#tracks' },
   { label: 'How it works', href: '#how-it-works' },
   { label: 'Calibrator', href: '#calibrator' },
@@ -17,15 +16,34 @@ const LINKS = [
   { label: 'FAQ', href: '#faq' },
 ]
 
-const DISPLAY = "var(--font-display, 'Bricolage Grotesque'), ui-sans-serif, system-ui, sans-serif"
+const SECTION_IDS = NAV_ITEMS.map((item) => item.href.slice(1))
+
+function SmartLink({ href, ...rest }) {
+  if (href && href.startsWith('/')) {
+    return <Link to={href} {...rest} />
+  }
+  if (href && /^https?:\/\//.test(href)) {
+    return <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />
+  }
+  return <a href={href} {...rest} />
+}
+
+const LOGO_ELEMENT = (
+  <img
+    src="/favicon.png"
+    alt=""
+    draggable={false}
+    className="h-full w-full rounded-full object-cover"
+  />
+)
 
 export default function LandingNav({
   ctaLabel = 'Start forging',
   githubUrl = 'https://github.com/gouthamkulall615-art/PathForge',
   startTo = '/app',
 }) {
-  const [onSky, setOnSky] = useState(true) // true while the blue hero is behind the bar
-  const [open, setOpen] = useState(false)
+  const [onSky, setOnSky] = useState(true)
+  const [activeHref, setActiveHref] = useState('')
 
   useEffect(() => {
     const check = () => setOnSky(window.scrollY < window.innerHeight * 0.7)
@@ -38,21 +56,92 @@ export default function LandingNav({
     }
   }, [])
 
+  // Highlight the section currently visible in the viewport with PillNav's sliding dot.
   useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean)
+    if (!elements.length) return undefined
 
-  /* Colour sets: over sky vs. over the light page */
-  const glass = onSky
-    ? 'border-white/35 bg-white/15 shadow-[0_12px_40px_-12px_rgba(6,28,90,0.45),inset_0_1px_0_rgba(255,255,255,0.55)]'
-    : 'border-[#cfe2fb] bg-white/75 shadow-[0_12px_40px_-16px_rgba(17,70,184,0.35),inset_0_1px_0_rgba(255,255,255,0.9)]'
-  const text = onSky ? 'text-white' : 'text-[#0a2a72]'
-  const hover = onSky ? 'hover:bg-white/20' : 'hover:bg-[#1d6fe0]/10'
-  const focus =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] focus-visible:ring-offset-0'
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible.length > 0) {
+          setActiveHref(`#${visible[0].target.id}`)
+        } else if (window.scrollY < window.innerHeight * 0.5) {
+          setActiveHref('')
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0, 0.25, 0.5, 0.75] }
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
+  const mobileItems = useMemo(
+    () => [
+      ...NAV_ITEMS,
+      {
+        label: 'GitHub',
+        href: githubUrl,
+        icon: <GitBranch className="h-4 w-4" aria-hidden="true" />,
+      },
+      { label: ctaLabel, href: startTo },
+    ],
+    [ctaLabel, githubUrl, startTo]
+  )
+
+  const pillStyle = useMemo(
+    () =>
+      onSky
+        ? {
+            '--pn-mark': '38px',
+            '--pn-edge': 'rgba(255, 255, 255, 0.3)',
+            '--pn-rim': 'rgba(255, 255, 255, 0.45)',
+            '--pn-shadow': '0 12px 40px -12px rgba(6, 28, 90, 0.45)',
+            '--pn-tile': 'rgba(255, 255, 255, 0.14)',
+            '--pn-tile-rim':
+              'inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
+            '--pn-ring': 'rgba(255, 255, 255, 0.75)',
+          }
+        : {
+            '--pn-mark': '38px',
+            '--pn-edge': 'rgba(207, 226, 251, 0.95)',
+            '--pn-rim': 'rgba(255, 255, 255, 0.95)',
+            '--pn-shadow': '0 12px 40px -16px rgba(17, 70, 184, 0.28)',
+            '--pn-tile': 'linear-gradient(180deg, #ffffff 0%, #f2f7ff 100%)',
+            '--pn-tile-rim':
+              'inset 0 0 0 1px rgba(17, 70, 184, 0.1), inset 0 1px 0 #ffffff, 0 4px 10px -6px rgba(17, 70, 184, 0.22)',
+            '--pn-ring': 'rgba(29, 111, 224, 0.55)',
+          },
+    [onSky]
+  )
+
+  const sharedProps = {
+    logo: LOGO_ELEMENT,
+    logoAlt: 'PathForge home',
+    logoHref: '/',
+    activeHref,
+    linkComponent: SmartLink,
+    theme: onSky ? 'dark' : 'light',
+    layout: 'split',
+    itemStyle: 'pill',
+    hoverEffect: 'fill',
+    indicator: 'dot',
+    surface: 'glass',
+    size: 'md',
+    barColor: onSky ? 'rgba(10, 42, 114, 0.28)' : 'rgba(255, 255, 255, 0.8)',
+    textColor: onSky ? '#ffffff' : '#0a2a72',
+    highlightColor: onSky ? '#ffffff' : '#1146b8',
+    highlightTextColor: onSky ? '#0a2a72' : '#ffffff',
+    style: pillStyle,
+    ariaLabel: 'Primary',
+  }
+
+  const actionGlass = onSky
+    ? 'border-white/30 bg-[#0a2a72]/[0.28] text-white shadow-[0_12px_40px_-12px_rgba(6,28,90,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:bg-white/20'
+    : 'border-[#cfe2fb] bg-white/80 text-[#0a2a72] shadow-[0_12px_40px_-16px_rgba(17,70,184,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] hover:bg-[#1d6fe0]/10'
 
   return (
     <header className="fixed inset-x-0 top-3.5 z-50 px-4">
@@ -63,117 +152,43 @@ export default function LandingNav({
         Skip to content
       </a>
 
-      <nav
-        aria-label="Primary"
-        className={`relative mx-auto flex max-w-5xl items-center justify-between rounded-full border px-2.5 py-1.5 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 ${glass}`}
-      >
-        {/* Glass sheen */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/25 via-transparent to-transparent"
-        />
+      {/* Desktop: PillNav (logo bubble + pill bar) + GitHub & primary CTA */}
+      <div className="mx-auto hidden max-w-5xl items-center justify-between gap-3 lg:flex">
+        <PillNav {...sharedProps} items={NAV_ITEMS} collapse="never" />
 
-        {/* Logo */}
-        <Link to="/" className={`relative flex items-center gap-2.5 rounded-full py-0.5 pl-1 pr-2.5 ${text} ${focus}`}>
-          <img
-            src="/favicon.png"
-            alt=""
-            aria-hidden="true"
-            className="h-8 w-8 rounded-full object-cover shadow-[0_6px_16px_-6px_rgba(17,70,184,0.9)] ring-1 ring-white/25"
-          />
-          <span className="text-lg font-semibold" style={{ fontFamily: DISPLAY, letterSpacing: '-0.02em' }}>
-            PathForge
-          </span>
-        </Link>
-
-        {/* Desktop links */}
-        <ul className="relative hidden items-center gap-0.5 lg:flex">
-          {LINKS.map((l) => (
-            <li key={l.href}>
-              <a
-                href={l.href}
-                className={`rounded-full px-3.5 py-1.5 text-[0.9375rem] font-medium transition-colors ${text} ${hover} ${focus}`}
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        {/* Actions */}
-        <div className="relative flex items-center gap-1">
+        <div className="flex items-center gap-2">
           <a
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="PathForge on GitHub"
-            className={`hidden h-9 w-9 items-center justify-center rounded-full transition-colors sm:flex ${text} ${hover} ${focus}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-xl backdrop-saturate-150 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] ${actionGlass}`}
           >
             <GitBranch className="h-4 w-4" aria-hidden="true" />
           </a>
 
           <Link
             to={startTo}
-            className={`ml-0.5 rounded-full px-5 py-2 text-sm font-semibold transition-colors ${focus} ${
+            className={`inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold whitespace-nowrap transition-[filter,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] ${
               onSky
                 ? 'bg-white text-[#0a2a72] shadow-[0_8px_20px_-8px_rgba(6,28,90,0.5)] hover:bg-[#eef6ff]'
                 : 'text-white shadow-[0_8px_20px_-8px_rgba(17,70,184,0.8)] hover:brightness-110'
             }`}
-            style={onSky ? undefined : { background: 'linear-gradient(160deg, #3b8ff2 0%, #1146b8 100%)' }}
+            style={
+              onSky
+                ? undefined
+                : { background: 'linear-gradient(160deg, #3b8ff2 0%, #1146b8 100%)' }
+            }
           >
             {ctaLabel}
           </Link>
-
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors lg:hidden ${text} ${hover} ${focus}`}
-          >
-            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-          </button>
         </div>
-      </nav>
+      </div>
 
-      {/* Mobile drawer */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="mx-auto mt-2 max-w-5xl rounded-3xl border border-white/40 bg-white/85 p-3 shadow-[0_24px_60px_-20px_rgba(6,28,90,0.5)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"
-          >
-            <ul className="flex flex-col">
-              {LINKS.map((l) => (
-                <li key={l.href}>
-                  <a
-                    href={l.href}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-2.5 text-base font-medium text-[#0a2a72] hover:bg-[#1d6fe0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7]"
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-2 flex items-center gap-2 border-t border-[#cfe2fb] px-1 pt-2.5">
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#0a2a72] hover:bg-[#1d6fe0]/10"
-              >
-                <GitBranch className="h-4 w-4" aria-hidden="true" /> GitHub
-              </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Mobile & tablet: full-width PillNav folding into its morphing capsule panel */}
+      <div className="mx-auto max-w-5xl lg:hidden">
+        <PillNav {...sharedProps} items={mobileItems} collapse="always" />
+      </div>
     </header>
   )
 }
