@@ -17,7 +17,6 @@ export default function HeroSection({ onExplore, onLearnMore }) {
         {/* Left Column: Heading, purpose, actions */}
         <div className="lg:col-span-7">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.06] text-xs font-medium tabular-nums tracking-[0.04em] text-[#4b5565] dark:text-[#a3a9b8] mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0A66C2]" />
             10 engineering career tracks
           </div>
 

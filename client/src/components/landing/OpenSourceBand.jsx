@@ -24,7 +24,6 @@ export default function OpenSourceBand() {
             <span className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] font-semibold">
               Open Source &amp; Built in the Open
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           </div>
           <h2
             id="oss-heading"

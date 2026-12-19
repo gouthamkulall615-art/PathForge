@@ -21,7 +21,7 @@ const HEAT_STYLES = {
     indexColor: '#e0a03a',
     titleColor: '#eef0f5',
     badgeText: '#e0a03a',
-    glow: '0 0 18px rgba(224, 160, 58, 0.12)',
+    glow: 'none',
   },
   forged: {
     bg: 'rgba(10, 102, 194, 0.16)',
@@ -31,7 +31,7 @@ const HEAT_STYLES = {
     indexColor: '#7cb8f7',
     titleColor: '#ffffff',
     badgeText: '#7cb8f7',
-    glow: '0 0 24px rgba(10, 102, 194, 0.28)',
+    glow: 'none',
   },
 }
 
@@ -506,7 +506,6 @@ export default function ShareCard({
                   percent === 100
                     ? 'linear-gradient(90deg, #334155 0%, #e0a03a 42%, #0A66C2 100%)'
                     : 'linear-gradient(90deg, #3b4659 0%, #e0a03a 55%, #0A66C2 100%)',
-                boxShadow: '0 0 14px rgba(10, 102, 194, 0.45)',
                 transformOrigin: '0% 50%',
               }}
             />

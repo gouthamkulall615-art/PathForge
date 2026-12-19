@@ -8,6 +8,7 @@ import {
   Plus,
   Minus,
   Award,
+  MessageSquare,
 } from 'lucide-react'
 import { HighlightText } from '../lib/highlight'
 
@@ -17,10 +18,19 @@ const RESOURCE_ICON = {
   overview: Zap,
 }
 
-const SENTIMENT_DOT = {
-  positive: 'bg-emerald-500',
-  mixed: 'bg-amber-500',
-  negative: 'bg-red-500',
+const SENTIMENT_STYLE = {
+  positive: {
+    label: 'Positive',
+    badge: 'text-emerald-700 dark:text-emerald-400',
+  },
+  mixed: {
+    label: 'Mixed',
+    badge: 'text-amber-700 dark:text-amber-400',
+  },
+  negative: {
+    label: 'Negative',
+    badge: 'text-red-700 dark:text-red-400',
+  },
 }
 
 /**
@@ -39,7 +49,7 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
   const hasYear = typeof resource.publishedYear === 'number'
   const review = resource.review || null
 
-  const dotClass = review ? SENTIMENT_DOT[review.sentiment] || SENTIMENT_DOT.mixed : ''
+  const sentiment = review ? SENTIMENT_STYLE[review.sentiment] || SENTIMENT_STYLE.mixed : null
   const showRecommendedReason = !review && Boolean(resource.recommendedReason)
   const hasMetaRow = isRecommended || hasYear || isOverview || Boolean(resource.lang)
 
@@ -135,8 +145,9 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
             className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-inset"
           >
             <span className="flex items-center gap-2 min-w-0">
-              <span
-                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotClass}`}
+              <MessageSquare
+                className={`h-3 w-3 flex-shrink-0 ${sentiment.badge}`}
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
               <span className="text-[11px] text-[#4b5565] dark:text-[#a3a9b8] truncate">

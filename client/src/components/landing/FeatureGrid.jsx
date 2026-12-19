@@ -53,10 +53,7 @@ export default function FeatureGrid() {
 
               {/* Minimap UI Fragment */}
               <div className="p-3 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] flex items-center justify-between font-medium tabular-nums tracking-[0.04em] text-[11px]">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[var(--forge-accent)] animate-pulse" />
-                  <span className="text-[var(--forge-ink)]">Viewport: X=240, Y=120</span>
-                </div>
+                <span className="text-[var(--forge-ink)]">Viewport: X=240, Y=120</span>
                 <span className="text-[var(--forge-muted)]">Scale: 1.00x</span>
               </div>
             </SpotlightCard>
@@ -125,7 +122,6 @@ export default function FeatureGrid() {
               </div>
 
               <div className="p-2.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-[var(--forge-raised)] font-medium tabular-nums tracking-[0.04em] text-[10px] text-[var(--forge-accent)] flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[var(--forge-accent)]" />
                 <span>Focus: Phase 02 (Async JavaScript)</span>
               </div>
             </SpotlightCard>
