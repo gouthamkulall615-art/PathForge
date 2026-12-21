@@ -40,23 +40,25 @@ function FAQItem({ q, a }) {
   const id = q.toLowerCase().replace(/\W+/g, '-')
 
   return (
-    <div className="border-b border-black/[0.06] dark:border-white/[0.06] last:border-0">
+    <div className="border-b border-[#cfe2fb]/70 dark:border-white/[0.06] last:border-0">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={`faq-${id}`}
-        className="w-full flex items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded group"
+        className="w-full flex items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] rounded group"
       >
-        <span className="text-sm font-semibold text-[var(--forge-ink)] group-hover:text-[var(--forge-accent)] transition-colors">
+        <span className="text-sm font-semibold text-[#0a2a72] dark:text-white group-hover:text-[#1146b8] transition-colors">
           {q}
         </span>
-        <ChevronDown
-          className={`w-4 h-4 text-[var(--forge-muted)] shrink-0 transition-transform duration-200 ${
-            open ? 'rotate-180 text-[var(--forge-accent)]' : ''
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_6px_14px_-6px_rgba(17,70,184,0.75)] transition-transform duration-200 ${
+            open ? 'rotate-180' : ''
           }`}
-          strokeWidth={1.75}
-        />
+          style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
+        >
+          <ChevronDown className="w-4 h-4" strokeWidth={2} />
+        </span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -70,7 +72,7 @@ function FAQItem({ q, a }) {
             transition={{ duration: 0.22, ease: 'easeInOut' }}
             style={{ overflow: 'hidden' }}
           >
-            <p className="pb-4 text-xs sm:text-sm text-[var(--forge-muted)] leading-relaxed pr-6">
+            <p className="pb-4 text-xs sm:text-sm text-[#4a6490] dark:text-white/65 leading-relaxed pr-6">
               {a}
             </p>
           </motion.div>
@@ -85,21 +87,35 @@ export default function FAQ() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="py-24 px-4 sm:px-6 bg-[var(--forge-canvas)] border-t border-black/[0.08] dark:border-white/[0.08]"
+      className="relative isolate overflow-hidden py-24 px-4 sm:px-6"
     >
+      {/* Sky wash & radial blue glow matching TracksGrid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#e3efff] via-[#f5f7fa] to-[#f5f7fa] dark:from-[#0f1b36] dark:via-[#0b0d14] dark:to-[#0b0d14]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[50vmin] w-[110vmin] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            'radial-gradient(closest-side, rgba(90,166,247,0.28), rgba(90,166,247,0) 70%)',
+        }}
+      />
+
       <div className="max-w-2xl mx-auto">
         <div className="mb-10 text-center">
-          <p className="tabular-nums text-xs text-[var(--forge-accent)] uppercase tracking-[0.04em] mb-2 font-semibold">
+          <p className="tabular-nums text-xs text-[#1146b8] dark:text-[#9cc9ff] uppercase tracking-[0.04em] mb-2 font-semibold">
             FAQ
           </p>
           <h2
             id="faq-heading"
-            className="font-display text-2xl sm:text-4xl font-bold text-[var(--forge-ink)] tracking-tight"
+            className="font-display text-2xl sm:text-4xl font-bold text-[#0a2a72] dark:text-white tracking-tight"
           >
             Frequently answered questions
           </h2>
         </div>
-        <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-[var(--forge-card)] divide-y divide-black/[0.06] dark:divide-white/[0.06] px-5 sm:px-7 shadow-sm">
+        <div className="rounded-3xl border border-[#cfe2fb] dark:border-white/10 bg-white/75 dark:bg-white/[0.04] backdrop-blur-md divide-y divide-[#cfe2fb]/70 dark:divide-white/[0.06] px-5 sm:px-7 shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)]">
           {FAQS.map((item) => (
             <FAQItem key={item.q} {...item} />
           ))}

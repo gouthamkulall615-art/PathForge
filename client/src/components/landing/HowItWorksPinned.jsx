@@ -251,25 +251,29 @@ export default function HowItWorksPinned() {
     <section
       id="how-it-works"
       ref={rootRef}
-      className="relative overflow-hidden px-4 py-24 sm:py-32"
-      style={{ background: "linear-gradient(180deg, var(--pf-sky-top, #eaf3ff) 0%, var(--pf-sky-bottom, #f6f9ff) 100%)" }}
+      className="relative isolate overflow-hidden px-4 py-24 sm:py-32"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
       <style>{`
-        :root { --pf-sky-top: #eaf3ff; --pf-sky-bottom: #f6f9ff; }
-        .dark { --pf-sky-top: #0b1730; --pf-sky-bottom: #0b1220; }
         @keyframes pf-step-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         .pf-step-fill { transform-origin: left; animation-name: pf-step-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
       `}</style>
 
-      {/* soft cloud wash, static, echoes the hero */}
+      {/* Continues the Tracks sky wash + radial glow behind the heading */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[28rem] w-[80rem] -translate-x-1/2 rounded-full opacity-70 blur-3xl dark:opacity-20"
-        style={{ background: "radial-gradient(closest-side, #ffffff, rgba(255,255,255,0))" }}
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#e3efff] via-[#f5f7fa] to-[#f5f7fa] dark:from-[#0f1b36] dark:via-[#0b0d14] dark:to-[#0b0d14]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[50vmin] w-[110vmin] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(90,166,247,0.28), rgba(90,166,247,0) 70%)",
+        }}
       />
 
       <div className="relative mx-auto max-w-5xl">

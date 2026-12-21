@@ -162,7 +162,7 @@ export default function Footer({
   return (
     <footer
       ref={rootRef}
-      className="relative isolate min-h-[min(100svh,60rem)] overflow-hidden bg-[var(--paper)] [--paper:#f5f7fa] dark:[--paper:#0b0d14]"
+      className="relative isolate overflow-hidden bg-[var(--paper)] [--paper:#f5f7fa] dark:[--paper:#0b0d14]"
     >
       <style>{`
         @keyframes pf-dusk-drift { from { transform: translate3d(-8%,0,0); } to { transform: translate3d(8%,0,0); } }
@@ -170,82 +170,8 @@ export default function Footer({
         @media (prefers-reduced-motion: reduce) { .pf-dusk-cloud { animation: none; } }
       `}</style>
 
-      {/* Stage: dusk sky that grows out of the paper top */}
-      <div aria-hidden="true" className="absolute inset-0 z-0">
-        {videoSrc && (
-          <video
-            className="h-full w-full object-cover"
-            style={{ objectPosition: "50% 100%", transform: "translateY(9%)" }}
-            src={videoSrc}
-            poster={poster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-          />
-        )}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to bottom, var(--paper) 0%, var(--paper) 30%, #cfe0fb 46%, #7fb0f5 60%, #3563c9 74%, #1a2f7a 88%, #2a2466 100%)",
-            opacity: videoSrc ? 0.35 : 1,
-          }}
-        />
-        {/* ember glow on the horizon */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-[55%]"
-          style={{
-            background:
-              "radial-gradient(70% 80% at 50% 100%, rgba(255,138,61,0.55) 0%, rgba(255,93,115,0.25) 45%, rgba(255,93,115,0) 75%)",
-          }}
-        />
-        <DuskCloud className="left-[-6%] bottom-[34%] h-36 w-[32rem]" duration={110} />
-        <DuskCloud className="right-[-8%] bottom-[46%] h-32 w-[28rem]" duration={140} delay={-50} />
-        <DuskCloud className="left-[34%] bottom-[22%] h-28 w-[26rem]" duration={125} delay={-25} />
-      </div>
-
-      {/* Giant frosted-glass wordmark */}
-      <p
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 z-[1] m-0 select-none whitespace-nowrap font-bold"
-        style={{
-          fontFamily: DISPLAY,
-          fontSize: "min(20vw, 18rem)",
-          lineHeight: 0.74,
-          letterSpacing: "-0.045em",
-          bottom: "-0.5vw",
-          transform: "translateX(-50%)",
-          color: "rgb(232 234 250 / .4)",
-          background:
-            "linear-gradient(to bottom, rgb(255 255 255 / .8), rgb(214 218 246 / .34) 48%, rgb(255 255 255 / .6))",
-          WebkitBackgroundClip: "text",
-          backgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          filter: "drop-shadow(0 -1px 0 rgb(255 255 255 / .55)) drop-shadow(0 0 18px rgb(255 190 160 / .5))",
-        }}
-      >
-        PathForge
-      </p>
-
-      {/* Embers rise in front of the wordmark */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[58%]">
-        <Embers active={inView} />
-      </div>
-
-      {/* Ember haze the wordmark sinks into */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[17%]"
-        style={{
-          background:
-            "linear-gradient(to top, #ffb98a 0%, rgb(255 185 138 / .6) 30%, rgb(255 185 138 / 0) 100%)",
-        }}
-      />
-
-      {/* Content */}
-      <div className="relative z-[3] mx-auto grid max-w-6xl gap-x-10 gap-y-12 px-6 pb-[34vw] pt-20 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:pb-[24rem] lg:pt-24">
+      {/* Content: sits cleanly on the pale paper top across all screen sizes */}
+      <div className="relative z-[3] mx-auto grid max-w-6xl gap-x-10 gap-y-12 px-6 pb-10 pt-16 sm:grid-cols-2 sm:pb-14 sm:pt-20 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:pb-10 lg:pt-24">
         <div className="sm:col-span-2 lg:col-span-1">
           <Link to="/" className="inline-flex items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]" aria-label="PathForge home">
             <img
@@ -323,6 +249,82 @@ export default function Footer({
           <li><a href={`${githubUrl.replace(/\/$/, "")}/issues`} target="_blank" rel="noopener noreferrer" className={linkCls}>Report an issue</a></li>
           <li><a href={githubUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>Contribute a resource</a></li>
         </Column>
+      </div>
+
+      {/* Stage: dedicated dusk sky zone underneath the links so it stays large on mobile and never washes out link text */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative h-[22rem] w-full overflow-hidden sm:h-[25rem] lg:h-[26rem]"
+      >
+        {videoSrc && (
+          <video
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: "50% 100%", transform: "translateY(9%)" }}
+            src={videoSrc}
+            poster={poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          />
+        )}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, var(--paper) 0%, #cfe0fb 22%, #7fb0f5 44%, #3563c9 66%, #1a2f7a 86%, #2a2466 100%)",
+            opacity: videoSrc ? 0.35 : 1,
+          }}
+        />
+        {/* ember glow on the horizon */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-[78%]"
+          style={{
+            background:
+              "radial-gradient(75% 88% at 50% 100%, rgba(255,138,61,0.58) 0%, rgba(255,93,115,0.28) 45%, rgba(255,93,115,0) 76%)",
+          }}
+        />
+        <DuskCloud className="left-[-12%] bottom-[38%] h-28 w-[24rem] sm:left-[-6%] sm:h-36 sm:w-[32rem]" duration={110} />
+        <DuskCloud className="right-[-14%] bottom-[52%] h-24 w-[22rem] sm:right-[-8%] sm:h-32 sm:w-[28rem]" duration={140} delay={-50} />
+        <DuskCloud className="left-[28%] bottom-[26%] h-24 w-[20rem] sm:left-[34%] sm:h-28 sm:w-[26rem]" duration={125} delay={-25} />
+
+        {/* Giant frosted-glass wordmark */}
+        <p
+          className="absolute left-1/2 z-[1] m-0 select-none whitespace-nowrap font-bold"
+          style={{
+            fontFamily: DISPLAY,
+            fontSize: "clamp(3.75rem, 19.5vw, 18rem)",
+            lineHeight: 0.78,
+            letterSpacing: "-0.045em",
+            bottom: "-0.3vw",
+            transform: "translateX(-50%)",
+            color: "rgb(232 234 250 / .4)",
+            background:
+              "linear-gradient(to bottom, rgb(255 255 255 / .85), rgb(214 218 246 / .38) 48%, rgb(255 255 255 / .65))",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            filter: "drop-shadow(0 -1px 0 rgb(255 255 255 / .55)) drop-shadow(0 0 18px rgb(255 190 160 / .5))",
+          }}
+        >
+          PathForge
+        </p>
+
+        {/* Embers rise in front of the wordmark */}
+        <div className="absolute inset-0 z-[2]">
+          <Embers active={inView} />
+        </div>
+
+        {/* Ember haze the wordmark sinks into */}
+        <div
+          className="absolute inset-x-0 bottom-0 z-[2]"
+          style={{
+            height: "clamp(2rem, 8.5vw, 6.75rem)",
+            background:
+              "linear-gradient(to top, #ffb98a 0%, rgb(255 185 138 / .55) 35%, rgb(255 185 138 / 0) 100%)",
+          }}
+        />
       </div>
     </footer>
   );
