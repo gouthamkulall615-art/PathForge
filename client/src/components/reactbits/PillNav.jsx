@@ -157,6 +157,7 @@ const PillNav = ({
   bounce = 0.3,
   stretch = 0.5,
   intro = true,
+  fullWidth = false,
   collapse = 'auto',
   onMenuToggle,
   ariaLabel = 'Main',
@@ -736,6 +737,7 @@ const PillNav = ({
       className={[ROOT, joined ? SURFACE : '', className].filter(Boolean).join(' ')}
       data-layout={layout}
       data-items={itemStyle}
+      data-full-width={fullWidth ? '' : undefined}
       data-collapsed={collapsed ? '' : undefined}
       data-open={isOpen ? '' : undefined}
       data-panel={isPanelShown ? '' : undefined}

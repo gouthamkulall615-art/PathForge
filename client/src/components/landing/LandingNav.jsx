@@ -152,11 +152,11 @@ export default function LandingNav({
         Skip to content
       </a>
 
-      {/* Desktop: PillNav (logo bubble + pill bar) + GitHub & primary CTA */}
-      <div className="mx-auto hidden max-w-5xl items-center justify-between gap-3 lg:flex">
-        <PillNav {...sharedProps} items={NAV_ITEMS} collapse="never" />
+      {/* Desktop: PillNav (logo bubble + full-width pill bar) + GitHub & primary CTA */}
+      <div className="mx-auto hidden max-w-6xl items-center justify-between gap-3 lg:flex">
+        <PillNav {...sharedProps} items={NAV_ITEMS} collapse="never" fullWidth />
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <a
             href={githubUrl}
             target="_blank"
@@ -186,7 +186,7 @@ export default function LandingNav({
       </div>
 
       {/* Mobile & tablet: full-width PillNav folding into its morphing capsule panel */}
-      <div className="mx-auto max-w-5xl lg:hidden">
+      <div className="mx-auto max-w-6xl lg:hidden">
         <PillNav {...sharedProps} items={mobileItems} collapse="always" />
       </div>
     </header>
