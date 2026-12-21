@@ -18,14 +18,22 @@ const NAV_ITEMS = [
 
 const SECTION_IDS = NAV_ITEMS.map((item) => item.href.slice(1))
 
-function SmartLink({ href, ...rest }) {
-  if (href && href.startsWith('/')) {
-    return <Link to={href} {...rest} />
+function SmartLink({ href, onClick, ...rest }) {
+  const handleClick = (e) => {
+    if (href === '/#tracks' && typeof window !== 'undefined' && window.location.pathname === '/') {
+      e.preventDefault()
+      document.getElementById('tracks')?.scrollIntoView({ behavior: 'smooth' })
+    }
+    onClick?.(e)
+  }
+
+  if (href && href.startsWith('/') && !href.startsWith('/#')) {
+    return <Link to={href} onClick={handleClick} {...rest} />
   }
   if (href && /^https?:\/\//.test(href)) {
-    return <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />
+    return <a href={href} target="_blank" rel="noopener noreferrer" onClick={handleClick} {...rest} />
   }
-  return <a href={href} {...rest} />
+  return <a href={href} onClick={handleClick} {...rest} />
 }
 
 const LOGO_ELEMENT = (
@@ -40,7 +48,7 @@ const LOGO_ELEMENT = (
 export default function LandingNav({
   ctaLabel = 'Start forging',
   githubUrl = 'https://github.com/gouthamkulall615-art/PathForge',
-  startTo = '/app',
+  startTo = '/login',
 }) {
   const [onSky, setOnSky] = useState(true)
   const [activeHref, setActiveHref] = useState('')
@@ -96,25 +104,25 @@ export default function LandingNav({
     () =>
       onSky
         ? {
-            '--pn-mark': '38px',
-            '--pn-edge': 'rgba(255, 255, 255, 0.3)',
-            '--pn-rim': 'rgba(255, 255, 255, 0.45)',
-            '--pn-shadow': '0 12px 40px -12px rgba(6, 28, 90, 0.45)',
-            '--pn-tile': 'rgba(255, 255, 255, 0.14)',
-            '--pn-tile-rim':
-              'inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
-            '--pn-ring': 'rgba(255, 255, 255, 0.75)',
-          }
+          '--pn-mark': '38px',
+          '--pn-edge': 'rgba(255, 255, 255, 0.3)',
+          '--pn-rim': 'rgba(255, 255, 255, 0.45)',
+          '--pn-shadow': '0 12px 40px -12px rgba(6, 28, 90, 0.45)',
+          '--pn-tile': 'rgba(255, 255, 255, 0.14)',
+          '--pn-tile-rim':
+            'inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
+          '--pn-ring': 'rgba(255, 255, 255, 0.75)',
+        }
         : {
-            '--pn-mark': '38px',
-            '--pn-edge': 'rgba(207, 226, 251, 0.95)',
-            '--pn-rim': 'rgba(255, 255, 255, 0.95)',
-            '--pn-shadow': '0 12px 40px -16px rgba(17, 70, 184, 0.28)',
-            '--pn-tile': 'linear-gradient(180deg, #ffffff 0%, #f2f7ff 100%)',
-            '--pn-tile-rim':
-              'inset 0 0 0 1px rgba(17, 70, 184, 0.1), inset 0 1px 0 #ffffff, 0 4px 10px -6px rgba(17, 70, 184, 0.22)',
-            '--pn-ring': 'rgba(29, 111, 224, 0.55)',
-          },
+          '--pn-mark': '38px',
+          '--pn-edge': 'rgba(207, 226, 251, 0.95)',
+          '--pn-rim': 'rgba(255, 255, 255, 0.95)',
+          '--pn-shadow': '0 12px 40px -16px rgba(17, 70, 184, 0.28)',
+          '--pn-tile': 'linear-gradient(180deg, #ffffff 0%, #f2f7ff 100%)',
+          '--pn-tile-rim':
+            'inset 0 0 0 1px rgba(17, 70, 184, 0.1), inset 0 1px 0 #ffffff, 0 4px 10px -6px rgba(17, 70, 184, 0.22)',
+          '--pn-ring': 'rgba(29, 111, 224, 0.55)',
+        },
     [onSky]
   )
 
@@ -169,11 +177,16 @@ export default function LandingNav({
 
           <Link
             to={startTo}
-            className={`inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold whitespace-nowrap transition-[filter,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] ${
-              onSky
+            onClick={(e) => {
+              if (startTo === '/#tracks' && typeof window !== 'undefined' && window.location.pathname === '/') {
+                e.preventDefault()
+                document.getElementById('tracks')?.scrollIntoView({ behavior: 'smooth' })
+              }
+            }}
+            className={`inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold whitespace-nowrap transition-[filter,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] ${onSky
                 ? 'bg-white text-[#0a2a72] shadow-[0_8px_20px_-8px_rgba(6,28,90,0.5)] hover:bg-[#eef6ff]'
                 : 'text-white shadow-[0_8px_20px_-8px_rgba(17,70,184,0.8)] hover:brightness-110'
-            }`}
+              }`}
             style={
               onSky
                 ? undefined

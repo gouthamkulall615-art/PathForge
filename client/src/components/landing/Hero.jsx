@@ -49,7 +49,7 @@ function Cloud({ className = '', style, duration = 30, delay = 0, tint = '255,25
 export default function Hero({
   children,
   githubUrl = 'https://github.com/gouthamkulall615-art/PathForge',
-  startTo = '/app',
+  startTo = '/login',
 }) {
   const reduce = useReducedMotion()
 
@@ -127,6 +127,12 @@ export default function Hero({
             <Magnet strength={0.3} className="inline-block p-2 -m-2">
               <Link
                 to={startTo}
+                onClick={(e) => {
+                  if (startTo === '/#tracks' && typeof window !== 'undefined' && window.location.pathname === '/') {
+                    e.preventDefault()
+                    document.getElementById('tracks')?.scrollIntoView({ behavior: 'smooth' })
+                  }
+                }}
                 className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-base font-semibold text-[#0a2a72] shadow-[0_10px_30px_-8px_rgba(6,28,90,0.5)] transition hover:bg-[#eef6ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1146b8]"
               >
                 Start forging

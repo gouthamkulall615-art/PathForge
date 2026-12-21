@@ -1,9 +1,7 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ScrollTrigger } from '../lib/gsapSetup'
-import { useTheme } from '../contexts/ThemeContext'
 import { useAuth } from '../contexts/AuthContext'
-import { useProgress } from '../contexts/ProgressContext'
-import { useProfile } from '../contexts/ProfileContext'
 import LandingNav from '../components/landing/LandingNav'
 import Hero from '../components/landing/Hero'
 import StatsStrip from '../components/landing/StatsStrip'
@@ -19,20 +17,28 @@ import PaperPlaneTrail from '../components/landing/PaperPlaneTrail'
 const GITHUB_URL = 'https://github.com/gouthamkulall615-art/PathForge'
 
 export default function Landing() {
-  const { theme } = useTheme()
   const { user } = useAuth()
-  const { completed } = useProgress()
-  const { hasProfile } = useProfile()
+  const { hash } = useLocation()
 
-  const hasPath = Boolean(hasProfile || user?.id || (completed && completed.size > 0))
+  // Signed-in users clicking "Start forging" go straight to the 10 track cards;
+  // guests are routed to the login/signup page first.
+  const startTo = user ? '/#tracks' : '/login'
+  const ctaLabel = user ? 'Explore tracks' : 'Start forging'
 
-  // Keep landing page in its single sky-light theme; restore user's theme preference when leaving.
+  // Keep landing page in its single sky-light theme.
   useEffect(() => {
     document.documentElement.classList.remove('dark')
-    return () => {
-      document.documentElement.classList.toggle('dark', theme === 'dark')
-    }
-  }, [theme])
+  }, [])
+
+  // Support scrolling smoothly to hash targets (e.g. /#tracks after login) inside a lazy route.
+  useEffect(() => {
+    if (!hash) return undefined
+    const id = hash.slice(1)
+    const timer = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    }, 80)
+    return () => clearTimeout(timer)
+  }, [hash])
 
   // Pinned sections in a lazy route: refresh ScrollTrigger after mount and fonts ready
   useEffect(() => {
@@ -50,17 +56,18 @@ export default function Landing() {
     <div className="relative min-h-screen bg-[var(--forge-canvas)] text-[var(--forge-ink)]">
       <PaperPlaneTrail />
       <LandingNav
-        ctaLabel={hasPath ? 'Continue your path' : 'Start forging'}
+        ctaLabel={ctaLabel}
         githubUrl={GITHUB_URL}
+        startTo={startTo}
       />
       <main id="main-content">
         {/* 1. Centered Sky Hero */}
-        <Hero githubUrl={GITHUB_URL} />
+        <Hero githubUrl={GITHUB_URL} startTo={startTo} />
 
         {/* 2. Stats Strip */}
         <StatsStrip />
 
-        {/* 3. Tracks Grid */}
+        {/* 3. Tracks Grid (all 10 course cards) */}
         <TracksGrid />
 
         {/* 4. How It Works (Auto-playing 3-step stepper + live mini demo) */}
@@ -69,17 +76,17 @@ export default function Landing() {
         {/* 5. Interactive Calibrator */}
         <Calibrator />
 
-        {/* 7. Bento Feature Grid */}
+        {/* 6. Bento Feature Grid */}
         <FeatureGrid />
 
-        {/* 8. Open Source & Developer Band */}
+        {/* 7. Open Source & Developer Band */}
         <OpenSourceBand />
 
-        {/* 9. FAQ Accordion */}
+        {/* 8. FAQ Accordion */}
         <FAQ />
       </main>
-      {/* 11. Minimal Footer */}
-      <Footer githubUrl={GITHUB_URL} />
+      {/* 9. Dusk Footer */}
+      <Footer githubUrl={GITHUB_URL} startTo={startTo} />
     </div>
   )
 }

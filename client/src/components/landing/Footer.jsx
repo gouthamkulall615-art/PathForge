@@ -138,6 +138,7 @@ const linkCls = "transition-opacity hover:opacity-60 focus-visible:outline-none 
 
 export default function Footer({
   githubUrl = "https://github.com/gouthamkulall615-art/PathForge",
+  startTo = "/login",
   author = "Goutham M",
   videoSrc,
   poster,
@@ -196,7 +197,13 @@ export default function Footer({
           </p>
 
           <Link
-            to="/app"
+            to={startTo}
+            onClick={(e) => {
+              if (startTo === "/#tracks" && typeof window !== "undefined" && window.location.pathname === "/") {
+                e.preventDefault();
+                document.getElementById("tracks")?.scrollIntoView({ behavior: "smooth" });
+              }
+            }}
             className="mt-6 inline-flex h-12 items-center rounded-full px-7 text-base font-semibold text-white shadow-[0_10px_24px_-10px_rgba(17,70,184,0.9)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] focus-visible:ring-offset-2"
             style={{ background: "linear-gradient(160deg, #3b8ff2 0%, #1146b8 100%)" }}
           >
@@ -235,7 +242,7 @@ export default function Footer({
             const name = f.name ?? f.title;
             return (
               <li key={f.id}>
-                <Link to={`/app?q=${encodeURIComponent(name)}`} className={linkCls}>{name}</Link>
+                <Link to={`/tracks/${f.id}`} className={linkCls}>{name}</Link>
               </li>
             );
           })}

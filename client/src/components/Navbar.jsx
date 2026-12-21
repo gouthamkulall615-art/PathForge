@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { useTheme } from '../contexts/ThemeContext'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useProfile } from '../contexts/ProfileContext'
-import { Sun, Moon, Menu, X, LogIn, LogOut, Compass, RotateCcw } from 'lucide-react'
-import AuthModal from './AuthModal'
+import { Menu, X, LogIn, LogOut, Compass, RotateCcw } from 'lucide-react'
 
 function getInitials(name) {
   if (!name) return 'U'
@@ -13,27 +12,24 @@ function getInitials(name) {
 }
 
 export default function Navbar({ activeSection, onNavigate }) {
-  const { theme, toggleTheme } = useTheme()
   const { user, logout, isGoogleConfigured } = useAuth()
   const { hasProfile } = useProfile()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [authModalOpen, setAuthModalOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [failedAvatarUrl, setFailedAvatarUrl] = useState(null)
   const userMenuRef = useRef(null)
 
-  // Dynamic navigation links based on personalized profile presence
   const navLinks = [
-    ...(hasProfile ? [{ label: 'My Path', id: 'mypath' }] : []),
-    { label: 'Roadmaps', id: 'roadmaps' },
-    { label: 'About', id: 'about' },
+    ...(hasProfile ? [{ label: 'My Path', id: 'mypath', to: '/my-path' }] : []),
+    { label: 'Tracks', id: 'tracks', to: '/#tracks' },
+    { label: 'Skill check', id: 'quiz', to: '/quiz' },
   ]
 
-  // Declarative avatar fallback check without synchronous effect setState
   const isAvatarValid = Boolean(user?.picture && failedAvatarUrl !== user.picture)
 
-  // Dismiss dropdown on outside click or Escape key
   useEffect(() => {
     if (!userMenuOpen) return
 
@@ -57,7 +53,6 @@ export default function Navbar({ activeSection, onNavigate }) {
     }
   }, [userMenuOpen])
 
-  // Lock body scroll when mobile drawer is open
   useEffect(() => {
     if (mobileOpen) {
       document.body.style.overflow = 'hidden'
@@ -69,7 +64,6 @@ export default function Navbar({ activeSection, onNavigate }) {
     }
   }, [mobileOpen])
 
-  // Close drawer on Escape key
   useEffect(() => {
     const handler = (e) => {
       if (e.key === 'Escape') setMobileOpen(false)
@@ -78,55 +72,69 @@ export default function Navbar({ activeSection, onNavigate }) {
     return () => document.removeEventListener('keydown', handler)
   }, [])
 
+  const go = (link) => {
+    if (onNavigate) {
+      onNavigate(link.id)
+    } else {
+      navigate(link.to)
+    }
+  }
+
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white dark:bg-[#0d0f14] border-b border-black/[0.08] dark:border-white/[0.08] transition-colors duration-150">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-14">
-
+      <header className="sticky top-0 z-40 px-4 pt-3.5 pb-1">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center justify-between h-14 px-3 sm:px-4 rounded-full border border-[#cfe2fb] bg-white/80 backdrop-blur-xl shadow-[0_12px_40px_-16px_rgba(17,70,184,0.28),inset_0_1px_0_rgba(255,255,255,0.95)]">
             {/* Left: Mobile menu button + Brand */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setMobileOpen(true)}
-                className="md:hidden p-1.5 text-[#4b5565] dark:text-[#a3a9b8] hover:text-[#111827] dark:hover:text-[#eef0f5] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-md transition-colors"
+                className="md:hidden p-2 text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff] rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]"
                 aria-label="Open navigation menu"
               >
-                <Menu className="h-4 w-4" strokeWidth={1.5} />
+                <Menu className="h-4 w-4" strokeWidth={1.75} />
               </button>
 
-              <button
-                onClick={() => onNavigate?.('home')}
-                className="flex items-center gap-2.5 text-left cursor-pointer group"
+              <Link
+                to="/"
+                className="flex items-center gap-2.5 text-left rounded-full pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]"
               >
                 <img
                   src="/favicon.png"
                   alt=""
                   aria-hidden="true"
-                  className="w-7 h-7 rounded-md object-cover border border-black/[0.08] dark:border-white/[0.1]"
+                  className="w-8 h-8 rounded-full object-cover ring-1 ring-[#0a2a72]/15 shadow-[0_6px_16px_-6px_rgba(17,70,184,0.75)]"
                 />
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-base font-semibold text-[#111827] dark:text-[#eef0f5] tracking-tight">
+                  <span className="font-display text-base font-semibold text-[#0a2a72] tracking-tight">
                     PathForge
                   </span>
-                  <span className="hidden sm:inline-block text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296]">
+                  <span className="hidden sm:inline-block text-[11px] font-medium tabular-nums text-[#4a6490]">
                     roadmaps
                   </span>
                 </div>
-              </button>
+              </Link>
             </div>
 
             {/* Center: Desktop links */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav aria-label="App navigation" className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[#e3efff]/60 border border-[#cfe2fb]/70">
               {navLinks.map((link) => {
                 const isActive = activeSection === link.id
                 return (
                   <button
                     key={link.id}
-                    onClick={() => onNavigate?.(link.id)}
-                    className={`px-3 py-1.5 text-sm rounded-md transition-colors ${isActive
-                        ? 'font-medium text-[#111827] dark:text-[#eef0f5] bg-black/[0.04] dark:bg-white/[0.06]'
-                        : 'font-normal text-[#4b5565] dark:text-[#a3a9b8] hover:text-[#111827] dark:hover:text-[#eef0f5] hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
-                      }`}
+                    type="button"
+                    onClick={() => go(link)}
+                    className={`px-4 py-1.5 text-sm rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] ${
+                      isActive
+                        ? 'font-semibold text-white shadow-[0_8px_18px_-8px_rgba(17,70,184,0.85)]'
+                        : 'font-medium text-[#35507f] hover:text-[#0a2a72] hover:bg-white/75'
+                    }`}
+                    style={
+                      isActive
+                        ? { background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }
+                        : undefined
+                    }
                   >
                     {link.label}
                   </button>
@@ -134,14 +142,13 @@ export default function Navbar({ activeSection, onNavigate }) {
               })}
             </nav>
 
-            {/* Right: Auth Profile / Sign-in & Theme toggle */}
+            {/* Right: Auth Profile / Sign-in link (no theme toggle) */}
             <div className="flex items-center gap-2">
               {user ? (
-                /* Authenticated User Avatar + Dropdown */
                 <div className="relative" ref={userMenuRef}>
                   <button
                     onClick={() => setUserMenuOpen((prev) => !prev)}
-                    className="flex items-center gap-2 p-0.5 rounded-full hover:ring-2 hover:ring-[#0A66C2]/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] transition-all"
+                    className="flex items-center gap-2 p-0.5 rounded-full hover:ring-2 hover:ring-[#5aa6f7]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] transition-all"
                     aria-label="User account menu"
                     aria-expanded={userMenuOpen}
                     aria-haspopup="true"
@@ -151,11 +158,14 @@ export default function Navbar({ activeSection, onNavigate }) {
                         src={user.picture}
                         alt={user.name}
                         onError={() => setFailedAvatarUrl(user.picture)}
-                        className="w-7 h-7 rounded-full object-cover border border-black/10 dark:border-white/10"
+                        className="w-8 h-8 rounded-full object-cover border border-[#cfe2fb]"
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-7 h-7 rounded-full bg-[#0A66C2]/15 text-[#0A66C2] flex items-center justify-center tabular-nums tracking-[0.04em] text-[11px] font-medium border border-[#0A66C2]/20">
+                      <div
+                        className="w-8 h-8 rounded-full text-white flex items-center justify-center tabular-nums tracking-[0.04em] text-[11px] font-semibold shadow-[0_6px_14px_-6px_rgba(17,70,184,0.8)]"
+                        style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
+                      >
                         {getInitials(user.name)}
                       </div>
                     )}
@@ -165,29 +175,29 @@ export default function Navbar({ activeSection, onNavigate }) {
                     <div
                       role="menu"
                       aria-orientation="vertical"
-                      className="absolute right-0 top-full mt-2 w-56 rounded-xl bg-white dark:bg-[#11141c] border border-black/[0.08] dark:border-white/[0.08] shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
+                      className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#cfe2fb] shadow-[0_18px_40px_-20px_rgba(17,70,184,0.45)] p-1.5 z-50"
                     >
                       <div className="px-2.5 py-2">
-                        <p className="text-xs font-semibold text-[#111827] dark:text-[#eef0f5] truncate">
+                        <p className="text-xs font-semibold text-[#0a2a72] truncate">
                           {user.name}
                         </p>
-                        <p className="text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296] truncate mt-0.5">
+                        <p className="text-[11px] font-medium tabular-nums text-[#4a6490] truncate mt-0.5">
                           {user.email}
                         </p>
                       </div>
 
-                      <div className="h-px bg-black/[0.08] dark:border-white/[0.08] my-1" />
+                      <div className="h-px bg-[#cfe2fb]/70 my-1" />
 
                       {hasProfile && (
                         <button
                           onClick={() => {
                             setUserMenuOpen(false)
-                            onNavigate?.('mypath')
+                            navigate('/my-path')
                           }}
                           role="menuitem"
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#4b5565] dark:text-[#a3a9b8] hover:text-[#111827] dark:hover:text-[#eef0f5] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-lg transition-colors text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]/70 rounded-xl transition-colors text-left"
                         >
-                          <Compass className="h-3.5 w-3.5 text-[#0A66C2]" strokeWidth={1.5} />
+                          <Compass className="h-3.5 w-3.5 text-[#1146b8]" strokeWidth={1.75} />
                           <span>My Personalized Path</span>
                         </button>
                       )}
@@ -195,16 +205,16 @@ export default function Navbar({ activeSection, onNavigate }) {
                       <button
                         onClick={() => {
                           setUserMenuOpen(false)
-                          onNavigate?.('quiz')
+                          navigate('/quiz')
                         }}
                         role="menuitem"
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#4b5565] dark:text-[#a3a9b8] hover:text-[#111827] dark:hover:text-[#eef0f5] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-lg transition-colors text-left"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]/70 rounded-xl transition-colors text-left"
                       >
-                        <RotateCcw className="h-3.5 w-3.5 text-neutral-500" strokeWidth={1.5} />
+                        <RotateCcw className="h-3.5 w-3.5 text-[#4a6490]" strokeWidth={1.75} />
                         <span>Retake assessment</span>
                       </button>
 
-                      <div className="h-px bg-black/[0.08] dark:border-white/[0.08] my-1" />
+                      <div className="h-px bg-[#cfe2fb]/70 my-1" />
 
                       <button
                         onClick={() => {
@@ -212,131 +222,117 @@ export default function Navbar({ activeSection, onNavigate }) {
                           logout('manual')
                         }}
                         role="menuitem"
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#4b5565] dark:text-[#a3a9b8] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors text-left"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#35507f] hover:text-red-600 hover:bg-red-500/10 rounded-xl transition-colors text-left"
                       >
-                        <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Sign out</span>
                       </button>
                     </div>
                   )}
                 </div>
-              ) : isGoogleConfigured ? (
-                /* Unauthenticated Sign In Button */
-                <button
-                  onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-[#111827] dark:text-[#eef0f5] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] border border-black/[0.08] dark:border-white/[0.08] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
+              ) : (
+                <Link
+                  to="/login"
+                  state={{ from: location.pathname }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full text-white shadow-[0_8px_20px_-8px_rgba(17,70,184,0.85)] hover:brightness-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]"
+                  style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
                 >
-                  <LogIn className="h-3.5 w-3.5 text-[#0A66C2]" strokeWidth={1.75} />
-                  <span>Sign in</span>
-                </button>
-              ) : null}
-
-              {/* Theme Toggle Button */}
-              <button
-                onClick={toggleTheme}
-                className="p-1.5 text-[#4b5565] dark:text-[#a3a9b8] hover:text-[#111827] dark:hover:text-[#eef0f5] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-md transition-colors"
-                aria-label="Toggle color theme"
-                title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-4 w-4" strokeWidth={1.5} />
-                ) : (
-                  <Moon className="h-4 w-4" strokeWidth={1.5} />
-                )}
-              </button>
+                  <LogIn className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>{isGoogleConfigured ? 'Sign in' : 'Login'}</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>
       </header>
 
-      {/* Sign-in Modal */}
-      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
-
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-black/50 transition-opacity"
+            className="absolute inset-0 bg-[#0a2a72]/25 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileOpen(false)}
           />
 
-          <div className="absolute top-0 left-0 h-full w-72 bg-white dark:bg-[#11141c] border-r border-black/[0.08] dark:border-white/[0.08] shadow-lg flex flex-col">
-            <div className="flex items-center justify-between px-4 h-14 border-b border-black/[0.08] dark:border-white/[0.08]">
-              <div className="flex items-center gap-2">
+          <div className="absolute top-0 left-0 h-full w-72 bg-[#f5f7fa] border-r border-[#cfe2fb] shadow-xl flex flex-col">
+            <div className="flex items-center justify-between px-4 h-16 border-b border-[#cfe2fb]">
+              <Link
+                to="/"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2.5"
+              >
                 <img
                   src="/favicon.png"
                   alt=""
                   aria-hidden="true"
-                  className="w-6 h-6 rounded-md object-cover border border-black/[0.08] dark:border-white/[0.1]"
+                  className="w-7 h-7 rounded-full object-cover ring-1 ring-[#0a2a72]/15"
                 />
-                <span className="text-sm font-semibold text-[#111827] dark:text-[#eef0f5]">
+                <span className="font-display text-base font-semibold text-[#0a2a72]">
                   PathForge
                 </span>
-              </div>
+              </Link>
               <button
                 onClick={() => setMobileOpen(false)}
-                className="p-1.5 text-[#4b5565] dark:text-[#a3a9b8] hover:text-[#111827] dark:hover:text-[#eef0f5] rounded-md"
+                className="p-1.5 text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff] rounded-full"
                 aria-label="Close navigation menu"
               >
-                <X className="h-4 w-4" strokeWidth={1.5} />
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
 
-            {/* Mobile Nav Links */}
             <nav className="flex-1 px-3 py-3 space-y-1">
-              {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  onClick={() => {
-                    onNavigate?.(link.id)
-                    setMobileOpen(false)
-                  }}
-                  className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${activeSection === link.id
-                      ? 'font-medium text-[#111827] dark:text-[#eef0f5] bg-black/[0.04] dark:bg-white/[0.06]'
-                      : 'text-[#4b5565] dark:text-[#a3a9b8] hover:text-[#111827] dark:hover:text-[#eef0f5]'
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.id
+                return (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => {
+                      go(link)
+                      setMobileOpen(false)
+                    }}
+                    className={`w-full text-left px-3.5 py-2.5 text-sm rounded-2xl transition-all ${
+                      isActive
+                        ? 'font-semibold text-white shadow-[0_8px_18px_-8px_rgba(17,70,184,0.85)]'
+                        : 'font-medium text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]/70'
                     }`}
-                >
-                  {link.label}
-                </button>
-              ))}
-
-              {!hasProfile && (
-                <button
-                  onClick={() => {
-                    onNavigate?.('quiz')
-                    setMobileOpen(false)
-                  }}
-                  className="w-full text-left px-3 py-2 text-sm rounded-md transition-colors text-[#0A66C2] font-medium flex items-center gap-2"
-                >
-                  <Compass className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>Start Assessment</span>
-                </button>
-              )}
+                    style={
+                      isActive
+                        ? { background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }
+                        : undefined
+                    }
+                  >
+                    {link.label}
+                  </button>
+                )
+              })}
             </nav>
 
-            {/* Mobile Auth & Theme section */}
-            <div className="px-3 py-3 border-t border-black/[0.08] dark:border-white/[0.08] space-y-2">
+            <div className="px-3 py-3 border-t border-[#cfe2fb] space-y-2">
               {user ? (
-                <div className="p-2.5 rounded-lg bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.04] dark:border-white/[0.04] space-y-2">
+                <div className="p-3 rounded-2xl bg-white/80 border border-[#cfe2fb] space-y-2">
                   <div className="flex items-center gap-2.5">
                     {isAvatarValid ? (
                       <img
                         src={user.picture}
                         alt={user.name}
                         onError={() => setFailedAvatarUrl(user.picture)}
-                        className="w-8 h-8 rounded-full object-cover border border-black/10 dark:border-white/10"
+                        className="w-8 h-8 rounded-full object-cover border border-[#cfe2fb]"
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-8 h-8 rounded-full bg-[#0A66C2]/15 text-[#0A66C2] flex items-center justify-center tabular-nums tracking-[0.04em] text-xs font-medium border border-[#0A66C2]/20">
+                      <div
+                        className="w-8 h-8 rounded-full text-white flex items-center justify-center tabular-nums tracking-[0.04em] text-xs font-semibold"
+                        style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
+                      >
                         {getInitials(user.name)}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#111827] dark:text-[#eef0f5] truncate">
+                      <p className="text-xs font-semibold text-[#0a2a72] truncate">
                         {user.name}
                       </p>
-                      <p className="text-[11px] font-medium tabular-nums text-[#6b7487] dark:text-[#7a8296] truncate">
+                      <p className="text-[11px] font-medium tabular-nums text-[#4a6490] truncate">
                         {user.email}
                       </p>
                     </div>
@@ -345,11 +341,11 @@ export default function Navbar({ activeSection, onNavigate }) {
                   <button
                     onClick={() => {
                       setMobileOpen(false)
-                      onNavigate?.('quiz')
+                      navigate('/quiz')
                     }}
-                    className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs text-[#4b5565] dark:text-[#a3a9b8] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] rounded-md transition-colors"
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]/70 rounded-xl transition-colors"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <span>Retake assessment</span>
                   </button>
 
@@ -358,32 +354,24 @@ export default function Navbar({ activeSection, onNavigate }) {
                       setMobileOpen(false)
                       logout('manual')
                     }}
-                    className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs text-red-600 hover:bg-red-500/10 rounded-xl transition-colors"
                   >
-                    <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <span>Sign out</span>
                   </button>
                 </div>
-              ) : isGoogleConfigured ? (
-                <button
-                  onClick={() => {
-                    setMobileOpen(false)
-                    setAuthModalOpen(true)
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-lg text-white bg-[#0A66C2] hover:bg-[#004182] transition-colors"
+              ) : (
+                <Link
+                  to="/login"
+                  state={{ from: location.pathname }}
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-full text-white shadow-[0_8px_20px_-8px_rgba(17,70,184,0.85)] hover:brightness-110 transition-all"
+                  style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
                 >
                   <LogIn className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>Sign in with Google</span>
-                </button>
-              ) : null}
-
-              <button
-                onClick={toggleTheme}
-                className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#4b5565] dark:text-[#a3a9b8] hover:bg-black/[0.02] dark:hover:bg-white/[0.03] rounded-md"
-              >
-                <span>Theme</span>
-                <span className="font-medium tabular-nums">{theme === 'dark' ? 'Dark' : 'Light'}</span>
-              </button>
+                  <span>Sign in or sign up</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>

@@ -21,15 +21,15 @@ const RESOURCE_ICON = {
 const SENTIMENT_STYLE = {
   positive: {
     label: 'Positive',
-    badge: 'text-emerald-700 dark:text-emerald-400',
+    badge: 'text-[#1146b8]',
   },
   mixed: {
     label: 'Mixed',
-    badge: 'text-amber-700 dark:text-amber-400',
+    badge: 'text-amber-700',
   },
   negative: {
     label: 'Negative',
-    badge: 'text-red-700 dark:text-red-400',
+    badge: 'text-red-600',
   },
 }
 
@@ -55,10 +55,10 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
 
   return (
     <div
-      className={`rounded-lg border bg-black/[0.02] dark:bg-[#1a1e28] overflow-hidden transition-colors ${
+      className={`rounded-2xl border bg-white/80 overflow-hidden transition-colors ${
         isRecommended
-          ? 'border-[#0A66C2]/35 dark:border-[#0A66C2]/45'
-          : 'border-black/[0.08] dark:border-white/[0.08]'
+          ? 'border-[#5aa6f7]/70 shadow-[0_8px_22px_-16px_rgba(17,70,184,0.45)]'
+          : 'border-[#cfe2fb]/80'
       }`}
     >
       {/* Main resource link */}
@@ -66,21 +66,23 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
         href={resource.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-start justify-between gap-2.5 p-2.5 hover:bg-black/[0.03] dark:hover:bg-[#202532] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-inset"
+        className="group flex items-start justify-between gap-3 p-3 hover:bg-[#e3efff]/45 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] focus-visible:ring-inset"
       >
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
-          <Icon
-            className={`h-4 w-4 flex-shrink-0 mt-0.5 ${
-              isOverview
-                ? 'text-amber-500'
+          <span
+            className="w-7 h-7 rounded-xl flex items-center justify-center text-white flex-shrink-0 mt-0.5 shadow-[0_6px_14px_-6px_rgba(17,70,184,0.75)]"
+            style={{
+              background: isOverview
+                ? 'linear-gradient(160deg, #ffab6b 0%, #c2510c 100%)'
                 : isVideo
-                ? 'text-[#0A66C2]'
-                : 'text-emerald-600 dark:text-emerald-400'
-            }`}
-            strokeWidth={1.5}
-          />
+                ? 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)'
+                : 'linear-gradient(160deg, #3b8ff2 0%, #0a2a72 100%)',
+            }}
+          >
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <div className="min-w-0 flex-1">
-            <span className="text-xs font-medium text-[#111827] dark:text-[#eef0f5] group-hover:text-[#0A66C2] transition-colors block">
+            <span className="text-xs sm:text-[13px] font-semibold text-[#0a2a72] group-hover:text-[#1146b8] transition-colors block">
               <HighlightText text={resource.label} query={searchQuery} />
             </span>
 
@@ -88,11 +90,11 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
             {(hasMetaRow || showRecommendedReason || resource.note) && (
               <div className="mt-1 space-y-1">
                 {hasMetaRow && (
-                  <div className="flex items-center gap-1.5 flex-wrap font-medium tabular-nums text-[10px] text-[#6b7487] dark:text-[#7a8296]">
+                  <div className="flex items-center gap-1.5 flex-wrap font-medium tabular-nums text-[10px] text-[#4a6490]">
                     {isRecommended && (
                       <span
                         title={resource.recommendedReason || 'Top community-reviewed pick'}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded tabular-nums tracking-[0.04em] text-[10px] font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/25"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full tabular-nums text-[10px] font-semibold bg-[#e3efff] text-[#1146b8]"
                       >
                         <Award className="h-3 w-3" strokeWidth={1.75} />
                         <span>Top recommendation</span>
@@ -100,12 +102,12 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
                     )}
                     {hasYear && <span>{resource.publishedYear}</span>}
                     {isOverview && (
-                      <span className="px-1.5 py-0.2 rounded bg-black/[0.04] dark:bg-white/[0.06] text-[#4b5565] dark:text-[#a3a9b8] border border-black/[0.06] dark:border-white/[0.08]">
+                      <span className="px-2 py-0.5 rounded-full bg-[#e3efff]/70 text-[#35507f] font-medium">
                         overview
                       </span>
                     )}
                     {resource.lang && (
-                      <span className="uppercase">
+                      <span className="uppercase font-semibold text-[#35507f]">
                         {resource.lang === 'hi' ? 'Hindi' : 'English'}
                       </span>
                     )}
@@ -113,13 +115,13 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
                 )}
 
                 {showRecommendedReason && (
-                  <p className="text-[11px] text-[#0A66C2]/80 dark:text-[#60a5fa]/80 truncate">
+                  <p className="text-[11px] font-medium text-[#1146b8] truncate">
                     {resource.recommendedReason}
                   </p>
                 )}
 
                 {resource.note && (
-                  <p className="text-[11px] text-[#6b7487] dark:text-[#7a8296] leading-snug">
+                  <p className="text-[11px] text-[#4a6490] leading-snug">
                     {resource.note}
                   </p>
                 )}
@@ -129,42 +131,42 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
         </div>
 
         <ExternalLink
-          className="h-3.5 w-3.5 text-[#6b7487] dark:text-[#7a8296] group-hover:text-[#0A66C2] flex-shrink-0 mt-0.5 transition-colors"
-          strokeWidth={1.5}
+          className="h-3.5 w-3.5 text-[#4a6490] group-hover:text-[#1146b8] flex-shrink-0 mt-1 transition-colors"
+          strokeWidth={1.75}
         />
       </a>
 
       {/* Expandable community review chip (only rendered when review is non-null) */}
       {review && (
-        <div className="border-t border-black/[0.05] dark:border-white/[0.05]">
+        <div className="border-t border-[#cfe2fb]/60">
           <button
             type="button"
             onClick={() => setReviewOpen((prev) => !prev)}
             aria-expanded={reviewOpen}
             aria-label={`Community review (${review.sentiment}): ${review.summary}`}
-            className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-inset"
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-[#e3efff]/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] focus-visible:ring-inset"
           >
             <span className="flex items-center gap-2 min-w-0">
               <MessageSquare
-                className={`h-3 w-3 flex-shrink-0 ${sentiment.badge}`}
+                className={`h-3.5 w-3.5 flex-shrink-0 ${sentiment.badge}`}
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span className="text-[11px] text-[#4b5565] dark:text-[#a3a9b8] truncate">
+              <span className="text-[11px] text-[#35507f] truncate">
                 {review.summary}
               </span>
             </span>
             <ChevronDown
-              className={`h-3 w-3 text-[#6b7487] dark:text-[#7a8296] flex-shrink-0 transition-transform duration-150 ${
-                reviewOpen ? 'rotate-180' : ''
+              className={`h-3.5 w-3.5 text-[#4a6490] flex-shrink-0 transition-transform duration-150 ${
+                reviewOpen ? 'rotate-180 text-[#1146b8]' : ''
               }`}
-              strokeWidth={1.5}
+              strokeWidth={1.75}
             />
           </button>
 
           {reviewOpen && (
-            <div className="px-2.5 pb-2.5 pt-1 space-y-2 border-t border-black/[0.04] dark:border-white/[0.04] bg-white/50 dark:bg-[#11141c]/60">
-              <p className="text-[11px] text-[#4b5565] dark:text-[#a3a9b8] leading-relaxed">
+            <div className="px-3 pb-3 pt-1.5 space-y-2 border-t border-[#cfe2fb]/50 bg-[#f5f7fa]/80">
+              <p className="text-[11px] text-[#35507f] leading-relaxed">
                 {review.summary}
               </p>
 
@@ -173,7 +175,7 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
                   {review.pros.slice(0, 2).map((pro, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400"
+                      className="flex items-start gap-1.5 text-[11px] text-[#1146b8]"
                     >
                       <Plus className="h-3 w-3 flex-shrink-0 mt-0.5" strokeWidth={2} />
                       <span>{pro}</span>
@@ -187,7 +189,7 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
                   {review.cons.slice(0, 2).map((con, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-400"
+                      className="flex items-start gap-1.5 text-[11px] text-amber-800"
                     >
                       <Minus className="h-3 w-3 flex-shrink-0 mt-0.5" strokeWidth={2} />
                       <span>{con}</span>
@@ -197,7 +199,7 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
               )}
 
               {(review.sources?.length > 0 || review.checkedOn) && (
-                <div className="flex items-center justify-between gap-2 flex-wrap pt-1 font-medium tabular-nums text-[10px] text-[#6b7487] dark:text-[#7a8296]">
+                <div className="flex items-center justify-between gap-2 flex-wrap pt-1 font-medium tabular-nums text-[10px] text-[#4a6490]">
                   {review.sources?.length > 0 && (
                     <div className="flex items-center gap-2 flex-wrap">
                       {review.sources.map((src, idx) => (
@@ -206,7 +208,7 @@ export default function ResourceCard({ resource, searchQuery = '' }) {
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[#0A66C2] hover:underline uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded"
+                          className="inline-flex items-center gap-1 text-[#1146b8] hover:underline uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] rounded"
                         >
                           <span>{src.platform}</span>
                           <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.5} />

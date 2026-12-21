@@ -102,7 +102,7 @@ export default function TracksGrid() {
             return (
               <li key={field.id}>
                 <Link
-                  to={`/app?q=${encodeURIComponent(name)}`}
+                  to={`/tracks/${field.id}`}
                   className="group flex h-full gap-5 rounded-3xl border border-[#cfe2fb] bg-white/70 p-6 shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)] backdrop-blur-md transition-colors hover:border-[#5aa6f7] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-[#5aa6f7]/60 dark:hover:bg-white/[0.07] dark:focus-visible:ring-offset-[#0b0d14]"
                 >
                   <span
@@ -146,15 +146,6 @@ export default function TracksGrid() {
             )
           })}
         </ul>
-
-        <p className="mt-10 text-center">
-          <Link
-            to="/app"
-            className="rounded-full px-5 py-2.5 text-base font-semibold text-[#1146b8] underline decoration-[#5aa6f7] decoration-2 underline-offset-4 hover:text-[#0a2a72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] dark:text-[#9cc9ff] dark:hover:text-white"
-          >
-            Open the full catalog in the app
-          </Link>
-        </p>
       </div>
     </section>
   )

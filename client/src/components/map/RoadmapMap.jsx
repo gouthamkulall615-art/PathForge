@@ -382,31 +382,34 @@ export default function RoadmapMap({
       {/* ───────────────────────────────────────────────────────────── */}
       {/* TOP OVERVIEW & CONTROLS HEADER BAR                           */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-white dark:bg-[#11141c] border border-black/[0.08] dark:border-white/[0.08] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white/75 backdrop-blur-md border border-[#cfe2fb] shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)]">
         {/* Left: Track Overview Badge */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15 text-[#0A66C2] flex items-center justify-center flex-shrink-0">
-            <Compass className="h-5 w-5" strokeWidth={1.5} />
+          <div
+            className="w-10 h-10 rounded-2xl text-white flex items-center justify-center flex-shrink-0 shadow-[0_8px_18px_-8px_rgba(17,70,184,0.8)]"
+            style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
+          >
+            <Compass className="h-5 w-5" strokeWidth={1.75} />
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+              <h2 className="font-display text-sm font-semibold text-[#0a2a72]">
                 The Forge: {field.name}
               </h2>
               {percent === 100 && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md font-medium tabular-nums tracking-[0.04em] text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold tabular-nums text-[10px] bg-[#1146b8] text-white">
                   <CheckCircle2 className="h-3 w-3 stroke-[2]" />
                   Forged
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-neutral-500 mt-0.5">
+            <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-[#4a6490] mt-0.5">
               <span>
                 {done} of {total} topics forged
               </span>
               <span>·</span>
-              <span className="text-[#0A66C2] font-medium">{percent}%</span>
+              <span className="text-[#1146b8] font-semibold">{percent}%</span>
             </div>
           </div>
         </div>
@@ -415,28 +418,38 @@ export default function RoadmapMap({
         <div className="flex items-center gap-2 flex-wrap">
           {/* Personalized Route Toggle (if user has taken quiz for this track) */}
           {isPersonalizedForField && (
-            <div className="inline-flex rounded-lg border border-black/[0.08] dark:border-white/[0.08] p-0.5 bg-black/[0.02] dark:bg-[#1a1e28] text-xs font-medium tabular-nums tracking-[0.04em]">
+            <div className="inline-flex rounded-full border border-[#cfe2fb] p-0.5 bg-[#e3efff]/60 text-xs font-semibold tabular-nums">
               <button
                 type="button"
                 onClick={() => setRouteFilter('myRoute')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-full transition-all ${
                   routeFilter === 'myRoute'
-                    ? 'bg-white dark:bg-[#11141c] text-[#0A66C2] shadow-xs font-medium'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                    ? 'text-white shadow-[0_4px_10px_-4px_rgba(17,70,184,0.8)]'
+                    : 'text-[#35507f] hover:text-[#0a2a72]'
                 }`}
+                style={
+                  routeFilter === 'myRoute'
+                    ? { background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }
+                    : undefined
+                }
                 title="Highlight calibrated path tailored to your assessment"
               >
-                <Route className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Route className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>My route</span>
               </button>
               <button
                 type="button"
                 onClick={() => setRouteFilter('all')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-full transition-all ${
                   routeFilter === 'all'
-                    ? 'bg-white dark:bg-[#11141c] text-neutral-900 dark:text-white shadow-xs font-medium'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                    ? 'text-white shadow-[0_4px_10px_-4px_rgba(17,70,184,0.8)]'
+                    : 'text-[#35507f] hover:text-[#0a2a72]'
                 }`}
+                style={
+                  routeFilter === 'all'
+                    ? { background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }
+                    : undefined
+                }
               >
                 All phases
               </button>
@@ -447,14 +460,14 @@ export default function RoadmapMap({
           <button
             type="button"
             onClick={handleToggleFocusMode}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium tabular-nums tracking-[0.04em] transition-colors ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold tabular-nums transition-colors ${
               focusMode
-                ? 'border-[#0A66C2]/40 bg-[#0A66C2]/10 text-[#0A66C2] font-medium'
-                : 'border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                ? 'border-[#5aa6f7]/60 bg-[#e3efff] text-[#1146b8]'
+                : 'border-[#cfe2fb] bg-white/80 text-[#35507f] hover:text-[#0a2a72]'
             }`}
             title="Focus mode keeps only the current milestone phase expanded (Shortcut: F)"
           >
-            <Target className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <Target className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>{focusMode ? 'Focus active' : 'Full map'}</span>
           </button>
 
@@ -462,10 +475,10 @@ export default function RoadmapMap({
           <button
             type="button"
             onClick={onSwitchToList}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1a1e28] hover:bg-neutral-50 dark:hover:bg-[#202532] text-xs font-medium text-neutral-700 dark:text-neutral-300 transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#cfe2fb] bg-white/80 hover:bg-white hover:border-[#5aa6f7] text-xs font-semibold text-[#0a2a72] transition-colors"
             title="Switch back to vertical list view"
           >
-            <List className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <List className="h-3.5 w-3.5 text-[#1146b8]" strokeWidth={1.75} />
             <span>List view</span>
           </button>
         </div>

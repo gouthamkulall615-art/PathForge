@@ -1,25 +1,22 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useEffect } from 'react'
 
 const ThemeContext = createContext()
 
+const NOOP_TOGGLE = () => {}
+
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('theme')
-        || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    }
-    return 'light'
-  })
-
+  // Single sky-light theme across the landing page, /app catalog, and course routes.
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('theme', theme)
-  }, [theme])
-
-  const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light')
+    document.documentElement.classList.remove('dark')
+    try {
+      localStorage.setItem('theme', 'light')
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [])
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: 'light', toggleTheme: NOOP_TOGGLE }}>
       {children}
     </ThemeContext.Provider>
   )
