@@ -159,7 +159,7 @@ export default function RoadmapMap({
     return layoutRoadmap(field, effectiveExpandedPhaseIds, orientation)
   }, [field, effectiveExpandedPhaseIds, orientation])
 
-  // Pan & Zoom hook
+  // Pan & Zoom hook (bounded to the actual map so users never lose the tree)
   const {
     containerRef,
     contentRef,
@@ -171,9 +171,10 @@ export default function RoadmapMap({
     reset,
     events: panZoomEvents,
   } = usePanZoom({
-    initialZoom: 0.9,
-    initialX: 40,
-    initialY: 40,
+    bounds: layout.bounds,
+    initialZoom: 0.85,
+    initialX: 24,
+    initialY: 24,
   })
 
   // Track container dimensions safely for MiniMap
@@ -191,24 +192,17 @@ export default function RoadmapMap({
     return () => observer.disconnect()
   }, [containerRef])
 
-  // Initial auto-centering on current phase
+  // Initial framing: fit the whole roadmap cleanly inside the viewport on first load
   const hasAutoCenteredRef = useRef(false)
   useEffect(() => {
     if (hasAutoCenteredRef.current || !layout.nodes.length) return
     hasAutoCenteredRef.current = true
 
-    const targetNode =
-      layout.nodes.find((n) => n.phaseId === currentPhaseId && n.type === 'phase') ||
-      layout.nodes[0]
-
-    if (targetNode) {
-      // Small timeout to allow container bounds to mount
-      const timer = setTimeout(() => {
-        centerOn(targetNode.x + targetNode.width / 2, targetNode.y + targetNode.height / 2, 0.95, true)
-      }, 50)
-      return () => clearTimeout(timer)
-    }
-  }, [layout.nodes, currentPhaseId, centerOn])
+    const timer = setTimeout(() => {
+      fitToScreen(layout.bounds, false)
+    }, 40)
+    return () => clearTimeout(timer)
+  }, [layout.nodes, layout.bounds, fitToScreen])
 
   // Inspector panel state
   const [selectedNode, setSelectedNode] = useState(null)

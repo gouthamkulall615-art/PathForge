@@ -1,7 +1,7 @@
 /**
  * MapControls.jsx
  *
- * Floating canvas control overlay (+, -, fit to screen, reset, focus mode toggle).
+ * Floating canvas control overlay (+, -, Fit map, Reset, Focus mode toggle).
  */
 
 import { memo } from 'react'
@@ -17,20 +17,20 @@ function MapControlsComponent({
   onToggleFocusMode,
 }) {
   return (
-    <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1.5 p-1 rounded-xl bg-white/90 dark:bg-[#11141c]/90 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.08] shadow-md select-none">
+    <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1 p-1.5 rounded-full bg-white/90 backdrop-blur-xl border border-[#cfe2fb] shadow-[0_12px_30px_-16px_rgba(17,70,184,0.45)] select-none">
       {/* Zoom in */}
       <button
         type="button"
         onClick={onZoomIn}
-        className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
+        className="p-1.5 rounded-full text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff] transition-colors"
         title="Zoom in (+)"
         aria-label="Zoom in"
       >
-        <ZoomIn className="h-4 w-4" strokeWidth={1.5} />
+        <ZoomIn className="h-4 w-4" strokeWidth={1.75} />
       </button>
 
       {/* Zoom display */}
-      <span className="font-medium text-[11px] px-1 text-neutral-500 min-w-[34px] text-center tabular-nums">
+      <span className="font-semibold text-[11px] px-1 text-[#0a2a72] min-w-[38px] text-center tabular-nums">
         {Math.round(zoom * 100)}%
       </span>
 
@@ -38,52 +38,58 @@ function MapControlsComponent({
       <button
         type="button"
         onClick={onZoomOut}
-        className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
+        className="p-1.5 rounded-full text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff] transition-colors"
         title="Zoom out (-)"
         aria-label="Zoom out"
       >
-        <ZoomOut className="h-4 w-4" strokeWidth={1.5} />
+        <ZoomOut className="h-4 w-4" strokeWidth={1.75} />
       </button>
 
-      <div className="w-[1px] h-4 bg-black/[0.08] dark:border-white/[0.08]" />
+      <div className="w-[1px] h-4 bg-[#cfe2fb] mx-0.5" />
 
-      {/* Fit to screen */}
+      {/* Fit whole map to screen */}
       <button
         type="button"
         onClick={onFitToScreen}
-        className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold text-[#1146b8] bg-[#e3efff]/70 hover:bg-[#e3efff] transition-colors"
         title="Fit whole map to screen (0)"
-        aria-label="Fit to screen"
+        aria-label="Fit entire map to screen"
       >
-        <Maximize className="h-4 w-4" strokeWidth={1.5} />
+        <Maximize className="h-3.5 w-3.5" strokeWidth={1.75} />
+        <span>Fit</span>
       </button>
 
-      {/* Reset */}
+      {/* Reset & re-center */}
       <button
         type="button"
         onClick={onReset}
-        className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
-        title="Reset zoom to 100%"
-        aria-label="Reset zoom"
+        className="p-1.5 rounded-full text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff] transition-colors"
+        title="Reset and re-center map (0)"
+        aria-label="Reset and re-center map"
       >
-        <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+        <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
       </button>
 
-      <div className="w-[1px] h-4 bg-black/[0.08] dark:border-white/[0.08]" />
+      <div className="w-[1px] h-4 bg-[#cfe2fb] mx-0.5" />
 
       {/* Focus mode toggle */}
       <button
         type="button"
         onClick={onToggleFocusMode}
-        className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium tabular-nums tracking-[0.04em] transition-colors ${
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold tabular-nums transition-all ${
           focusMode
-            ? 'bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/20 font-medium'
-            : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+            ? 'text-white shadow-[0_6px_14px_-6px_rgba(17,70,184,0.8)]'
+            : 'text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]'
         }`}
+        style={
+          focusMode
+            ? { background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }
+            : undefined
+        }
         title="Focus mode (F): auto-expand only the current incomplete phase"
         aria-label={`Toggle focus mode, currently ${focusMode ? 'on' : 'off'}`}
       >
-        <Target className="h-3.5 w-3.5" strokeWidth={1.5} />
+        <Target className="h-3.5 w-3.5" strokeWidth={1.75} />
         <span className="hidden sm:inline">Focus</span>
       </button>
     </div>
@@ -91,4 +97,3 @@ function MapControlsComponent({
 }
 
 export const MapControls = memo(MapControlsComponent)
-

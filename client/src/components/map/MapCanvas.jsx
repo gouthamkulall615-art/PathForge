@@ -29,54 +29,43 @@ function MapCanvasComponent({
   onToggleExpandPhase,
   onHoverNode,
 }) {
+  const stageWidth = Math.max((bounds.maxX ?? bounds.width) + 120, bounds.width, 1000)
+  const stageHeight = Math.max((bounds.maxY ?? bounds.height) + 120, bounds.height, 700)
+
   return (
     <div
       ref={containerRef}
       {...panZoomEvents}
-      className="relative w-full h-[640px] sm:h-[720px] overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-[#f8fafc] dark:bg-[#0b0d14] cursor-grab active:cursor-grabbing select-none focus:outline-none"
+      className="relative w-full h-[540px] sm:h-[620px] overflow-hidden rounded-3xl border border-[#cfe2fb] bg-[#f8fbff] shadow-[0_18px_40px_-26px_rgba(17,70,184,0.35)] cursor-grab active:cursor-grabbing select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]"
       style={{ touchAction: 'none' }}
       tabIndex={0}
-      aria-label="Interactive career roadmap tree. Use arrow keys, plus, minus, and drag to navigate."
+      aria-label="Interactive career roadmap tree. Drag to pan, Ctrl+scroll or pinch to zoom, press 0 to fit the whole map."
     >
+      {/* Subtle fixed background dot grid so margins never look like blank void */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(17, 70, 184, 0.14) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }}
+      />
+
       {/* Transformed Stage Container */}
       <div
         ref={contentRef}
         className="absolute top-0 left-0 will-change-transform"
         style={{
-          width: `${Math.max(bounds.width, 1000)}px`,
-          height: `${Math.max(bounds.height, 800)}px`,
+          width: `${stageWidth}px`,
+          height: `${stageHeight}px`,
         }}
       >
-        {/* SVG Layer: Dotted Grid + Edges */}
+        {/* SVG Layer: Edges */}
         <svg
           className="absolute inset-0 pointer-events-none"
-          width={Math.max(bounds.width, 1000)}
-          height={Math.max(bounds.height, 800)}
+          width={stageWidth}
+          height={stageHeight}
         >
-          <defs>
-            {/* Subtle Dotted Pattern */}
-            <pattern
-              id="forge-dotted-grid"
-              width="24"
-              height="24"
-              patternUnits="userSpaceOnUse"
-            >
-              <circle
-                cx="2"
-                cy="2"
-                r="1"
-                className="fill-black/[0.07] dark:fill-white/[0.07]"
-              />
-            </pattern>
-          </defs>
-
-          {/* Dotted Grid Background */}
-          <rect
-            width="100%"
-            height="100%"
-            fill="url(#forge-dotted-grid)"
-          />
-
           {/* Connector Edges */}
           <Edges
             edges={edges}
