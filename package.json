@@ -2,6 +2,7 @@
   "name": "path-forge-workspace",
   "private": true,
   "version": "1.0.0",
+  "type": "module",
   "workspaces": [
     "client",
     "server"
@@ -15,6 +16,9 @@
     "server:start": "npm start --prefix server",
     "build": "npm run build --prefix client",
     "lint": "npm run lint --prefix client"
+  },
+  "dependencies": {
+    "google-auth-library": "^11.4.1",
+    "mongodb": "^8.0.0"
   }
 }
-
