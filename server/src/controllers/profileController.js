@@ -1,21 +1,23 @@
 import { Profile } from '../models/Profile.js'
 import { isDbConnected } from '../config/db.js'
 
+function sendDbUnavailable(res) {
+  return res.status(503).json({
+    success: false,
+    code: 'DB_UNAVAILABLE',
+    message: 'Database is currently unavailable. Please try again shortly.',
+  })
+}
+
 /**
  * Loads user quiz profile & generated roadmap.
  * GET /api/profile
  */
 export async function getProfile(req, res, next) {
   try {
+    if (!isDbConnected()) return sendDbUnavailable(res)
+
     const userId = req.user.id
-
-    if (!isDbConnected()) {
-      return res.status(200).json({
-        success: true,
-        data: null,
-      })
-    }
-
     const doc = await Profile.findOne({ userId })
     return res.status(200).json({
       success: true,
@@ -38,16 +40,10 @@ export async function getProfile(req, res, next) {
  */
 export async function saveProfile(req, res, next) {
   try {
-    const userId = req.user.id
-    const { answers, generatedRoadmap, completedAt } = req.body
+    if (!isDbConnected()) return sendDbUnavailable(res)
 
-    if (!isDbConnected()) {
-      return res.status(200).json({
-        success: true,
-        message: 'Saved (in-memory mode).',
-        data: { answers, generatedRoadmap, completedAt },
-      })
-    }
+    const userId = req.user.id
+    const { answers, generatedRoadmap, completedAt } = req.body || {}
 
     const doc = await Profile.findOneAndUpdate(
       { userId },
@@ -79,11 +75,10 @@ export async function saveProfile(req, res, next) {
  */
 export async function clearProfile(req, res, next) {
   try {
-    const userId = req.user.id
+    if (!isDbConnected()) return sendDbUnavailable(res)
 
-    if (isDbConnected()) {
-      await Profile.findOneAndDelete({ userId })
-    }
+    const userId = req.user.id
+    await Profile.findOneAndDelete({ userId })
 
     return res.status(200).json({
       success: true,
@@ -93,4 +88,3 @@ export async function clearProfile(req, res, next) {
     next(err)
   }
 }
-

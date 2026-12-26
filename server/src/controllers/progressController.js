@@ -1,5 +1,14 @@
 import { Progress } from '../models/Progress.js'
 import { isDbConnected } from '../config/db.js'
+import { getPhaseIdsForField } from '../config/fieldPhases.js'
+
+function sendDbUnavailable(res) {
+  return res.status(503).json({
+    success: false,
+    code: 'DB_UNAVAILABLE',
+    message: 'Database is currently unavailable. Please try again shortly.',
+  })
+}
 
 /**
  * Loads progress for the authenticated user.
@@ -7,15 +16,9 @@ import { isDbConnected } from '../config/db.js'
  */
 export async function getProgress(req, res, next) {
   try {
+    if (!isDbConnected()) return sendDbUnavailable(res)
+
     const userId = req.user.id
-
-    if (!isDbConnected()) {
-      return res.status(200).json({
-        success: true,
-        data: { completedTopicIds: [], lastVisitedFieldId: null },
-      })
-    }
-
     const doc = await Progress.findOne({ userId })
     return res.status(200).json({
       success: true,
@@ -35,27 +38,26 @@ export async function getProgress(req, res, next) {
  */
 export async function saveProgress(req, res, next) {
   try {
+    if (!isDbConnected()) return sendDbUnavailable(res)
+
     const userId = req.user.id
-    const { completedTopicIds, lastVisitedFieldId } = req.body
+    const { completedTopicIds, lastVisitedFieldId } = req.body || {}
 
     const cleanTopics = Array.isArray(completedTopicIds)
-      ? completedTopicIds.filter((id) => typeof id === 'string')
+      ? Array.from(new Set(completedTopicIds.filter((id) => typeof id === 'string' && id.trim())))
       : []
 
-    if (!isDbConnected()) {
-      return res.status(200).json({
-        success: true,
-        message: 'Saved (in-memory mode).',
-        data: { completedTopicIds: cleanTopics, lastVisitedFieldId },
-      })
-    }
+    const cleanLastVisited =
+      typeof lastVisitedFieldId === 'string' && lastVisitedFieldId.trim()
+        ? lastVisitedFieldId.trim()
+        : null
 
     const doc = await Progress.findOneAndUpdate(
       { userId },
       {
         userId,
         completedTopicIds: cleanTopics,
-        lastVisitedFieldId: lastVisitedFieldId || null,
+        lastVisitedFieldId: cleanLastVisited,
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     )
@@ -78,33 +80,45 @@ export async function saveProgress(req, res, next) {
  */
 export async function mergeGuestProgress(req, res, next) {
   try {
-    const userId = req.user.id
-    const { guestCompletedTopicIds = [] } = req.body
+    if (!isDbConnected()) return sendDbUnavailable(res)
 
-    if (!Array.isArray(guestCompletedTopicIds) || guestCompletedTopicIds.length === 0) {
+    const userId = req.user.id
+    const { guestCompletedTopicIds = [], guestLastVisitedFieldId = null } = req.body || {}
+
+    const validGuestTopics = Array.isArray(guestCompletedTopicIds)
+      ? guestCompletedTopicIds.filter((id) => typeof id === 'string' && id.trim()).map((id) => id.trim())
+      : []
+
+    const doc = await Progress.findOne({ userId })
+    if (validGuestTopics.length === 0 && !guestLastVisitedFieldId) {
       return res.status(200).json({
         success: true,
         message: 'No guest topics to merge.',
+        data: {
+          completedTopicIds: doc?.completedTopicIds || [],
+          lastVisitedFieldId: doc?.lastVisitedFieldId || null,
+        },
       })
     }
 
-    if (!isDbConnected()) {
-      return res.status(200).json({
-        success: true,
-        message: 'Merged (in-memory mode).',
-      })
-    }
-
-    const doc = await Progress.findOne({ userId })
     const existingTopics = new Set(doc?.completedTopicIds || [])
-    guestCompletedTopicIds.forEach((id) => {
-      if (typeof id === 'string' && id.trim()) existingTopics.add(id.trim())
-    })
+    for (const id of validGuestTopics) {
+      existingTopics.add(id)
+    }
 
-    const mergedTopics = Array.from(existingTopics)
+    const mergedLastVisited =
+      doc?.lastVisitedFieldId ||
+      (typeof guestLastVisitedFieldId === 'string' && guestLastVisitedFieldId.trim()
+        ? guestLastVisitedFieldId.trim()
+        : null)
+
     const updated = await Progress.findOneAndUpdate(
       { userId },
-      { completedTopicIds: mergedTopics },
+      {
+        userId,
+        completedTopicIds: Array.from(existingTopics),
+        lastVisitedFieldId: mergedLastVisited,
+      },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     )
 
@@ -122,29 +136,35 @@ export async function mergeGuestProgress(req, res, next) {
 }
 
 /**
- * Resets progress for user (or a specific field).
+ * Resets progress for user (all tracks, or a single track via `?fieldId=`).
  * DELETE /api/progress
  */
 export async function resetProgress(req, res, next) {
   try {
-    const userId = req.user.id
-    const { fieldId } = req.query
+    if (!isDbConnected()) return sendDbUnavailable(res)
 
-    if (!isDbConnected()) {
-      return res.status(200).json({ success: true, message: 'Progress reset.' })
-    }
+    const userId = req.user.id
+    const fieldId = typeof req.query.fieldId === 'string' ? req.query.fieldId.trim() : ''
 
     if (fieldId) {
-      // Remove only topics belonging to this field
+      const phaseIds = getPhaseIdsForField(fieldId)
+      if (!phaseIds) {
+        return res.status(400).json({
+          success: false,
+          code: 'INVALID_FIELD_ID',
+          message: `Unknown track fieldId: ${fieldId}`,
+        })
+      }
+
       const doc = await Progress.findOne({ userId })
       if (doc) {
+        const prefixes = phaseIds.map((phaseId) => `${phaseId}:`)
         doc.completedTopicIds = doc.completedTopicIds.filter(
-          (id) => !id.startsWith(`${fieldId}_`)
+          (id) => !prefixes.some((prefix) => id.startsWith(prefix))
         )
         await doc.save()
       }
     } else {
-      // Clear all
       await Progress.findOneAndUpdate(
         { userId },
         { completedTopicIds: [], lastVisitedFieldId: null }
@@ -159,4 +179,3 @@ export async function resetProgress(req, res, next) {
     next(err)
   }
 }
-

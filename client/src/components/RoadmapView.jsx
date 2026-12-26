@@ -13,6 +13,7 @@ import PhaseCard from './PhaseCard'
 import FieldIcon from './FieldIcon'
 import RoadmapMap from './map/RoadmapMap'
 import { useProgress } from '../contexts/ProgressContext'
+import { useAuth } from '../contexts/AuthContext'
 import { HighlightText } from '../lib/highlight'
 import { loadUiPrefs, saveUiPrefs } from '../lib/progressStorage'
 import { getShareStats } from '../lib/shareStats'
@@ -38,7 +39,8 @@ function getDurationLabel(field) {
   return lo === hi ? `${lo} weeks` : `${lo}–${hi} weeks`
 }
 
-export default function RoadmapView({ field, onBack, searchQuery = '' }) {
+export default function RoadmapView({ field, onBack, searchQuery = '', missingSkills = [] }) {
+  const { user } = useAuth()
   const { completed, getFieldProgress, resetField, setLastVisited } = useProgress()
   const [confirmingReset, setConfirmingReset] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
@@ -58,10 +60,10 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
     return 'map'
   })
 
-  // Load user's saved UI preference
+  // Load user's saved UI preference (refreshes when user signs in/out)
   useEffect(() => {
     let mounted = true
-    loadUiPrefs().then((prefs) => {
+    loadUiPrefs(user?.id || 'guest').then((prefs) => {
       if (mounted && prefs?.viewMode) {
         setViewMode(prefs.viewMode)
       }
@@ -69,7 +71,7 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
     return () => {
       mounted = false
     }
-  }, [])
+  }, [user?.id])
 
   const handleViewChange = useCallback((mode) => {
     setViewMode(mode)
@@ -248,6 +250,7 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
         <RoadmapMap
           field={field}
           searchQuery={searchQuery}
+          missingSkills={missingSkills}
           onSwitchToList={() => handleViewChange('list')}
         />
       ) : (
@@ -291,6 +294,7 @@ export default function RoadmapView({ field, onBack, searchQuery = '' }) {
                 phase={phase}
                 index={index}
                 searchQuery={searchQuery}
+                missingSkills={missingSkills}
               />
             ))}
           </div>

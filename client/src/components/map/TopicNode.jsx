@@ -18,6 +18,7 @@ function TopicNodeComponent({
   isSelected,
   isDimmed,
   isSearchMatch,
+  isMissingSkill,
   searchQuery,
   onSelect,
 }) {
@@ -40,7 +41,9 @@ function TopicNodeComponent({
     iconContainer = 'bg-amber-500/10 text-amber-500 dark:text-amber-400'
   }
 
-  if (isSearchMatch) {
+  if (isMissingSkill) {
+    containerStyle += ' ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50'
+  } else if (isSearchMatch) {
     containerStyle += ' ring-2 ring-[#0A66C2]/50 border-[#0A66C2]'
   }
 

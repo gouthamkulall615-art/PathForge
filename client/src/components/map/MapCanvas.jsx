@@ -24,6 +24,7 @@ function MapCanvasComponent({
   hoveredNodeId,
   searchQuery,
   searchMatchedTopicIds,
+  missingSkillTopicIds,
   isPersonalizedRoute,
   onSelectNode,
   onToggleExpandPhase,
@@ -84,6 +85,8 @@ function MapCanvasComponent({
               hoveredNodeId && !isHovered && node.id !== hoveredNodeId && node.phaseId !== hoveredNodeId
             const isSearchMatch =
               node.type === 'topic' && searchMatchedTopicIds?.has(node.topicId)
+            const isMissingSkill =
+              node.type === 'topic' && missingSkillTopicIds?.has(node.topicId)
 
             if (node.type === 'phase') {
               const personalizedPhase = personalizedMap?.get(node.phaseId) || null
@@ -121,6 +124,7 @@ function MapCanvasComponent({
                     isSelected={isSelected}
                     isDimmed={isDimmed}
                     isSearchMatch={isSearchMatch}
+                    isMissingSkill={isMissingSkill}
                     searchQuery={searchQuery}
                     onSelect={onSelectNode}
                   />

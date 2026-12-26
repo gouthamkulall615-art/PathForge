@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { ChevronDown, Check } from 'lucide-react'
 import { useProgress } from '../contexts/ProgressContext'
 import { getTopicId } from '../lib/topicId'
+import { matchesTopicSkill } from '../lib/topicSkillMatch'
 import { HighlightText } from '../lib/highlight'
 import { hasLangResources, filterAndSortResources } from '../lib/resourceUtils'
 import ResourceCard from './ResourceCard'
@@ -21,7 +22,7 @@ const LEVEL_STYLES = {
   },
 }
 
-export default function PhaseCard({ phase, index, searchQuery = '' }) {
+export default function PhaseCard({ phase, index, searchQuery = '', missingSkills = [] }) {
   const { completed, toggleTopic, getPhaseProgress } = useProgress()
   const [userExpanded, setUserExpanded] = useState(null)
   const [langFilter, setLangFilter] = useState('all')

@@ -1,21 +1,23 @@
 import { UiPrefs } from '../models/UiPrefs.js'
 import { isDbConnected } from '../config/db.js'
 
+function sendDbUnavailable(res) {
+  return res.status(503).json({
+    success: false,
+    code: 'DB_UNAVAILABLE',
+    message: 'Database is currently unavailable. Please try again shortly.',
+  })
+}
+
 /**
  * Loads UI preferences for the authenticated user.
  * GET /api/uiprefs
  */
 export async function getUiPrefs(req, res, next) {
   try {
+    if (!isDbConnected()) return sendDbUnavailable(res)
+
     const userId = req.user.id
-
-    if (!isDbConnected()) {
-      return res.status(200).json({
-        success: true,
-        data: { viewMode: 'map', focusMode: true },
-      })
-    }
-
     const doc = await UiPrefs.findOne({ userId })
     return res.status(200).json({
       success: true,
@@ -35,19 +37,14 @@ export async function getUiPrefs(req, res, next) {
  */
 export async function saveUiPrefs(req, res, next) {
   try {
+    if (!isDbConnected()) return sendDbUnavailable(res)
+
     const userId = req.user.id
-    const { viewMode, focusMode } = req.body
+    const { viewMode, focusMode } = req.body || {}
 
     const update = {}
     if (viewMode === 'map' || viewMode === 'list') update.viewMode = viewMode
     if (typeof focusMode === 'boolean') update.focusMode = focusMode
-
-    if (!isDbConnected()) {
-      return res.status(200).json({
-        success: true,
-        data: update,
-      })
-    }
 
     const doc = await UiPrefs.findOneAndUpdate(
       { userId },
@@ -66,4 +63,3 @@ export async function saveUiPrefs(req, res, next) {
     next(err)
   }
 }
-

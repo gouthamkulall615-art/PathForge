@@ -119,8 +119,8 @@ export default function Hero({
           </h1>
 
           <p
-            className="mt-8 max-w-xl text-pretty text-lg font-medium leading-relaxed text-white sm:text-xl"
-            style={{ textShadow: '0 2px 18px rgba(6,28,90,0.48), 0 1px 2px rgba(6,28,90,0.35)' }}
+            className="mt-8 max-w-xl text-pretty text-lg font-medium leading-relaxed text-[#061c50] sm:text-xl"
+            style={{ textShadow: '0 1px 12px rgba(255,255,255,0.35)' }}
           >
             Take a short skill check and get a roadmap built around what you already know,
             with free videos and docs for every step.

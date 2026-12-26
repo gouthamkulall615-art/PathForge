@@ -1,5 +1,5 @@
 import { useEffect, useMemo, lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { AuthProvider } from './contexts/AuthContext'
 import { ProgressProvider } from './contexts/ProgressContext'
@@ -44,9 +44,42 @@ function SkyShell({ activeSection, children }) {
   )
 }
 
+function HomeRoute() {
+  const navigate = useNavigate()
+  const { search } = useLocation()
+
+  useEffect(() => {
+    const params = new URLSearchParams(search)
+    const trackId = params.get('track')
+    if (!trackId) return
+
+    if (!FIELDS.some((field) => field.id === trackId)) {
+      navigate('/', { replace: true })
+      return
+    }
+
+    const missing = params.get('missing')
+    const query = new URLSearchParams()
+    if (missing) query.set('missing', missing)
+    const suffix = query.toString()
+    navigate(`/tracks/${encodeURIComponent(trackId)}${suffix ? `?${suffix}` : ''}`, { replace: true })
+  }, [navigate, search])
+
+  return (
+    <Suspense fallback={<div role="status" aria-label="Loading PathForge" className="min-h-screen bg-[#f5f7fa]" />}>
+      <Landing />
+    </Suspense>
+  )
+}
+
 function TrackPage() {
   const { fieldId } = useParams()
   const navigate = useNavigate()
+  const { search } = useLocation()
+  const missingSkills = useMemo(() => {
+    const value = new URLSearchParams(search).get('missing') || ''
+    return value.split(',').map((skill) => skill.trim()).filter(Boolean)
+  }, [search])
 
   const selectedField = useMemo(
     () => FIELDS.find((f) => f.id === fieldId) || null,
@@ -67,6 +100,7 @@ function TrackPage() {
     <SkyShell activeSection="tracks">
       <RoadmapView
         field={selectedField}
+        missingSkills={missingSkills}
         onBack={() => navigate('/#tracks')}
       />
     </SkyShell>
@@ -125,28 +159,7 @@ const App = () => {
           <ProgressProvider>
             <ProfileProvider>
               <Routes>
-                <Route
-                  path="/"
-                  element={
-                    <Suspense
-                      fallback={
-                        <div
-                          role="status"
-                          aria-label="Loading PathForge"
-                          className="min-h-screen bg-gradient-to-b from-[#e3efff] via-[#f5f7fa] to-[#f5f7fa] flex items-center justify-center"
-                        >
-                          <img
-                            src="/favicon.png"
-                            alt="PathForge"
-                            className="h-12 w-12 rounded-2xl object-cover shadow-[0_12px_30px_-10px_rgba(17,70,184,0.45)]"
-                          />
-                        </div>
-                      }
-                    >
-                      <Landing />
-                    </Suspense>
-                  }
-                />
+                <Route path="/" element={<HomeRoute />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<LoginPage />} />
                 <Route path="/tracks" element={<Navigate to="/#tracks" replace />} />

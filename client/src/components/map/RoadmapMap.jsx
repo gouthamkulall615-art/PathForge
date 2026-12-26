@@ -111,6 +111,20 @@ export default function RoadmapMap({
     return matches
   }, [field, searchQuery])
 
+  const missingSkillTopicIds = useMemo(() => {
+    const matches = new Set()
+    if (!missingSkills.length) return matches
+
+    field?.phases?.forEach((phase) => {
+      phase.topics?.forEach((topic) => {
+        if (missingSkills.some((skill) => matchesTopicSkill(topic, skill))) {
+          matches.add(getTopicId(phase.id, topic.name))
+        }
+      })
+    })
+    return matches
+  }, [field, missingSkills])
+
   // Compute effective expanded phases declaratively
   const effectiveExpandedPhaseIds = useMemo(() => {
     const set = new Set()
@@ -121,6 +135,14 @@ export default function RoadmapMap({
           searchMatchedTopicIds.has(getTopicId(phase.id, t.name))
         )
         if (hasMatch) set.add(phase.id)
+      })
+    }
+
+    if (missingSkillTopicIds.size > 0) {
+      field?.phases?.forEach((phase) => {
+        if (phase.topics?.some((topic) => missingSkillTopicIds.has(getTopicId(phase.id, topic.name)))) {
+          set.add(phase.id)
+        }
       })
     }
 
@@ -146,6 +168,7 @@ export default function RoadmapMap({
     return set
   }, [
     searchMatchedTopicIds,
+    missingSkillTopicIds,
     focusMode,
     currentPhaseId,
     field,
@@ -495,6 +518,7 @@ export default function RoadmapMap({
           hoveredNodeId={hoveredNodeId}
           searchQuery={searchQuery}
           searchMatchedTopicIds={searchMatchedTopicIds}
+          missingSkillTopicIds={missingSkillTopicIds}
           isPersonalizedRoute={routeFilter === 'myRoute'}
           onSelectNode={handleSelectNode}
           onToggleExpandPhase={handleToggleExpandPhase}

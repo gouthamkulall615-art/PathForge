@@ -1,7 +1,11 @@
-import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
-import { jwtDecode } from 'jwt-decode'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { googleLogout } from '@react-oauth/google'
-import { setActiveUser, mergeGuestProgressIntoUser } from '../lib/progressStorage'
+import {
+  setActiveUser,
+  setSyncErrorHandler,
+  mergeGuestProgressIntoUser,
+} from '../lib/progressStorage'
+import { apiFetch, setUnauthorizedHandler } from '../lib/apiClient'
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react'
 
 const AUTH_STORAGE_KEY = 'pathforge:auth:v1'
@@ -9,8 +13,8 @@ const AUTH_STORAGE_KEY = 'pathforge:auth:v1'
 const AuthContext = createContext(null)
 
 /**
- * Loads and validates stored authentication state from localStorage.
- * Automatically checks token expiration.
+ * Loads and validates stored session metadata from localStorage.
+ * Only keeps the PathForge server-issued session token (30-day JWT), never raw Google tokens.
  */
 function loadStoredAuth() {
   try {
@@ -24,19 +28,44 @@ function loadStoredAuth() {
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object') return null
 
-    const { user, expiresAt } = parsed
+    const { user, expiresAt, sessionToken } = parsed
     if (!user || typeof user !== 'object' || !user.id) return null
 
-    // Check if token has expired
+    // Clean up legacy sessions that only cached the raw 1-hour Google ID token
+    if (!sessionToken && parsed.token) {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY)
+      return null
+    }
+
     if (typeof expiresAt === 'number' && expiresAt <= Date.now()) {
       window.localStorage.removeItem(AUTH_STORAGE_KEY)
       return null
     }
 
-    return { user, expiresAt }
+    return { user, expiresAt: expiresAt || null, sessionToken: sessionToken || null }
   } catch (err) {
     console.warn('[AuthContext] Failed to load stored auth from localStorage:', err)
     return null
+  }
+}
+
+function persistStoredAuth(authPayload) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authPayload))
+    }
+  } catch (storageErr) {
+    console.warn('[AuthContext] Could not persist auth session to localStorage:', storageErr)
+  }
+}
+
+function clearStoredAuth() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY)
+    }
+  } catch (err) {
+    console.warn('[AuthContext] Error removing auth storage:', err)
   }
 }
 
@@ -44,25 +73,22 @@ export function AuthProvider({ children }) {
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
   const isGoogleConfigured = Boolean(googleClientId && googleClientId.trim().length > 0)
 
+  const initialAuth = useMemo(() => loadStoredAuth(), [])
+
   const [user, setUser] = useState(() => {
-    const stored = loadStoredAuth()
-    if (stored?.user?.id) {
-      setActiveUser(stored.user.id)
-      return stored.user
+    if (initialAuth?.user?.id) {
+      setActiveUser(initialAuth.user.id, initialAuth.sessionToken)
+      return initialAuth.user
     }
-    setActiveUser(null)
+    setActiveUser(null, null)
     return null
   })
 
-  const [expiresAt, setExpiresAt] = useState(() => {
-    const stored = loadStoredAuth()
-    return stored?.expiresAt || null
-  })
-
+  const [expiresAt, setExpiresAt] = useState(() => initialAuth?.expiresAt || null)
   const [isLoading, setIsLoading] = useState(false)
   const [toast, setToast] = useState(null)
+  const lastSyncErrorToastRef = useRef(0)
 
-  // Show a toast notification (auto-dismisses after 4 seconds)
   const showToast = useCallback((message, type = 'info') => {
     setToast({ id: Date.now(), message, type })
   }, [])
@@ -75,20 +101,17 @@ export function AuthProvider({ children }) {
     return () => clearTimeout(timer)
   }, [toast])
 
-  // Logout handler
   const logout = useCallback(
     (reason) => {
-      try {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.removeItem(AUTH_STORAGE_KEY)
-        }
-      } catch (err) {
-        console.warn('[AuthContext] Error removing auth storage:', err)
-      }
-
+      clearStoredAuth()
       setUser(null)
       setExpiresAt(null)
-      setActiveUser(null)
+      setActiveUser(null, null)
+
+      // Clear server-side HttpOnly session cookie (best-effort)
+      apiFetch('/api/auth/logout', { method: 'POST', skipAuthHandler: true }).catch(() => {
+        // Ignore network errors on logout
+      })
 
       try {
         googleLogout()
@@ -105,7 +128,61 @@ export function AuthProvider({ children }) {
     [showToast]
   )
 
-  // Login handler accepting the credential response from @react-oauth/google
+  // Wire global API 401 and sync-error handlers once
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      logout('expired')
+    })
+
+    setSyncErrorHandler((err) => {
+      const now = Date.now()
+      // Throttle sync error toasts so rapid edits don't flood the UI
+      if (now - lastSyncErrorToastRef.current < 15000) return
+      lastSyncErrorToastRef.current = now
+
+      if (err?.code === 'DB_UNAVAILABLE' || err?.status === 503) {
+        showToast('Cloud sync is temporarily unavailable. Changes are saved locally.', 'info')
+      } else {
+        showToast('Could not reach cloud sync. Changes are saved locally.', 'info')
+      }
+    })
+
+    return () => {
+      setUnauthorizedHandler(null)
+      setSyncErrorHandler(null)
+    }
+  }, [logout, showToast])
+
+  // Silently verify & refresh session metadata against the server on boot
+  useEffect(() => {
+    const stored = loadStoredAuth()
+    if (!stored?.user?.id) return
+
+    let cancelled = false
+    apiFetch('/api/auth/me')
+      .then((res) => {
+        if (cancelled || !res?.user?.id) return
+        const nextExpiresAt = res.expiresAt || stored.expiresAt
+        setActiveUser(res.user.id, stored.sessionToken)
+        setUser(res.user)
+        setExpiresAt(nextExpiresAt)
+        persistStoredAuth({
+          user: res.user,
+          sessionToken: stored.sessionToken,
+          expiresAt: nextExpiresAt,
+          updatedAt: new Date().toISOString(),
+        })
+      })
+      .catch(() => {
+        // 401 is handled by setUnauthorizedHandler; offline/503 keeps cached session intact
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Exchange the Google ID token once with our Express backend for a 30-day session JWT cookie
   const login = useCallback(
     async (credentialResponse) => {
       setIsLoading(true)
@@ -114,58 +191,40 @@ export function AuthProvider({ children }) {
           throw new Error('No credential received from Google.')
         }
 
-        // Check if offline
         if (typeof navigator !== 'undefined' && !navigator.onLine) {
           throw new Error('You appear to be offline. Please check your internet connection.')
         }
 
-        // Decode the Google ID token JWT
-        const decoded = jwtDecode(credentialResponse.credential)
+        const res = await apiFetch('/api/auth/google', {
+          method: 'POST',
+          skipAuthHandler: true,
+          body: JSON.stringify({ credential: credentialResponse.credential }),
+        })
 
-        if (!decoded || !decoded.sub) {
-          throw new Error('Invalid token structure.')
+        const serverUser = res?.user
+        const sessionToken = res?.sessionToken || null
+        const tokenExpiresAt = res?.expiresAt || Date.now() + 30 * 24 * 60 * 60 * 1000
+
+        if (!serverUser?.id) {
+          throw new Error('Invalid authentication response from server.')
         }
 
-        // Validate expiration
-        const tokenExpiresAt = decoded.exp ? decoded.exp * 1000 : Date.now() + 3600 * 1000
-        if (tokenExpiresAt <= Date.now()) {
-          throw new Error('Google credential token is already expired.')
-        }
-
-        // Construct clean user profile
         const userProfile = {
-          id: decoded.sub,
-          name: decoded.name || decoded.given_name || 'Engineer',
-          email: decoded.email || '',
-          picture: decoded.picture || '',
+          id: serverUser.id,
+          name: serverUser.name || 'Engineer',
+          email: serverUser.email || '',
+          picture: serverUser.picture || '',
         }
 
-        // Persist to localStorage
-        try {
-          const authPayload = {
-            user: userProfile,
-            expiresAt: tokenExpiresAt,
-            // Keep credential token so future backend requests can forward it
-            token: credentialResponse.credential,
-            updatedAt: new Date().toISOString(),
-          }
-          window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authPayload))
-        } catch (storageErr) {
-          console.warn('[AuthContext] Could not persist auth session to localStorage:', storageErr)
-        }
+        persistStoredAuth({
+          user: userProfile,
+          sessionToken,
+          expiresAt: tokenExpiresAt,
+          updatedAt: new Date().toISOString(),
+        })
 
-        // TODO: Send ID token to Express + MongoDB backend for server-side verification:
-        // const response = await fetch('/api/auth/google', {
-        //   method: 'POST',
-        //   headers: { 'Content-Type': 'application/json' },
-        //   body: JSON.stringify({ credential: credentialResponse.credential }),
-        // })
-        // const backendData = await response.json()
+        setActiveUser(userProfile.id, sessionToken)
 
-        // Set active user in progressStorage layer
-        setActiveUser(userProfile.id)
-
-        // Merge guest progress into user if guest had progress and user has none (or union)
         const mergeResult = await mergeGuestProgressIntoUser(userProfile.id)
 
         setUser(userProfile)
@@ -173,7 +232,7 @@ export function AuthProvider({ children }) {
 
         if (mergeResult.merged) {
           showToast(
-            `Welcome, ${userProfile.name}! Your offline progress has been saved to your account.`,
+            `Welcome, ${userProfile.name}! Your local progress has been synced to your account.`,
             'success'
           )
         } else {
@@ -183,7 +242,13 @@ export function AuthProvider({ children }) {
         return userProfile
       } catch (err) {
         console.error('[AuthContext] Login error:', err)
-        showToast(err.message || 'Google sign-in failed. Please try again.', 'error')
+        const message =
+          err?.code === 'DB_UNAVAILABLE'
+            ? 'Database is offline on the server. Please try again shortly.'
+            : err?.name === 'TypeError'
+              ? 'Could not reach the PathForge server. Make sure the backend is running.'
+              : err?.message || 'Google sign-in failed. Please try again.'
+        showToast(message, 'error')
         throw err
       } finally {
         setIsLoading(false)
@@ -192,14 +257,19 @@ export function AuthProvider({ children }) {
     [showToast]
   )
 
-  // Auto-logout when token expires
+  // Auto-logout when the 30-day PathForge session expires (capped to avoid setTimeout 32-bit overflow)
   useEffect(() => {
     if (!user || !expiresAt) return
 
-    const timeUntilExpiry = Math.max(0, expiresAt - Date.now())
+    const MAX_TIMEOUT_MS = 2147483647
+    const remaining = expiresAt - Date.now()
+    const delay = Math.max(0, Math.min(remaining, MAX_TIMEOUT_MS))
+
     const timer = setTimeout(() => {
-      logout('expired')
-    }, timeUntilExpiry)
+      if (Date.now() >= expiresAt) {
+        logout('expired')
+      }
+    }, delay)
 
     return () => clearTimeout(timer)
   }, [user, expiresAt, logout])
@@ -210,11 +280,11 @@ export function AuthProvider({ children }) {
       if (e.key === AUTH_STORAGE_KEY) {
         const stored = loadStoredAuth()
         if (stored?.user?.id) {
-          setActiveUser(stored.user.id)
+          setActiveUser(stored.user.id, stored.sessionToken)
           setUser(stored.user)
           setExpiresAt(stored.expiresAt)
         } else {
-          setActiveUser(null)
+          setActiveUser(null, null)
           setUser(null)
           setExpiresAt(null)
         }
