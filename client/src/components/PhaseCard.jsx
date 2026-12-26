@@ -1,11 +1,13 @@
 import { useState, useMemo } from 'react'
-import { ChevronDown, Check } from 'lucide-react'
+import { ChevronDown, Check, StickyNote } from 'lucide-react'
 import { useProgress } from '../contexts/ProgressContext'
+import { useUiPrefs } from '../contexts/UiPrefsContext'
 import { getTopicId } from '../lib/topicId'
-import { matchesTopicSkill } from '../lib/topicSkillMatch'
 import { HighlightText } from '../lib/highlight'
-import { hasLangResources, filterAndSortResources } from '../lib/resourceUtils'
+import { hasLangResources, filterAndSortResourcesWithMeta } from '../lib/resourceUtils'
 import ResourceCard from './ResourceCard'
+import TopicNoteEditor from './TopicNoteEditor'
+import PhaseProjectCard from './PhaseProjectCard'
 
 const LEVEL_STYLES = {
   beginner: {
@@ -22,18 +24,19 @@ const LEVEL_STYLES = {
   },
 }
 
-export default function PhaseCard({ phase, index, searchQuery = '', missingSkills = [] }) {
-  const { completed, toggleTopic, getPhaseProgress } = useProgress()
+export default function PhaseCard({ phase, index, searchQuery = '' }) {
+  const { completed, topicNotes, toggleTopic, getPhaseProgress } = useProgress()
+  const { langFilter, setLangFilter } = useUiPrefs()
   const [userExpanded, setUserExpanded] = useState(null)
-  const [langFilter, setLangFilter] = useState('all')
+  const [openNoteTopicId, setOpenNoteTopicId] = useState(null)
 
   const hasLangField = useMemo(
     () => hasLangResources(phase.resources),
     [phase.resources]
   )
 
-  const displayedResources = useMemo(
-    () => filterAndSortResources(phase.resources, langFilter),
+  const { resources: displayedResources, fellBackToAll } = useMemo(
+    () => filterAndSortResourcesWithMeta(phase.resources, langFilter),
     [phase.resources, langFilter]
   )
 
@@ -167,50 +170,77 @@ export default function PhaseCard({ phase, index, searchQuery = '', missingSkill
               {phase.topics?.map((topic, i) => {
                 const topicId = getTopicId(phase.id, topic.name)
                 const isDone = completed.has(topicId)
+                const hasNote = Boolean(topicNotes?.[topicId])
+                const noteOpen = openNoteTopicId === topicId
 
                 return (
-                  <label
+                  <div
                     key={i}
-                    className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors group select-none ${
+                    className={`rounded-2xl border overflow-hidden transition-colors ${
                       isDone
                         ? 'bg-[#e3efff]/60 border-[#5aa6f7]/50'
-                        : 'bg-white/80 border-[#cfe2fb]/80 hover:bg-[#e3efff]/40 hover:border-[#5aa6f7]/60'
+                        : 'bg-white/80 border-[#cfe2fb]/80 hover:border-[#5aa6f7]/60'
                     }`}
                   >
-                    <div className="relative flex items-center justify-center mt-0.5 flex-shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={isDone}
-                        onChange={() => toggleTopic(topicId)}
-                        className="sr-only peer"
-                        aria-label={`Mark topic "${topic.name}" as completed`}
-                      />
-                      <div className="w-4.5 h-4.5 rounded-md border border-[#5aa6f7] bg-white peer-checked:border-[#1146b8] peer-checked:bg-[#1146b8] peer-focus-visible:ring-2 peer-focus-visible:ring-[#1d6fe0] peer-focus-visible:ring-offset-2 flex items-center justify-center text-white transition-colors">
-                        <Check
-                          className={`h-3 w-3 stroke-[2.5] transition-opacity ${
-                            isDone ? 'opacity-100' : 'opacity-0'
-                          }`}
-                        />
-                      </div>
+                    <div className="flex items-start gap-2 p-3.5">
+                      <label className="flex-1 min-w-0 flex items-start gap-3 cursor-pointer select-none">
+                        <div className="relative flex items-center justify-center mt-0.5 flex-shrink-0">
+                          <input
+                            type="checkbox"
+                            checked={isDone}
+                            onChange={() => toggleTopic(topicId)}
+                            className="sr-only peer"
+                            aria-label={`Mark topic "${topic.name}" as completed`}
+                          />
+                          <div className="w-4.5 h-4.5 rounded-md border border-[#5aa6f7] bg-white peer-checked:border-[#1146b8] peer-checked:bg-[#1146b8] peer-focus-visible:ring-2 peer-focus-visible:ring-[#1d6fe0] peer-focus-visible:ring-offset-2 flex items-center justify-center text-white transition-colors">
+                            <Check
+                              className={`h-3 w-3 stroke-[2.5] transition-opacity ${
+                                isDone ? 'opacity-100' : 'opacity-0'
+                              }`}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className={`text-xs sm:text-sm font-semibold transition-colors ${
+                              isDone ? 'line-through text-[#4a6490]' : 'text-[#0a2a72]'
+                            }`}
+                          >
+                            <HighlightText text={topic.name} query={searchQuery} />
+                          </p>
+                          <p
+                            className={`text-xs leading-relaxed mt-0.5 transition-colors ${
+                              isDone ? 'text-[#4a6490]/75' : 'text-[#4a6490]'
+                            }`}
+                          >
+                            <HighlightText text={topic.detail} query={searchQuery} />
+                          </p>
+                        </div>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => setOpenNoteTopicId(noteOpen ? null : topicId)}
+                        aria-expanded={noteOpen}
+                        aria-label={hasNote ? `View or edit note for ${topic.name}` : `Add note for ${topic.name}`}
+                        title={hasNote ? 'Edit personal note' : 'Add personal note'}
+                        className={`p-1.5 rounded-xl border transition-colors shrink-0 ${
+                          noteOpen || hasNote
+                            ? 'border-[#5aa6f7]/70 bg-[#e3efff] text-[#1146b8]'
+                            : 'border-transparent text-[#6a80a8] hover:text-[#1146b8] hover:bg-[#e3efff]/60'
+                        }`}
+                      >
+                        <StickyNote className="h-3.5 w-3.5" strokeWidth={1.85} />
+                      </button>
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className={`text-xs sm:text-sm font-semibold transition-colors ${
-                          isDone ? 'line-through text-[#4a6490]' : 'text-[#0a2a72]'
-                        }`}
-                      >
-                        <HighlightText text={topic.name} query={searchQuery} />
-                      </p>
-                      <p
-                        className={`text-xs leading-relaxed mt-0.5 transition-colors ${
-                          isDone ? 'text-[#4a6490]/75' : 'text-[#4a6490]'
-                        }`}
-                      >
-                        <HighlightText text={topic.detail} query={searchQuery} />
-                      </p>
-                    </div>
-                  </label>
+                    {noteOpen && (
+                      <div className="px-3.5 pb-3.5 pt-1">
+                        <TopicNoteEditor topicId={topicId} compact />
+                      </div>
+                    )}
+                  </div>
                 )
               })}
             </div>
@@ -258,6 +288,12 @@ export default function PhaseCard({ phase, index, searchQuery = '', missingSkill
                 )}
               </div>
 
+              {fellBackToAll && (
+                <p className="text-[11px] text-[#4a6490] mb-2.5 px-3 py-2 rounded-xl bg-[#e3efff]/60 border border-[#cfe2fb]/80">
+                  No {langFilter === 'hi' ? 'Hindi' : 'English'} links in this phase yet — showing all available resources.
+                </p>
+              )}
+
               <div className="space-y-2.5">
                 {displayedResources.map((res, i) => (
                   <ResourceCard key={res.url || i} resource={res} searchQuery={searchQuery} />
@@ -265,6 +301,9 @@ export default function PhaseCard({ phase, index, searchQuery = '', missingSkill
               </div>
             </div>
           )}
+
+          {/* Proof-of-work project link for this phase */}
+          <PhaseProjectCard phaseId={phase.id} phaseLabel={phase.label} />
         </div>
       )}
     </div>

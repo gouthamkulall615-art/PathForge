@@ -11,6 +11,10 @@ import {
   Share2,
   Clock,
   Info,
+  Bookmark,
+  FolderGit2,
+  Globe,
+  ExternalLink,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useProgress } from '../contexts/ProgressContext'
@@ -47,7 +51,15 @@ function formatRelativeTime(iso) {
 
 export default function ProfilePage() {
   const { user } = useAuth()
-  const { completed, topicCompletedAt, getFieldProgress } = useProgress()
+  const {
+    completed,
+    topicCompletedAt,
+    topicNotes,
+    bookmarkedUrls,
+    phaseProjects,
+    toggleBookmark,
+    getFieldProgress,
+  } = useProgress()
   const { hasProfile } = useProfile()
   const [failedAvatarUrl, setFailedAvatarUrl] = useState(null)
   const [shareFieldId, setShareFieldId] = useState(null)
@@ -56,6 +68,62 @@ export default function ProfilePage() {
     () => getStreakStats(topicCompletedAt, completed, FIELDS, { weeks: 20, recentLimit: 8 }),
     [topicCompletedAt, completed]
   )
+
+  const noteCount = useMemo(() => Object.keys(topicNotes || {}).length, [topicNotes])
+
+  const projectRows = useMemo(() => {
+    const phaseLookup = new Map()
+    for (const field of FIELDS) {
+      for (const phase of field.phases || []) {
+        phaseLookup.set(phase.id, { field, phase })
+      }
+    }
+    return Object.entries(phaseProjects || {})
+      .map(([phaseId, project]) => {
+        const meta = phaseLookup.get(phaseId)
+        return {
+          phaseId,
+          fieldId: meta?.field?.id || '',
+          fieldName: meta?.field?.name || '',
+          phaseLabel: meta?.phase?.label || phaseId,
+          phaseName: meta?.phase?.name || '',
+          ...project,
+        }
+      })
+      .sort((a, b) => Date.parse(b.updatedAt || 0) - Date.parse(a.updatedAt || 0))
+  }, [phaseProjects])
+
+  const savedResourceRows = useMemo(() => {
+    const resourceLookup = new Map()
+    for (const field of FIELDS) {
+      for (const phase of field.phases || []) {
+        for (const r of phase.resources || []) {
+          if (r.url && !resourceLookup.has(r.url)) {
+            resourceLookup.set(r.url, {
+              url: r.url,
+              label: r.label,
+              lang: r.lang || null,
+              type: r.type || 'docs',
+              fieldId: field.id,
+              fieldName: field.name,
+              phaseLabel: phase.label,
+            })
+          }
+        }
+      }
+    }
+    return Array.from(bookmarkedUrls || []).map((url) => (
+      resourceLookup.get(url) || {
+        url,
+        label: url,
+        lang: null,
+        type: 'docs',
+        fieldId: '',
+        fieldName: 'External link',
+        phaseLabel: '',
+      }
+    ))
+  }, [bookmarkedUrls])
 
   const trackRows = useMemo(() => {
     return FIELDS.map((field) => {
@@ -197,7 +265,9 @@ export default function ProfilePage() {
             <span className="font-display text-3xl font-bold text-[#0a2a72]">
               {stats.totalActiveDays}
             </span>
-            <span className="text-xs font-medium text-[#4a6490]">recorded</span>
+            <span className="text-xs font-medium text-[#4a6490]">
+              {noteCount > 0 ? `${noteCount} ${noteCount === 1 ? 'note' : 'notes'}` : 'recorded'}
+            </span>
           </div>
         </div>
       </section>
@@ -351,6 +421,140 @@ export default function ProfilePage() {
                       {formatRelativeTime(item.completedAt)}
                     </time>
                   </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {/* Proof-of-work projects & Saved resources */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Proof-of-work projects */}
+        <section className="p-6 rounded-3xl border border-[#cfe2fb] bg-white/80 backdrop-blur-md shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)] space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold text-[#0a2a72]">
+              Proof-of-work projects
+            </h2>
+            <span className="text-xs font-medium tabular-nums text-[#4a6490]">
+              {projectRows.length} shipped
+            </span>
+          </div>
+
+          {projectRows.length === 0 ? (
+            <p className="py-6 text-sm text-[#4a6490] text-center">
+              Attach a GitHub repo or live demo inside any phase to showcase shipped work here.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {projectRows.map((proj) => (
+                <li
+                  key={proj.phaseId}
+                  className="p-4 rounded-2xl border border-[#cfe2fb]/80 bg-white/85 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-[#1146b8] truncate">
+                        {proj.fieldName ? `${proj.fieldName} · ` : ''}
+                        {proj.phaseLabel}
+                      </p>
+                      <p className="text-sm font-semibold text-[#0a2a72] truncate mt-0.5">
+                        {proj.title || proj.phaseName || 'Phase project'}
+                      </p>
+                    </div>
+                    {proj.fieldId && (
+                      <Link
+                        to={`/tracks/${proj.fieldId}`}
+                        className="text-[11px] font-semibold text-[#4a6490] hover:text-[#1146b8] shrink-0"
+                      >
+                        Open
+                      </Link>
+                    )}
+                  </div>
+                  {proj.note && (
+                    <p className="text-xs text-[#35507f] leading-relaxed">{proj.note}</p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    {proj.repoUrl && (
+                      <a
+                        href={proj.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e3efff] hover:bg-[#cfe2fb] text-[11px] font-semibold text-[#1146b8] transition-colors"
+                      >
+                        <FolderGit2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        Repo
+                        <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+                      </a>
+                    )}
+                    {proj.liveUrl && (
+                      <a
+                        href={proj.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1146b8] hover:bg-[#0a2a72] text-[11px] font-semibold text-white transition-colors"
+                      >
+                        <Globe className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        Demo
+                        <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* Saved resources */}
+        <section className="p-6 rounded-3xl border border-[#cfe2fb] bg-white/80 backdrop-blur-md shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)] space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold text-[#0a2a72]">
+              Saved resources
+            </h2>
+            <span className="text-xs font-medium tabular-nums text-[#4a6490]">
+              {savedResourceRows.length} bookmarked
+            </span>
+          </div>
+
+          {savedResourceRows.length === 0 ? (
+            <p className="py-6 text-sm text-[#4a6490] text-center">
+              Click the bookmark icon on any resource card to keep your go-to links here.
+            </p>
+          ) : (
+            <ul className="space-y-2.5">
+              {savedResourceRows.map((res) => (
+                <li
+                  key={res.url}
+                  className="flex items-center gap-2 rounded-2xl border border-[#cfe2fb]/80 bg-white/85 overflow-hidden"
+                >
+                  <a
+                    href={res.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 min-w-0 flex items-start justify-between gap-2 p-3 hover:bg-[#e3efff]/45 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-semibold text-[#0a2a72] truncate">
+                        {res.label}
+                      </p>
+                      <p className="text-[11px] text-[#4a6490] truncate mt-0.5">
+                        {res.fieldName}
+                        {res.phaseLabel ? ` · ${res.phaseLabel}` : ''}
+                        {res.lang ? ` · ${res.lang === 'hi' ? 'Hindi' : 'English'}` : ''}
+                      </p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 text-[#1146b8] shrink-0 mt-1" strokeWidth={1.75} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(res.url)}
+                    aria-label={`Remove bookmark for ${res.label}`}
+                    title="Remove bookmark"
+                    className="self-stretch px-3 flex items-center justify-center border-l border-[#cfe2fb]/60 bg-[#e3efff]/60 text-[#1146b8] hover:bg-[#cfe2fb] transition-colors"
+                  >
+                    <Bookmark className="h-3.5 w-3.5" strokeWidth={1.85} fill="currentColor" />
+                  </button>
                 </li>
               ))}
             </ul>

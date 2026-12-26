@@ -8,7 +8,7 @@
  * - Shows paid courses list when the Final "Level Up" node is selected.
  */
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useEffect, useRef, useMemo } from 'react'
 import {
   X,
   Check,
@@ -17,14 +17,17 @@ import {
   Award,
 } from 'lucide-react'
 import { useProgress } from '../../contexts/ProgressContext'
+import { useUiPrefs } from '../../contexts/UiPrefsContext'
 import { getTopicId } from '../../lib/topicId'
-import { hasLangResources, filterAndSortResources } from '../../lib/resourceUtils'
+import { hasLangResources, filterAndSortResourcesWithMeta } from '../../lib/resourceUtils'
 import ResourceCard from '../ResourceCard'
+import TopicNoteEditor from '../TopicNoteEditor'
+import PhaseProjectCard from '../PhaseProjectCard'
 
 export function NodePanel({ node, onClose }) {
   const { completed, toggleTopic } = useProgress()
+  const { langFilter, setLangFilter } = useUiPrefs()
   const panelRef = useRef(null)
-  const [langFilter, setLangFilter] = useState('all') // 'all' | 'en' | 'hi'
 
   // Close on Escape key
   useEffect(() => {
@@ -147,8 +150,8 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
   // Check if any resource has `lang` defined
   const hasLangField = useMemo(() => hasLangResources(resources), [resources])
 
-  const filteredResources = useMemo(
-    () => filterAndSortResources(resources, langFilter),
+  const { resources: filteredResources, fellBackToAll } = useMemo(
+    () => filterAndSortResourcesWithMeta(resources, langFilter),
     [resources, langFilter]
   )
 
@@ -200,6 +203,9 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
         </div>
       )}
 
+      {/* Personal Note Editor */}
+      <TopicNoteEditor topicId={topicId} compact />
+
       {/* Recommended Learning Resources */}
       {resources.length > 0 && (
         <div className="space-y-3 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
@@ -213,6 +219,12 @@ function TopicContent({ topicNode, completed, toggleTopic, langFilter, onLangCha
               <LangFilterToggle value={langFilter} onChange={onLangChange} />
             )}
           </div>
+
+          {fellBackToAll && (
+            <p className="text-[11px] text-[#4a6490] px-2.5 py-1.5 rounded-lg bg-[#e3efff]/60 border border-[#cfe2fb]/80">
+              No {langFilter === 'hi' ? 'Hindi' : 'English'} links in this phase yet — showing all resources.
+            </p>
+          )}
 
           <div className="space-y-2">
             {filteredResources.map((res, idx) => (
@@ -239,8 +251,8 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
 
   const hasLangField = useMemo(() => hasLangResources(resources), [resources])
 
-  const filteredResources = useMemo(
-    () => filterAndSortResources(resources, langFilter),
+  const { resources: filteredResources, fellBackToAll } = useMemo(
+    () => filterAndSortResourcesWithMeta(resources, langFilter),
     [resources, langFilter]
   )
 
@@ -337,6 +349,12 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
             )}
           </div>
 
+          {fellBackToAll && (
+            <p className="text-[11px] text-[#4a6490] px-2.5 py-1.5 rounded-lg bg-[#e3efff]/60 border border-[#cfe2fb]/80">
+              No {langFilter === 'hi' ? 'Hindi' : 'English'} links in this phase yet — showing all resources.
+            </p>
+          )}
+
           <div className="space-y-2">
             {filteredResources.map((res, idx) => (
               <ResourceCard key={res.url || idx} resource={res} />
@@ -344,6 +362,11 @@ function PhaseContent({ phaseNode, completed, toggleTopic, langFilter, onLangCha
           </div>
         </div>
       )}
+
+      {/* Proof-of-work project link for this phase */}
+      <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
+        <PhaseProjectCard phaseId={phase.id} phaseLabel={phase.label} />
+      </div>
     </>
   )
 }

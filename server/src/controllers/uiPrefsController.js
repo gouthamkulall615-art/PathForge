@@ -1,6 +1,8 @@
 import { UiPrefs } from '../models/UiPrefs.js'
 import { isDbConnected } from '../config/db.js'
 
+const VALID_LANG_FILTERS = new Set(['all', 'en', 'hi'])
+
 function sendDbUnavailable(res) {
   return res.status(503).json({
     success: false,
@@ -24,6 +26,7 @@ export async function getUiPrefs(req, res, next) {
       data: {
         viewMode: doc?.viewMode || 'map',
         focusMode: typeof doc?.focusMode === 'boolean' ? doc.focusMode : true,
+        langFilter: VALID_LANG_FILTERS.has(doc?.langFilter) ? doc.langFilter : 'all',
       },
     })
   } catch (err) {
@@ -40,11 +43,12 @@ export async function saveUiPrefs(req, res, next) {
     if (!isDbConnected()) return sendDbUnavailable(res)
 
     const userId = req.user.id
-    const { viewMode, focusMode } = req.body || {}
+    const { viewMode, focusMode, langFilter } = req.body || {}
 
     const update = {}
     if (viewMode === 'map' || viewMode === 'list') update.viewMode = viewMode
     if (typeof focusMode === 'boolean') update.focusMode = focusMode
+    if (VALID_LANG_FILTERS.has(langFilter)) update.langFilter = langFilter
 
     const doc = await UiPrefs.findOneAndUpdate(
       { userId },
@@ -57,6 +61,7 @@ export async function saveUiPrefs(req, res, next) {
       data: {
         viewMode: doc.viewMode,
         focusMode: doc.focusMode,
+        langFilter: VALID_LANG_FILTERS.has(doc.langFilter) ? doc.langFilter : 'all',
       },
     })
   } catch (err) {

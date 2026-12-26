@@ -17,6 +17,11 @@ const uiPrefsSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    langFilter: {
+      type: String,
+      enum: ['all', 'en', 'hi'],
+      default: 'all',
+    },
   },
   {
     timestamps: true,
@@ -24,4 +29,3 @@ const uiPrefsSchema = new mongoose.Schema(
 )
 
 export const UiPrefs = mongoose.model('UiPrefs', uiPrefsSchema)
-

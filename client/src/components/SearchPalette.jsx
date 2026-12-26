@@ -16,6 +16,7 @@ import { FIELDS } from '../data/fields'
 import { buildSearchIndex, querySearchIndex } from '../lib/searchIndex'
 import { HighlightText } from '../lib/highlight'
 import { useProgress } from '../contexts/ProgressContext'
+import { useUiPrefs } from '../contexts/UiPrefsContext'
 import FieldIcon from './FieldIcon'
 
 const CATEGORIES = [
@@ -62,6 +63,7 @@ function KindIcon({ item }) {
 export default function SearchPalette({ isOpen, onClose }) {
   const navigate = useNavigate()
   const { completed } = useProgress()
+  const { langFilter, setLangFilter } = useUiPrefs()
   const inputRef = useRef(null)
   const listRef = useRef(null)
   const [query, setQuery] = useState('')
@@ -71,8 +73,8 @@ export default function SearchPalette({ isOpen, onClose }) {
   const index = useMemo(() => buildSearchIndex(FIELDS), [])
 
   const results = useMemo(
-    () => querySearchIndex(index, query, { category, limit: 24 }),
-    [index, query, category]
+    () => querySearchIndex(index, query, { category, preferredLang: langFilter, limit: 24 }),
+    [index, query, category, langFilter]
   )
 
   const safeActiveIndex = results.length === 0 ? 0 : Math.min(activeIndex, results.length - 1)
@@ -187,29 +189,57 @@ export default function SearchPalette({ isOpen, onClose }) {
           </button>
         </div>
 
-        {/* Category chips */}
-        <div className="flex items-center gap-1.5 px-5 py-2.5 border-b border-[#cfe2fb]/60 bg-[#f5f7fa]/70 overflow-x-auto scrollbar-none">
-          {CATEGORIES.map((cat) => {
-            const active = category === cat.id
-            return (
+        {/* Category chips + global language preference */}
+        <div className="flex items-center justify-between gap-2 px-5 py-2.5 border-b border-[#cfe2fb]/60 bg-[#f5f7fa]/70 overflow-x-auto scrollbar-none">
+          <div className="flex items-center gap-1.5">
+            {CATEGORIES.map((cat) => {
+              const active = category === cat.id
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setCategory(cat.id)
+                    setActiveIndex(0)
+                    inputRef.current?.focus()
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#1146b8] text-white'
+                      : 'text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Global resource language preference"
+            className="inline-flex rounded-full border border-[#cfe2fb] p-0.5 text-[10px] font-semibold tabular-nums bg-white shrink-0"
+          >
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'en', label: 'EN' },
+              { id: 'hi', label: 'HI' },
+            ].map((opt) => (
               <button
-                key={cat.id}
+                key={opt.id}
                 type="button"
-                onClick={() => {
-                  setCategory(cat.id)
-                  setActiveIndex(0)
-                  inputRef.current?.focus()
-                }}
-                className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-                  active
+                onClick={() => setLangFilter(opt.id)}
+                aria-pressed={langFilter === opt.id}
+                className={`px-2 py-0.5 rounded-full transition-colors ${
+                  langFilter === opt.id
                     ? 'bg-[#1146b8] text-white'
-                    : 'text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]'
+                    : 'text-[#4a6490] hover:text-[#0a2a72]'
                 }`}
               >
-                {cat.label}
+                {opt.label}
               </button>
-            )
-          })}
+            ))}
+          </div>
         </div>
 
         {/* Results */}

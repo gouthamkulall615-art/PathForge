@@ -2,6 +2,12 @@ import { Progress } from '../models/Progress.js'
 import { isDbConnected } from '../config/db.js'
 import { getPhaseIdsForField } from '../config/fieldPhases.js'
 
+const MAX_NOTE_LENGTH = 2000
+const MAX_BOOKMARKS = 500
+const MAX_URL_LENGTH = 500
+const MAX_PROJECT_TITLE = 140
+const MAX_PROJECT_NOTE = 600
+
 function sendDbUnavailable(res) {
   return res.status(503).json({
     success: false,
@@ -10,15 +16,32 @@ function sendDbUnavailable(res) {
   })
 }
 
-function serializeTimestamps(value) {
+function serializeMap(value) {
   if (!value) return {}
   if (value instanceof Map) {
-    return Object.fromEntries(value.entries())
+    const out = {}
+    for (const [k, v] of value.entries()) {
+      out[k] = v && typeof v.toObject === 'function' ? v.toObject() : v
+    }
+    return out
   }
   if (typeof value === 'object') {
     return { ...value }
   }
   return {}
+}
+
+function sanitizeHttpUrl(raw) {
+  if (typeof raw !== 'string') return ''
+  const trimmed = raw.trim()
+  if (!trimmed || trimmed.length > MAX_URL_LENGTH) return ''
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return ''
+    return parsed.href
+  } catch {
+    return ''
+  }
 }
 
 function sanitizeTimestamps(raw, allowedTopicIds) {
@@ -38,23 +61,82 @@ function sanitizeTimestamps(raw, allowedTopicIds) {
   return out
 }
 
+function sanitizeNotes(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  const entries = raw instanceof Map ? raw.entries() : Object.entries(raw)
+  for (const [key, val] of entries) {
+    if (typeof key !== 'string' || !key.trim()) continue
+    if (typeof val !== 'string') continue
+    const trimmed = val.slice(0, MAX_NOTE_LENGTH).trim()
+    if (!trimmed) continue
+    out[key.trim()] = trimmed
+  }
+  return out
+}
+
+function sanitizeBookmarks(raw) {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set()
+  const out = []
+  for (const entry of raw) {
+    const url = sanitizeHttpUrl(entry)
+    if (!url || seen.has(url)) continue
+    seen.add(url)
+    out.push(url)
+    if (out.length >= MAX_BOOKMARKS) break
+  }
+  return out
+}
+
+function sanitizePhaseProjects(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  const entries = raw instanceof Map ? raw.entries() : Object.entries(raw)
+  for (const [phaseId, value] of entries) {
+    if (typeof phaseId !== 'string' || !phaseId.trim()) continue
+    if (!value || typeof value !== 'object') continue
+    const plain = typeof value.toObject === 'function' ? value.toObject() : value
+    const title = typeof plain.title === 'string' ? plain.title.trim().slice(0, MAX_PROJECT_TITLE) : ''
+    const repoUrl = sanitizeHttpUrl(plain.repoUrl)
+    const liveUrl = sanitizeHttpUrl(plain.liveUrl)
+    const note = typeof plain.note === 'string' ? plain.note.trim().slice(0, MAX_PROJECT_NOTE) : ''
+    if (!title && !repoUrl && !liveUrl && !note) continue
+    const updatedMs = typeof plain.updatedAt === 'string' ? Date.parse(plain.updatedAt) : NaN
+    out[phaseId.trim()] = {
+      title,
+      repoUrl,
+      liveUrl,
+      note,
+      updatedAt: Number.isFinite(updatedMs) ? new Date(updatedMs).toISOString() : new Date().toISOString(),
+    }
+  }
+  return out
+}
+
+function formatProgressResponse(doc) {
+  return {
+    completedTopicIds: doc?.completedTopicIds || [],
+    topicCompletedAt: serializeMap(doc?.topicCompletedAt),
+    topicNotes: serializeMap(doc?.topicNotes),
+    bookmarkedResourceUrls: doc?.bookmarkedResourceUrls || [],
+    phaseProjects: serializeMap(doc?.phaseProjects),
+    lastVisitedFieldId: doc?.lastVisitedFieldId || null,
+  }
+}
+
 /**
- * Loads progress for the authenticated user.
+ * Loads progress, timestamps, notes, bookmarks, and phase projects for the authenticated user.
  * GET /api/progress
  */
 export async function getProgress(req, res, next) {
   try {
     if (!isDbConnected()) return sendDbUnavailable(res)
 
-    const userId = req.user.id
-    const doc = await Progress.findOne({ userId })
+    const doc = await Progress.findOne({ userId: req.user.id })
     return res.status(200).json({
       success: true,
-      data: {
-        completedTopicIds: doc?.completedTopicIds || [],
-        topicCompletedAt: serializeTimestamps(doc?.topicCompletedAt),
-        lastVisitedFieldId: doc?.lastVisitedFieldId || null,
-      },
+      data: formatProgressResponse(doc),
     })
   } catch (err) {
     next(err)
@@ -62,7 +144,7 @@ export async function getProgress(req, res, next) {
 }
 
 /**
- * Saves progress for the authenticated user.
+ * Saves progress, timestamps, notes, bookmarks, and phase projects for the authenticated user.
  * PUT /api/progress
  */
 export async function saveProgress(req, res, next) {
@@ -70,37 +152,44 @@ export async function saveProgress(req, res, next) {
     if (!isDbConnected()) return sendDbUnavailable(res)
 
     const userId = req.user.id
-    const { completedTopicIds, topicCompletedAt, lastVisitedFieldId } = req.body || {}
+    const body = req.body || {}
 
-    const cleanTopics = Array.isArray(completedTopicIds)
-      ? Array.from(new Set(completedTopicIds.filter((id) => typeof id === 'string' && id.trim())))
+    const cleanTopics = Array.isArray(body.completedTopicIds)
+      ? Array.from(new Set(body.completedTopicIds.filter((id) => typeof id === 'string' && id.trim())))
       : []
 
-    const cleanTimestamps = sanitizeTimestamps(topicCompletedAt, cleanTopics)
-
     const cleanLastVisited =
-      typeof lastVisitedFieldId === 'string' && lastVisitedFieldId.trim()
-        ? lastVisitedFieldId.trim()
+      typeof body.lastVisitedFieldId === 'string' && body.lastVisitedFieldId.trim()
+        ? body.lastVisitedFieldId.trim()
         : null
+
+    const update = {
+      userId,
+      completedTopicIds: cleanTopics,
+      topicCompletedAt: sanitizeTimestamps(body.topicCompletedAt, cleanTopics),
+      lastVisitedFieldId: cleanLastVisited,
+    }
+
+    // Only overwrite optional maps/arrays when the client includes them
+    if (body.topicNotes !== undefined) {
+      update.topicNotes = sanitizeNotes(body.topicNotes)
+    }
+    if (body.bookmarkedResourceUrls !== undefined) {
+      update.bookmarkedResourceUrls = sanitizeBookmarks(body.bookmarkedResourceUrls)
+    }
+    if (body.phaseProjects !== undefined) {
+      update.phaseProjects = sanitizePhaseProjects(body.phaseProjects)
+    }
 
     const doc = await Progress.findOneAndUpdate(
       { userId },
-      {
-        userId,
-        completedTopicIds: cleanTopics,
-        topicCompletedAt: cleanTimestamps,
-        lastVisitedFieldId: cleanLastVisited,
-      },
+      update,
       { upsert: true, new: true, setDefaultsOnInsert: true }
     )
 
     return res.status(200).json({
       success: true,
-      data: {
-        completedTopicIds: doc.completedTopicIds,
-        topicCompletedAt: serializeTimestamps(doc.topicCompletedAt),
-        lastVisitedFieldId: doc.lastVisitedFieldId,
-      },
+      data: formatProgressResponse(doc),
     })
   } catch (err) {
     next(err)
@@ -108,7 +197,7 @@ export async function saveProgress(req, res, next) {
 }
 
 /**
- * Merges guest progress (union of completed topics + earliest completion timestamp) into user's account.
+ * Merges guest progress, timestamps, notes, bookmarks, and phase projects into user's account.
  * POST /api/progress/merge-guest
  */
 export async function mergeGuestProgress(req, res, next) {
@@ -119,41 +208,61 @@ export async function mergeGuestProgress(req, res, next) {
     const {
       guestCompletedTopicIds = [],
       guestTopicCompletedAt = {},
+      guestTopicNotes = {},
+      guestBookmarkedResourceUrls = [],
+      guestPhaseProjects = {},
       guestLastVisitedFieldId = null,
     } = req.body || {}
 
     const validGuestTopics = Array.isArray(guestCompletedTopicIds)
       ? guestCompletedTopicIds.filter((id) => typeof id === 'string' && id.trim()).map((id) => id.trim())
       : []
+    const cleanGuestNotes = sanitizeNotes(guestTopicNotes)
+    const cleanGuestBookmarks = sanitizeBookmarks(guestBookmarkedResourceUrls)
+    const cleanGuestProjects = sanitizePhaseProjects(guestPhaseProjects)
 
     const doc = await Progress.findOne({ userId })
-    const existingTopics = new Set(doc?.completedTopicIds || [])
-    const existingTimestamps = serializeTimestamps(doc?.topicCompletedAt)
+    const hasAnythingToMerge =
+      validGuestTopics.length > 0 ||
+      Object.keys(cleanGuestNotes).length > 0 ||
+      cleanGuestBookmarks.length > 0 ||
+      Object.keys(cleanGuestProjects).length > 0 ||
+      Boolean(guestLastVisitedFieldId)
 
-    if (validGuestTopics.length === 0 && !guestLastVisitedFieldId) {
+    if (!hasAnythingToMerge) {
       return res.status(200).json({
         success: true,
-        message: 'No guest topics to merge.',
-        data: {
-          completedTopicIds: doc?.completedTopicIds || [],
-          topicCompletedAt: existingTimestamps,
-          lastVisitedFieldId: doc?.lastVisitedFieldId || null,
-        },
+        message: 'No guest data to merge.',
+        data: formatProgressResponse(doc),
       })
     }
 
-    for (const id of validGuestTopics) {
-      existingTopics.add(id)
-    }
-
+    const existingTopics = new Set(doc?.completedTopicIds || [])
+    for (const id of validGuestTopics) existingTopics.add(id)
     const mergedTopics = Array.from(existingTopics)
+
+    const existingTimestamps = serializeMap(doc?.topicCompletedAt)
     const cleanGuestTs = sanitizeTimestamps(guestTopicCompletedAt, validGuestTopics)
     const mergedTimestamps = sanitizeTimestamps(existingTimestamps, mergedTopics)
-
     for (const [id, iso] of Object.entries(cleanGuestTs)) {
       if (!mergedTimestamps[id] || Date.parse(iso) < Date.parse(mergedTimestamps[id])) {
         mergedTimestamps[id] = iso
       }
+    }
+
+    // Notes: keep existing server note if present; otherwise adopt guest note
+    const mergedNotes = { ...cleanGuestNotes, ...sanitizeNotes(doc?.topicNotes) }
+
+    // Bookmarks: union
+    const mergedBookmarks = sanitizeBookmarks([
+      ...(doc?.bookmarkedResourceUrls || []),
+      ...cleanGuestBookmarks,
+    ])
+
+    // Phase projects: keep existing server project if present; otherwise adopt guest project
+    const mergedProjects = {
+      ...cleanGuestProjects,
+      ...sanitizePhaseProjects(doc?.phaseProjects),
     }
 
     const mergedLastVisited =
@@ -168,6 +277,9 @@ export async function mergeGuestProgress(req, res, next) {
         userId,
         completedTopicIds: mergedTopics,
         topicCompletedAt: mergedTimestamps,
+        topicNotes: mergedNotes,
+        bookmarkedResourceUrls: mergedBookmarks,
+        phaseProjects: mergedProjects,
         lastVisitedFieldId: mergedLastVisited,
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -176,11 +288,7 @@ export async function mergeGuestProgress(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Guest progress successfully merged.',
-      data: {
-        completedTopicIds: updated.completedTopicIds,
-        topicCompletedAt: serializeTimestamps(updated.topicCompletedAt),
-        lastVisitedFieldId: updated.lastVisitedFieldId,
-      },
+      data: formatProgressResponse(updated),
     })
   } catch (err) {
     next(err)
@@ -189,6 +297,7 @@ export async function mergeGuestProgress(req, res, next) {
 
 /**
  * Resets progress for user (all tracks, or a single track via `?fieldId=`).
+ * Per-field reset clears completed topics, timestamps, topic notes, and phase projects for that field.
  * DELETE /api/progress
  */
 export async function resetProgress(req, res, next) {
@@ -211,22 +320,49 @@ export async function resetProgress(req, res, next) {
       const doc = await Progress.findOne({ userId })
       if (doc) {
         const prefixes = phaseIds.map((phaseId) => `${phaseId}:`)
+        const phaseIdSet = new Set(phaseIds)
+
         doc.completedTopicIds = doc.completedTopicIds.filter(
           (id) => !prefixes.some((prefix) => id.startsWith(prefix))
         )
+
         const nextTs = {}
-        for (const [id, iso] of Object.entries(serializeTimestamps(doc.topicCompletedAt))) {
+        for (const [id, iso] of Object.entries(serializeMap(doc.topicCompletedAt))) {
           if (!prefixes.some((prefix) => id.startsWith(prefix))) {
             nextTs[id] = iso
           }
         }
         doc.topicCompletedAt = nextTs
+
+        const nextNotes = {}
+        for (const [id, text] of Object.entries(serializeMap(doc.topicNotes))) {
+          if (!prefixes.some((prefix) => id.startsWith(prefix))) {
+            nextNotes[id] = text
+          }
+        }
+        doc.topicNotes = nextNotes
+
+        const nextProjects = {}
+        for (const [pid, proj] of Object.entries(serializeMap(doc.phaseProjects))) {
+          if (!phaseIdSet.has(pid)) {
+            nextProjects[pid] = proj
+          }
+        }
+        doc.phaseProjects = nextProjects
+
         await doc.save()
       }
     } else {
       await Progress.findOneAndUpdate(
         { userId },
-        { completedTopicIds: [], topicCompletedAt: {}, lastVisitedFieldId: null }
+        {
+          completedTopicIds: [],
+          topicCompletedAt: {},
+          topicNotes: {},
+          bookmarkedResourceUrls: [],
+          phaseProjects: {},
+          lastVisitedFieldId: null,
+        }
       )
     }
 

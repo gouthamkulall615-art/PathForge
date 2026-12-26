@@ -9,10 +9,22 @@ const GUEST_PROFILE_KEY = `${BASE_PROFILE_KEY}:guest`
 const BASE_UI_PREFS_KEY = 'pathforge:uiprefs:v1'
 const GUEST_UI_PREFS_KEY = `${BASE_UI_PREFS_KEY}:guest`
 
-const DEFAULT_STATE = {
-  completedTopicIds: [],
-  topicCompletedAt: {},
-  lastVisitedFieldId: null,
+const MAX_NOTE_LENGTH = 2000
+const MAX_BOOKMARKS = 500
+const MAX_URL_LENGTH = 500
+const MAX_PROJECT_TITLE = 140
+const MAX_PROJECT_NOTE = 600
+const VALID_LANG_FILTERS = new Set(['all', 'en', 'hi'])
+
+function createDefaultState() {
+  return {
+    completedTopicIds: [],
+    topicCompletedAt: {},
+    topicNotes: {},
+    bookmarkedResourceUrls: [],
+    phaseProjects: {},
+    lastVisitedFieldId: null,
+  }
 }
 
 // In-memory reference to the current active user ID (null for guest)
@@ -27,6 +39,19 @@ export function setSyncErrorHandler(fn) {
 function reportSyncError(action, err) {
   console.warn(`[progressStorage] Cloud sync failed (${action}):`, err?.message || err)
   syncErrorHandler?.(err, action)
+}
+
+export function sanitizeHttpUrl(raw) {
+  if (typeof raw !== 'string') return ''
+  const trimmed = raw.trim()
+  if (!trimmed || trimmed.length > MAX_URL_LENGTH) return ''
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return ''
+    return parsed.href
+  } catch {
+    return ''
+  }
 }
 
 function sanitizeTimestamps(raw, allowedTopicIds) {
@@ -45,11 +70,76 @@ function sanitizeTimestamps(raw, allowedTopicIds) {
   return out
 }
 
-/**
- * Sets the active user context and optional session token for API sync.
- * @param {string|null} userId
- * @param {string|null} [sessionToken]
- */
+function sanitizeNotes(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [key, val] of Object.entries(raw)) {
+    if (typeof key !== 'string' || !key.trim()) continue
+    if (typeof val !== 'string') continue
+    const trimmed = val.slice(0, MAX_NOTE_LENGTH).trim()
+    if (!trimmed) continue
+    out[key.trim()] = trimmed
+  }
+  return out
+}
+
+function sanitizeBookmarks(raw) {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set()
+  const out = []
+  for (const entry of raw) {
+    const url = sanitizeHttpUrl(entry)
+    if (!url || seen.has(url)) continue
+    seen.add(url)
+    out.push(url)
+    if (out.length >= MAX_BOOKMARKS) break
+  }
+  return out
+}
+
+function sanitizePhaseProjects(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [phaseId, value] of Object.entries(raw)) {
+    if (typeof phaseId !== 'string' || !phaseId.trim()) continue
+    if (!value || typeof value !== 'object') continue
+    const title = typeof value.title === 'string' ? value.title.trim().slice(0, MAX_PROJECT_TITLE) : ''
+    const repoUrl = sanitizeHttpUrl(value.repoUrl)
+    const liveUrl = sanitizeHttpUrl(value.liveUrl)
+    const note = typeof value.note === 'string' ? value.note.trim().slice(0, MAX_PROJECT_NOTE) : ''
+    if (!title && !repoUrl && !liveUrl && !note) continue
+    const updatedMs = typeof value.updatedAt === 'string' ? Date.parse(value.updatedAt) : NaN
+    out[phaseId.trim()] = {
+      title,
+      repoUrl,
+      liveUrl,
+      note,
+      updatedAt: Number.isFinite(updatedMs) ? new Date(updatedMs).toISOString() : new Date().toISOString(),
+    }
+  }
+  return out
+}
+
+function normalizeProgress(raw) {
+  if (!raw || typeof raw !== 'object') return createDefaultState()
+
+  const completedTopicIds = Array.isArray(raw.completedTopicIds)
+    ? Array.from(new Set(raw.completedTopicIds.filter((id) => typeof id === 'string' && id.trim())))
+    : []
+
+  return {
+    completedTopicIds,
+    topicCompletedAt: sanitizeTimestamps(raw.topicCompletedAt, completedTopicIds),
+    topicNotes: sanitizeNotes(raw.topicNotes),
+    bookmarkedResourceUrls: sanitizeBookmarks(raw.bookmarkedResourceUrls),
+    phaseProjects: sanitizePhaseProjects(raw.phaseProjects),
+    lastVisitedFieldId:
+      typeof raw.lastVisitedFieldId === 'string' && raw.lastVisitedFieldId.trim().length > 0
+        ? raw.lastVisitedFieldId.trim()
+        : null,
+  }
+}
+
 export function setActiveUser(userId, sessionToken) {
   currentActiveUserId = typeof userId === 'string' && userId.trim() ? userId.trim() : null
   if (sessionToken !== undefined) {
@@ -78,13 +168,12 @@ function resolveStorageKey(userId) {
 function readLocalProgress(userId) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      return { ...DEFAULT_STATE, topicCompletedAt: {} }
+      return createDefaultState()
     }
 
     const key = resolveStorageKey(userId)
     let raw = window.localStorage.getItem(key)
 
-    // Backward-compatibility: migrate legacy un-suffixed guest key if present
     if (!raw && key === GUEST_KEY) {
       const legacyRaw = window.localStorage.getItem(BASE_KEY)
       if (legacyRaw) {
@@ -93,59 +182,28 @@ function readLocalProgress(userId) {
       }
     }
 
-    if (!raw) return { ...DEFAULT_STATE, topicCompletedAt: {} }
-
-    const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_STATE, topicCompletedAt: {} }
-
-    const completedTopicIds = Array.isArray(parsed.completedTopicIds)
-      ? Array.from(new Set(parsed.completedTopicIds.filter((id) => typeof id === 'string')))
-      : []
-
-    const topicCompletedAt = sanitizeTimestamps(parsed.topicCompletedAt, completedTopicIds)
-
-    const lastVisitedFieldId =
-      typeof parsed.lastVisitedFieldId === 'string' && parsed.lastVisitedFieldId.trim().length > 0
-        ? parsed.lastVisitedFieldId.trim()
-        : null
-
-    return { completedTopicIds, topicCompletedAt, lastVisitedFieldId }
+    if (!raw) return createDefaultState()
+    return normalizeProgress(JSON.parse(raw))
   } catch (err) {
     console.warn('[progressStorage] Failed to load progress from localStorage:', err)
-    return { ...DEFAULT_STATE, topicCompletedAt: {} }
+    return createDefaultState()
   }
 }
 
 function writeLocalProgress(data, userId) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return
-
     const key = resolveStorageKey(userId)
-    const completedTopicIds = Array.isArray(data?.completedTopicIds)
-      ? Array.from(new Set(data.completedTopicIds.filter((id) => typeof id === 'string')))
-      : []
-
-    const payload = {
-      completedTopicIds,
-      topicCompletedAt: sanitizeTimestamps(data?.topicCompletedAt, completedTopicIds),
-      lastVisitedFieldId:
-        typeof data?.lastVisitedFieldId === 'string' && data.lastVisitedFieldId.trim().length > 0
-          ? data.lastVisitedFieldId.trim()
-          : null,
-      updatedAt: new Date().toISOString(),
-    }
-
-    window.localStorage.setItem(key, JSON.stringify(payload))
+    const normalized = normalizeProgress(data)
+    window.localStorage.setItem(
+      key,
+      JSON.stringify({ ...normalized, updatedAt: new Date().toISOString() })
+    )
   } catch (err) {
     console.warn('[progressStorage] Failed to save progress to localStorage:', err)
   }
 }
 
-/**
- * Loads progress data (from cloud API when signed in, with localStorage cache fallback).
- * @param {string|null} [userId]
- * @returns {Promise<{ completedTopicIds: string[], topicCompletedAt: Record<string, string>, lastVisitedFieldId: string|null }>}
- */
 export async function loadProgress(userId) {
   const local = readLocalProgress(userId)
 
@@ -155,17 +213,7 @@ export async function loadProgress(userId) {
 
   try {
     const res = await apiFetch('/api/progress')
-    const completedTopicIds = Array.isArray(res?.data?.completedTopicIds)
-      ? Array.from(new Set(res.data.completedTopicIds.filter((id) => typeof id === 'string')))
-      : []
-    const remote = {
-      completedTopicIds,
-      topicCompletedAt: sanitizeTimestamps(res?.data?.topicCompletedAt, completedTopicIds),
-      lastVisitedFieldId:
-        typeof res?.data?.lastVisitedFieldId === 'string' && res.data.lastVisitedFieldId.trim()
-          ? res.data.lastVisitedFieldId.trim()
-          : null,
-    }
+    const remote = normalizeProgress(res?.data)
     writeLocalProgress(remote, userId)
     return remote
   } catch (err) {
@@ -176,27 +224,8 @@ export async function loadProgress(userId) {
   }
 }
 
-/**
- * Saves progress locally immediately and syncs to the backend API when signed in.
- * @param {{ completedTopicIds: string[], topicCompletedAt?: Record<string, string>, lastVisitedFieldId?: string|null }} data
- * @param {string|null} [userId]
- * @param {{ skipRemote?: boolean }} [options]
- * @returns {Promise<boolean>}
- */
 export async function saveProgress(data, userId, options = {}) {
-  const completedTopicIds = Array.isArray(data?.completedTopicIds)
-    ? Array.from(new Set(data.completedTopicIds.filter((id) => typeof id === 'string')))
-    : []
-
-  const cleanPayload = {
-    completedTopicIds,
-    topicCompletedAt: sanitizeTimestamps(data?.topicCompletedAt, completedTopicIds),
-    lastVisitedFieldId:
-      typeof data?.lastVisitedFieldId === 'string' && data.lastVisitedFieldId.trim().length > 0
-        ? data.lastVisitedFieldId.trim()
-        : null,
-  }
-
+  const cleanPayload = normalizeProgress(data)
   writeLocalProgress(cleanPayload, userId)
 
   if (options.skipRemote || !shouldSyncRemote(userId)) return true
@@ -215,9 +244,6 @@ export async function saveProgress(data, userId, options = {}) {
   }
 }
 
-/**
- * Resets progress on the backend (single track via `?fieldId=`, or all tracks when omitted).
- */
 export async function resetRemoteProgress(fieldId = null, userId) {
   if (!shouldSyncRemote(userId)) return
 
@@ -231,37 +257,36 @@ export async function resetRemoteProgress(fieldId = null, userId) {
   }
 }
 
-/**
- * Merges guest progress (and completion timestamps) into the authenticated user's account.
- */
 export async function mergeGuestProgressIntoUser(userId) {
   if (!userId) return { merged: false, totalCompleted: 0 }
 
   const guestProgress = readLocalProgress('guest')
   const localUserProgress = readLocalProgress(userId)
+  const hasGuestData =
+    guestProgress.completedTopicIds.length > 0 ||
+    Object.keys(guestProgress.topicNotes).length > 0 ||
+    guestProgress.bookmarkedResourceUrls.length > 0 ||
+    Object.keys(guestProgress.phaseProjects).length > 0 ||
+    Boolean(guestProgress.lastVisitedFieldId)
 
   if (shouldSyncRemote(userId)) {
     try {
-      if (guestProgress.completedTopicIds.length > 0 || guestProgress.lastVisitedFieldId) {
+      if (hasGuestData) {
         const res = await apiFetch('/api/progress/merge-guest', {
           method: 'POST',
           body: JSON.stringify({
             guestCompletedTopicIds: guestProgress.completedTopicIds,
             guestTopicCompletedAt: guestProgress.topicCompletedAt,
+            guestTopicNotes: guestProgress.topicNotes,
+            guestBookmarkedResourceUrls: guestProgress.bookmarkedResourceUrls,
+            guestPhaseProjects: guestProgress.phaseProjects,
             guestLastVisitedFieldId: guestProgress.lastVisitedFieldId,
           }),
         })
 
-        const completedTopicIds = Array.isArray(res?.data?.completedTopicIds)
-          ? res.data.completedTopicIds
-          : []
-        const merged = {
-          completedTopicIds,
-          topicCompletedAt: sanitizeTimestamps(res?.data?.topicCompletedAt, completedTopicIds),
-          lastVisitedFieldId: res?.data?.lastVisitedFieldId || null,
-        }
+        const merged = normalizeProgress(res?.data)
         writeLocalProgress(merged, userId)
-        writeLocalProgress({ ...DEFAULT_STATE, topicCompletedAt: {} }, 'guest')
+        writeLocalProgress(createDefaultState(), 'guest')
 
         return {
           merged: guestProgress.completedTopicIds.length > 0,
@@ -279,30 +304,40 @@ export async function mergeGuestProgressIntoUser(userId) {
   }
 
   try {
-    if (guestProgress.completedTopicIds.length > 0) {
-      const unionSet = new Set([
-        ...localUserProgress.completedTopicIds,
-        ...guestProgress.completedTopicIds,
-      ])
-      const mergedTopics = Array.from(unionSet)
+    if (hasGuestData) {
+      const unionTopics = Array.from(
+        new Set([...localUserProgress.completedTopicIds, ...guestProgress.completedTopicIds])
+      )
       const mergedTimestamps = { ...localUserProgress.topicCompletedAt }
       for (const [id, iso] of Object.entries(guestProgress.topicCompletedAt)) {
         if (!mergedTimestamps[id] || Date.parse(iso) < Date.parse(mergedTimestamps[id])) {
           mergedTimestamps[id] = iso
         }
       }
+      const mergedNotes = { ...guestProgress.topicNotes, ...localUserProgress.topicNotes }
+      const mergedBookmarks = sanitizeBookmarks([
+        ...localUserProgress.bookmarkedResourceUrls,
+        ...guestProgress.bookmarkedResourceUrls,
+      ])
+      const mergedProjects = {
+        ...guestProgress.phaseProjects,
+        ...localUserProgress.phaseProjects,
+      }
       const mergedLastVisited =
         localUserProgress.lastVisitedFieldId || guestProgress.lastVisitedFieldId || null
 
       writeLocalProgress(
         {
-          completedTopicIds: mergedTopics,
+          completedTopicIds: unionTopics,
           topicCompletedAt: mergedTimestamps,
+          topicNotes: mergedNotes,
+          bookmarkedResourceUrls: mergedBookmarks,
+          phaseProjects: mergedProjects,
           lastVisitedFieldId: mergedLastVisited,
         },
         userId
       )
-      return { merged: true, totalCompleted: mergedTopics.length }
+      return { merged: guestProgress.completedTopicIds.length > 0, totalCompleted: unionTopics.length }
     }
 
     return { merged: false, totalCompleted: localUserProgress.completedTopicIds.length }
@@ -323,10 +358,8 @@ function resolveProfileKey(userId) {
 function readLocalProfile(userId) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return null
-    const key = resolveProfileKey(userId)
-    const raw = window.localStorage.getItem(key)
+    const raw = window.localStorage.getItem(resolveProfileKey(userId))
     if (!raw) return null
-
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object' || !parsed.answers || !parsed.generatedRoadmap) {
       return null
@@ -341,14 +374,13 @@ function readLocalProfile(userId) {
 function writeLocalProfile(profileData, userId) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return
-    const key = resolveProfileKey(userId)
     const payload = {
       answers: profileData?.answers || {},
       generatedRoadmap: profileData?.generatedRoadmap || null,
       completedAt: profileData?.completedAt || new Date().toISOString(),
       version: 1,
     }
-    window.localStorage.setItem(key, JSON.stringify(payload))
+    window.localStorage.setItem(resolveProfileKey(userId), JSON.stringify(payload))
   } catch (err) {
     console.warn('[progressStorage] Failed to save profile to localStorage:', err)
   }
@@ -365,10 +397,7 @@ function removeLocalProfile(userId) {
 
 export async function loadProfile(userId) {
   const local = readLocalProfile(userId)
-
-  if (!shouldSyncRemote(userId)) {
-    return local
-  }
+  if (!shouldSyncRemote(userId)) return local
 
   try {
     const res = await apiFetch('/api/profile')
@@ -399,16 +428,11 @@ export async function saveProfile(profileData, userId) {
     completedAt: profileData?.completedAt || new Date().toISOString(),
     version: 1,
   }
-
   writeLocalProfile(payload, userId)
-
   if (!shouldSyncRemote(userId)) return true
 
   try {
-    await apiFetch('/api/profile', {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    })
+    await apiFetch('/api/profile', { method: 'PUT', body: JSON.stringify(payload) })
     return true
   } catch (err) {
     if (err?.status !== 401) {
@@ -420,7 +444,6 @@ export async function saveProfile(profileData, userId) {
 
 export async function clearProfile(userId) {
   removeLocalProfile(userId)
-
   if (!shouldSyncRemote(userId)) return
 
   try {
@@ -441,12 +464,9 @@ export async function adoptGuestProfile(userId) {
     const guestProfile = readLocalProfile('guest')
     if (guestProfile) {
       const synced = await saveProfile(guestProfile, userId)
-      if (synced) {
-        removeLocalProfile('guest')
-      }
+      if (synced) removeLocalProfile('guest')
       return true
     }
-
     return false
   } catch (err) {
     console.warn('[progressStorage] Failed to adopt guest profile:', err)
@@ -465,18 +485,19 @@ function resolveUiPrefsKey(userId) {
 function readLocalUiPrefs(userId) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      return { viewMode: null, focusMode: null }
+      return { viewMode: null, focusMode: null, langFilter: 'all' }
     }
     const raw = window.localStorage.getItem(resolveUiPrefsKey(userId))
-    if (!raw) return { viewMode: null, focusMode: null }
+    if (!raw) return { viewMode: null, focusMode: null, langFilter: 'all' }
     const parsed = JSON.parse(raw)
     return {
       viewMode: parsed?.viewMode === 'list' || parsed?.viewMode === 'map' ? parsed.viewMode : null,
       focusMode: typeof parsed?.focusMode === 'boolean' ? parsed.focusMode : null,
+      langFilter: VALID_LANG_FILTERS.has(parsed?.langFilter) ? parsed.langFilter : 'all',
     }
   } catch (err) {
     console.warn('[progressStorage] Failed to load UI prefs:', err)
-    return { viewMode: null, focusMode: null }
+    return { viewMode: null, focusMode: null, langFilter: 'all' }
   }
 }
 
@@ -493,16 +514,14 @@ function writeLocalUiPrefs(prefs, userId) {
 
 export async function loadUiPrefs(userId) {
   const local = readLocalUiPrefs(userId)
-
-  if (!shouldSyncRemote(userId)) {
-    return local
-  }
+  if (!shouldSyncRemote(userId)) return local
 
   try {
     const res = await apiFetch('/api/uiprefs')
     const remote = {
       viewMode: res?.data?.viewMode === 'list' || res?.data?.viewMode === 'map' ? res.data.viewMode : null,
       focusMode: typeof res?.data?.focusMode === 'boolean' ? res.data.focusMode : null,
+      langFilter: VALID_LANG_FILTERS.has(res?.data?.langFilter) ? res.data.langFilter : 'all',
     }
     writeLocalUiPrefs(remote, userId)
     return remote
@@ -515,15 +534,16 @@ export async function loadUiPrefs(userId) {
 }
 
 export async function saveUiPrefs(prefs, userId) {
-  writeLocalUiPrefs(prefs, userId)
+  const clean = {}
+  if (prefs?.viewMode === 'map' || prefs?.viewMode === 'list') clean.viewMode = prefs.viewMode
+  if (typeof prefs?.focusMode === 'boolean') clean.focusMode = prefs.focusMode
+  if (VALID_LANG_FILTERS.has(prefs?.langFilter)) clean.langFilter = prefs.langFilter
 
+  writeLocalUiPrefs(clean, userId)
   if (!shouldSyncRemote(userId)) return
 
   try {
-    await apiFetch('/api/uiprefs', {
-      method: 'PUT',
-      body: JSON.stringify(prefs),
-    })
+    await apiFetch('/api/uiprefs', { method: 'PUT', body: JSON.stringify(clean) })
   } catch (err) {
     if (err?.status !== 401) {
       reportSyncError('saveUiPrefs', err)

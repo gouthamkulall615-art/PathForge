@@ -76,7 +76,7 @@ export function buildSearchIndex(fields = []) {
 /**
  * Queries the search index with prefix/title weighting and category filtering.
  */
-export function querySearchIndex(index, query, { category = 'all', limit = 24 } = {}) {
+export function querySearchIndex(index, query, { category = 'all', preferredLang = 'all', limit = 24 } = {}) {
   const q = String(query || '').toLowerCase().trim()
   const filtered = category === 'all' ? index : index.filter((item) => item.kind === category)
 
@@ -104,6 +104,9 @@ export function querySearchIndex(index, query, { category = 'all', limit = 24 } 
     else if (item.kind === 'topic') score += 10
     else if (item.kind === 'phase') score += 8
     if (item.recommended) score += 6
+    if (preferredLang !== 'all' && item.kind === 'resource' && item.lang === preferredLang) {
+      score += 14
+    }
 
     scored.push({ item, score })
   }

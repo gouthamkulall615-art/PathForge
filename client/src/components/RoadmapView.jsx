@@ -13,9 +13,8 @@ import PhaseCard from './PhaseCard'
 import FieldIcon from './FieldIcon'
 import RoadmapMap from './map/RoadmapMap'
 import { useProgress } from '../contexts/ProgressContext'
-import { useAuth } from '../contexts/AuthContext'
+import { useUiPrefs } from '../contexts/UiPrefsContext'
 import { HighlightText } from '../lib/highlight'
-import { loadUiPrefs, saveUiPrefs } from '../lib/progressStorage'
 import { getShareStats } from '../lib/shareStats'
 
 const ShareModal = lazy(() => import('./share/ShareModal'))
@@ -40,8 +39,8 @@ function getDurationLabel(field) {
 }
 
 export default function RoadmapView({ field, onBack, searchQuery = '', missingSkills = [] }) {
-  const { user } = useAuth()
   const { completed, getFieldProgress, resetField, setLastVisited } = useProgress()
+  const { viewMode, setViewMode } = useUiPrefs()
   const [confirmingReset, setConfirmingReset] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
 
@@ -52,31 +51,12 @@ export default function RoadmapView({ field, onBack, searchQuery = '', missingSk
     return [...field.paidCourses].sort((a, b) => Number(!!b.recommended) - Number(!!a.recommended))
   }, [field])
 
-  // Default to Map on screens >=640px, List on <640px
-  const [viewMode, setViewMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.innerWidth < 640 ? 'list' : 'map'
-    }
-    return 'map'
-  })
-
-  // Load user's saved UI preference (refreshes when user signs in/out)
-  useEffect(() => {
-    let mounted = true
-    loadUiPrefs(user?.id || 'guest').then((prefs) => {
-      if (mounted && prefs?.viewMode) {
-        setViewMode(prefs.viewMode)
-      }
-    })
-    return () => {
-      mounted = false
-    }
-  }, [user?.id])
-
-  const handleViewChange = useCallback((mode) => {
-    setViewMode(mode)
-    saveUiPrefs({ viewMode: mode })
-  }, [])
+  const handleViewChange = useCallback(
+    (mode) => {
+      setViewMode(mode)
+    },
+    [setViewMode]
+  )
 
   // Track as last visited field
   useEffect(() => {

@@ -4,6 +4,7 @@ import { ThemeProvider } from './contexts/ThemeContext'
 import { AuthProvider } from './contexts/AuthContext'
 import { ProgressProvider } from './contexts/ProgressContext'
 import { ProfileProvider, useProfile } from './contexts/ProfileContext'
+import { UiPrefsProvider } from './contexts/UiPrefsContext'
 import Navbar from './components/Navbar'
 import SearchPalette from './components/SearchPalette'
 import RoadmapView from './components/RoadmapView'
@@ -209,7 +210,9 @@ const App = () => {
         <AuthProvider>
           <ProgressProvider>
             <ProfileProvider>
-              <AppRoutes />
+              <UiPrefsProvider>
+                <AppRoutes />
+              </UiPrefsProvider>
             </ProfileProvider>
           </ProgressProvider>
         </AuthProvider>
