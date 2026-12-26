@@ -11,6 +11,7 @@ const GUEST_UI_PREFS_KEY = `${BASE_UI_PREFS_KEY}:guest`
 
 const DEFAULT_STATE = {
   completedTopicIds: [],
+  topicCompletedAt: {},
   lastVisitedFieldId: null,
 }
 
@@ -28,6 +29,22 @@ function reportSyncError(action, err) {
   syncErrorHandler?.(err, action)
 }
 
+function sanitizeTimestamps(raw, allowedTopicIds) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  const allowedSet = allowedTopicIds ? new Set(allowedTopicIds) : null
+
+  for (const [key, val] of Object.entries(raw)) {
+    if (typeof key !== 'string' || !key.trim()) continue
+    if (allowedSet && !allowedSet.has(key)) continue
+    if (typeof val !== 'string') continue
+    const ms = Date.parse(val)
+    if (!Number.isFinite(ms)) continue
+    out[key] = new Date(ms).toISOString()
+  }
+  return out
+}
+
 /**
  * Sets the active user context and optional session token for API sync.
  * @param {string|null} userId
@@ -41,10 +58,6 @@ export function setActiveUser(userId, sessionToken) {
   hasRemoteSession = Boolean(currentActiveUserId)
 }
 
-/**
- * Gets the current active user ID (null for guest).
- * @returns {string|null}
- */
 export function getActiveUser() {
   return currentActiveUserId
 }
@@ -65,7 +78,7 @@ function resolveStorageKey(userId) {
 function readLocalProgress(userId) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      return { ...DEFAULT_STATE }
+      return { ...DEFAULT_STATE, topicCompletedAt: {} }
     }
 
     const key = resolveStorageKey(userId)
@@ -80,24 +93,26 @@ function readLocalProgress(userId) {
       }
     }
 
-    if (!raw) return { ...DEFAULT_STATE }
+    if (!raw) return { ...DEFAULT_STATE, topicCompletedAt: {} }
 
     const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_STATE }
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_STATE, topicCompletedAt: {} }
 
     const completedTopicIds = Array.isArray(parsed.completedTopicIds)
-      ? parsed.completedTopicIds.filter((id) => typeof id === 'string')
+      ? Array.from(new Set(parsed.completedTopicIds.filter((id) => typeof id === 'string')))
       : []
+
+    const topicCompletedAt = sanitizeTimestamps(parsed.topicCompletedAt, completedTopicIds)
 
     const lastVisitedFieldId =
       typeof parsed.lastVisitedFieldId === 'string' && parsed.lastVisitedFieldId.trim().length > 0
         ? parsed.lastVisitedFieldId.trim()
         : null
 
-    return { completedTopicIds, lastVisitedFieldId }
+    return { completedTopicIds, topicCompletedAt, lastVisitedFieldId }
   } catch (err) {
     console.warn('[progressStorage] Failed to load progress from localStorage:', err)
-    return { ...DEFAULT_STATE }
+    return { ...DEFAULT_STATE, topicCompletedAt: {} }
   }
 }
 
@@ -106,10 +121,13 @@ function writeLocalProgress(data, userId) {
     if (typeof window === 'undefined' || !window.localStorage) return
 
     const key = resolveStorageKey(userId)
+    const completedTopicIds = Array.isArray(data?.completedTopicIds)
+      ? Array.from(new Set(data.completedTopicIds.filter((id) => typeof id === 'string')))
+      : []
+
     const payload = {
-      completedTopicIds: Array.isArray(data?.completedTopicIds)
-        ? data.completedTopicIds.filter((id) => typeof id === 'string')
-        : [],
+      completedTopicIds,
+      topicCompletedAt: sanitizeTimestamps(data?.topicCompletedAt, completedTopicIds),
       lastVisitedFieldId:
         typeof data?.lastVisitedFieldId === 'string' && data.lastVisitedFieldId.trim().length > 0
           ? data.lastVisitedFieldId.trim()
@@ -126,7 +144,7 @@ function writeLocalProgress(data, userId) {
 /**
  * Loads progress data (from cloud API when signed in, with localStorage cache fallback).
  * @param {string|null} [userId]
- * @returns {Promise<{ completedTopicIds: string[], lastVisitedFieldId: string|null }>}
+ * @returns {Promise<{ completedTopicIds: string[], topicCompletedAt: Record<string, string>, lastVisitedFieldId: string|null }>}
  */
 export async function loadProgress(userId) {
   const local = readLocalProgress(userId)
@@ -137,10 +155,12 @@ export async function loadProgress(userId) {
 
   try {
     const res = await apiFetch('/api/progress')
+    const completedTopicIds = Array.isArray(res?.data?.completedTopicIds)
+      ? Array.from(new Set(res.data.completedTopicIds.filter((id) => typeof id === 'string')))
+      : []
     const remote = {
-      completedTopicIds: Array.isArray(res?.data?.completedTopicIds)
-        ? res.data.completedTopicIds.filter((id) => typeof id === 'string')
-        : [],
+      completedTopicIds,
+      topicCompletedAt: sanitizeTimestamps(res?.data?.topicCompletedAt, completedTopicIds),
       lastVisitedFieldId:
         typeof res?.data?.lastVisitedFieldId === 'string' && res.data.lastVisitedFieldId.trim()
           ? res.data.lastVisitedFieldId.trim()
@@ -158,16 +178,19 @@ export async function loadProgress(userId) {
 
 /**
  * Saves progress locally immediately and syncs to the backend API when signed in.
- * @param {{ completedTopicIds: string[], lastVisitedFieldId?: string|null }} data
+ * @param {{ completedTopicIds: string[], topicCompletedAt?: Record<string, string>, lastVisitedFieldId?: string|null }} data
  * @param {string|null} [userId]
  * @param {{ skipRemote?: boolean }} [options]
- * @returns {Promise<boolean>} whether remote sync succeeded (or was not needed)
+ * @returns {Promise<boolean>}
  */
 export async function saveProgress(data, userId, options = {}) {
+  const completedTopicIds = Array.isArray(data?.completedTopicIds)
+    ? Array.from(new Set(data.completedTopicIds.filter((id) => typeof id === 'string')))
+    : []
+
   const cleanPayload = {
-    completedTopicIds: Array.isArray(data?.completedTopicIds)
-      ? Array.from(new Set(data.completedTopicIds.filter((id) => typeof id === 'string')))
-      : [],
+    completedTopicIds,
+    topicCompletedAt: sanitizeTimestamps(data?.topicCompletedAt, completedTopicIds),
     lastVisitedFieldId:
       typeof data?.lastVisitedFieldId === 'string' && data.lastVisitedFieldId.trim().length > 0
         ? data.lastVisitedFieldId.trim()
@@ -194,9 +217,6 @@ export async function saveProgress(data, userId, options = {}) {
 
 /**
  * Resets progress on the backend (single track via `?fieldId=`, or all tracks when omitted).
- * @param {string|null} [fieldId]
- * @param {string|null} [userId]
- * @returns {Promise<void>}
  */
 export async function resetRemoteProgress(fieldId = null, userId) {
   if (!shouldSyncRemote(userId)) return
@@ -212,11 +232,7 @@ export async function resetRemoteProgress(fieldId = null, userId) {
 }
 
 /**
- * On login, merges any guest progress into the authenticated user's account via the server API.
- * Clears guest localStorage only after the server confirms the merge so nothing is lost on errors.
- *
- * @param {string} userId
- * @returns {Promise<{ merged: boolean, totalCompleted: number }>}
+ * Merges guest progress (and completion timestamps) into the authenticated user's account.
  */
 export async function mergeGuestProgressIntoUser(userId) {
   if (!userId) return { merged: false, totalCompleted: 0 }
@@ -231,20 +247,21 @@ export async function mergeGuestProgressIntoUser(userId) {
           method: 'POST',
           body: JSON.stringify({
             guestCompletedTopicIds: guestProgress.completedTopicIds,
+            guestTopicCompletedAt: guestProgress.topicCompletedAt,
             guestLastVisitedFieldId: guestProgress.lastVisitedFieldId,
           }),
         })
 
+        const completedTopicIds = Array.isArray(res?.data?.completedTopicIds)
+          ? res.data.completedTopicIds
+          : []
         const merged = {
-          completedTopicIds: Array.isArray(res?.data?.completedTopicIds)
-            ? res.data.completedTopicIds
-            : [],
+          completedTopicIds,
+          topicCompletedAt: sanitizeTimestamps(res?.data?.topicCompletedAt, completedTopicIds),
           lastVisitedFieldId: res?.data?.lastVisitedFieldId || null,
         }
         writeLocalProgress(merged, userId)
-
-        // Clear guest progress only after confirmed server merge
-        writeLocalProgress(DEFAULT_STATE, 'guest')
+        writeLocalProgress({ ...DEFAULT_STATE, topicCompletedAt: {} }, 'guest')
 
         return {
           merged: guestProgress.completedTopicIds.length > 0,
@@ -258,7 +275,6 @@ export async function mergeGuestProgressIntoUser(userId) {
       if (err?.status !== 401) {
         reportSyncError('mergeGuestProgress', err)
       }
-      // Fall through to local union merge so progress isn't lost offline
     }
   }
 
@@ -269,11 +285,21 @@ export async function mergeGuestProgressIntoUser(userId) {
         ...guestProgress.completedTopicIds,
       ])
       const mergedTopics = Array.from(unionSet)
+      const mergedTimestamps = { ...localUserProgress.topicCompletedAt }
+      for (const [id, iso] of Object.entries(guestProgress.topicCompletedAt)) {
+        if (!mergedTimestamps[id] || Date.parse(iso) < Date.parse(mergedTimestamps[id])) {
+          mergedTimestamps[id] = iso
+        }
+      }
       const mergedLastVisited =
         localUserProgress.lastVisitedFieldId || guestProgress.lastVisitedFieldId || null
 
       writeLocalProgress(
-        { completedTopicIds: mergedTopics, lastVisitedFieldId: mergedLastVisited },
+        {
+          completedTopicIds: mergedTopics,
+          topicCompletedAt: mergedTimestamps,
+          lastVisitedFieldId: mergedLastVisited,
+        },
         userId
       )
       return { merged: true, totalCompleted: mergedTopics.length }
@@ -337,11 +363,6 @@ function removeLocalProfile(userId) {
   }
 }
 
-/**
- * Loads the user's quiz profile and personalized roadmap.
- * @param {string|null} [userId]
- * @returns {Promise<{ answers: Object, generatedRoadmap: Object, completedAt: string, version: number }|null>}
- */
 export async function loadProfile(userId) {
   const local = readLocalProfile(userId)
 
@@ -371,12 +392,6 @@ export async function loadProfile(userId) {
   }
 }
 
-/**
- * Saves the user's quiz profile locally and to the backend API when signed in.
- * @param {{ answers: Object, generatedRoadmap: Object }} profileData
- * @param {string|null} [userId]
- * @returns {Promise<boolean>} whether remote sync succeeded (or was not needed)
- */
 export async function saveProfile(profileData, userId) {
   const payload = {
     answers: profileData?.answers || {},
@@ -403,11 +418,6 @@ export async function saveProfile(profileData, userId) {
   }
 }
 
-/**
- * Clears the user's profile locally and on the backend API when signed in.
- * @param {string|null} [userId]
- * @returns {Promise<void>}
- */
 export async function clearProfile(userId) {
   removeLocalProfile(userId)
 
@@ -422,11 +432,6 @@ export async function clearProfile(userId) {
   }
 }
 
-/**
- * Adopts a guest quiz profile upon sign-in if the user does not yet have one.
- * @param {string} userId
- * @returns {Promise<boolean>}
- */
 export async function adoptGuestProfile(userId) {
   if (!userId) return false
   try {
@@ -486,11 +491,6 @@ function writeLocalUiPrefs(prefs, userId) {
   }
 }
 
-/**
- * Loads UI preferences (e.g. viewMode 'map' | 'list', focusMode boolean).
- * @param {string|null} [userId]
- * @returns {Promise<{ viewMode: 'map'|'list'|null, focusMode: boolean|null }>}
- */
 export async function loadUiPrefs(userId) {
   const local = readLocalUiPrefs(userId)
 
@@ -514,12 +514,6 @@ export async function loadUiPrefs(userId) {
   }
 }
 
-/**
- * Saves UI preferences locally and syncs to the backend API when signed in.
- * @param {{ viewMode?: 'map'|'list', focusMode?: boolean }} prefs
- * @param {string|null} [userId]
- * @returns {Promise<void>}
- */
 export async function saveUiPrefs(prefs, userId) {
   writeLocalUiPrefs(prefs, userId)
 

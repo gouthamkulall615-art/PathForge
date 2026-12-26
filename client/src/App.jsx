@@ -1,19 +1,21 @@
-import { useEffect, useMemo, lazy, Suspense } from 'react'
+import { useEffect, useMemo, useState, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { AuthProvider } from './contexts/AuthContext'
 import { ProgressProvider } from './contexts/ProgressContext'
 import { ProfileProvider, useProfile } from './contexts/ProfileContext'
 import Navbar from './components/Navbar'
+import SearchPalette from './components/SearchPalette'
 import RoadmapView from './components/RoadmapView'
 import OnboardingQuiz from './components/onboarding/OnboardingQuiz'
 import MyPath from './components/MyPath'
 import LoginPage from './pages/LoginPage'
+import ProfilePage from './pages/ProfilePage'
 import { FIELDS } from './data/fields'
 
 const Landing = lazy(() => import('./pages/Landing'))
 
-function SkyShell({ activeSection, children }) {
+function SkyShell({ activeSection, onOpenSearch, children }) {
   return (
     <div className="relative isolate min-h-screen overflow-x-clip text-[#0a2a72]">
       <div
@@ -28,7 +30,7 @@ function SkyShell({ activeSection, children }) {
             'radial-gradient(closest-side, rgba(90,166,247,0.28), rgba(90,166,247,0) 70%)',
         }}
       />
-      <Navbar activeSection={activeSection} />
+      <Navbar activeSection={activeSection} onOpenSearch={onOpenSearch} />
       <main className="px-4 sm:px-6 max-w-6xl mx-auto py-6 sm:py-8">
         {children}
       </main>
@@ -72,13 +74,18 @@ function HomeRoute() {
   )
 }
 
-function TrackPage() {
+function TrackPage({ onOpenSearch }) {
   const { fieldId } = useParams()
   const navigate = useNavigate()
   const { search } = useLocation()
-  const missingSkills = useMemo(() => {
-    const value = new URLSearchParams(search).get('missing') || ''
-    return value.split(',').map((skill) => skill.trim()).filter(Boolean)
+
+  const { missingSkills, searchQuery } = useMemo(() => {
+    const params = new URLSearchParams(search)
+    const missingRaw = params.get('missing') || ''
+    return {
+      missingSkills: missingRaw.split(',').map((skill) => skill.trim()).filter(Boolean),
+      searchQuery: params.get('q') || '',
+    }
   }, [search])
 
   const selectedField = useMemo(
@@ -97,9 +104,10 @@ function TrackPage() {
   if (!selectedField) return null
 
   return (
-    <SkyShell activeSection="tracks">
+    <SkyShell activeSection="tracks" onOpenSearch={onOpenSearch}>
       <RoadmapView
         field={selectedField}
+        searchQuery={searchQuery}
         missingSkills={missingSkills}
         onBack={() => navigate('/#tracks')}
       />
@@ -107,11 +115,11 @@ function TrackPage() {
   )
 }
 
-function MyPathPage() {
+function MyPathPage({ onOpenSearch }) {
   const navigate = useNavigate()
 
   return (
-    <SkyShell activeSection="mypath">
+    <SkyShell activeSection="mypath" onOpenSearch={onOpenSearch}>
       <MyPath
         onRetakeQuiz={() => navigate('/quiz')}
         onViewStandardRoadmap={(fieldId) => navigate(`/tracks/${fieldId}`)}
@@ -120,7 +128,15 @@ function MyPathPage() {
   )
 }
 
-function QuizPage() {
+function ProfileRoute({ onOpenSearch }) {
+  return (
+    <SkyShell activeSection="profile" onOpenSearch={onOpenSearch}>
+      <ProfilePage />
+    </SkyShell>
+  )
+}
+
+function QuizPage({ onOpenSearch }) {
   const navigate = useNavigate()
   const { saveQuizAnswers } = useProfile()
 
@@ -142,12 +158,47 @@ function QuizPage() {
   }
 
   return (
-    <SkyShell activeSection="quiz">
+    <SkyShell activeSection="quiz" onOpenSearch={onOpenSearch}>
       <OnboardingQuiz
         onComplete={handleQuizComplete}
         onSkip={handleQuizSkip}
       />
     </SkyShell>
+  )
+}
+
+function AppRoutes() {
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  // Global Ctrl+K / Cmd+K shortcut across every route
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  const openSearch = () => setSearchOpen(true)
+
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<HomeRoute />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<LoginPage />} />
+        <Route path="/tracks" element={<Navigate to="/#tracks" replace />} />
+        <Route path="/tracks/:fieldId" element={<TrackPage onOpenSearch={openSearch} />} />
+        <Route path="/my-path" element={<MyPathPage onOpenSearch={openSearch} />} />
+        <Route path="/profile" element={<ProfileRoute onOpenSearch={openSearch} />} />
+        <Route path="/quiz" element={<QuizPage onOpenSearch={openSearch} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <SearchPalette isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+    </>
   )
 }
 
@@ -158,16 +209,7 @@ const App = () => {
         <AuthProvider>
           <ProgressProvider>
             <ProfileProvider>
-              <Routes>
-                <Route path="/" element={<HomeRoute />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<LoginPage />} />
-                <Route path="/tracks" element={<Navigate to="/#tracks" replace />} />
-                <Route path="/tracks/:fieldId" element={<TrackPage />} />
-                <Route path="/my-path" element={<MyPathPage />} />
-                <Route path="/quiz" element={<QuizPage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
+              <AppRoutes />
             </ProfileProvider>
           </ProgressProvider>
         </AuthProvider>

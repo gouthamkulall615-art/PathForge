@@ -20,6 +20,7 @@ import { useProfile } from '../../contexts/ProfileContext'
 import { layoutRoadmap } from '../../lib/layoutRoadmap'
 import { usePanZoom } from '../../hooks/usePanZoom'
 import { getTopicId } from '../../lib/topicId'
+import { matchesTopicSkill } from '../../lib/topicSkillMatch'
 import { MapCanvas } from './MapCanvas'
 import { MapControls } from './MapControls'
 import { MiniMap } from './MiniMap'
@@ -28,6 +29,7 @@ import { NodePanel } from './NodePanel'
 export default function RoadmapMap({
   field,
   searchQuery = '',
+  missingSkills = [],
   onSwitchToList,
 }) {
   const { completed, toggleTopic, getFieldProgress } = useProgress()

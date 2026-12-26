@@ -9,15 +9,21 @@ const ProgressContext = createContext(null)
 export function ProgressProvider({ children }) {
   const { user } = useAuth()
   const [completed, setCompleted] = useState(() => new Set())
+  const [topicCompletedAt, setTopicCompletedAt] = useState(() => ({}))
   const [lastVisitedFieldId, setLastVisitedFieldId] = useState(null)
   const [isLoaded, setIsLoaded] = useState(false)
 
   const completedRef = useRef(completed)
+  const timestampsRef = useRef(topicCompletedAt)
   const lastVisitedRef = useRef(lastVisitedFieldId)
 
   useEffect(() => {
     completedRef.current = completed
   }, [completed])
+
+  useEffect(() => {
+    timestampsRef.current = topicCompletedAt
+  }, [topicCompletedAt])
 
   useEffect(() => {
     lastVisitedRef.current = lastVisitedFieldId
@@ -31,10 +37,15 @@ export function ProgressProvider({ children }) {
     loadProgress(currentUid).then((data) => {
       if (mounted) {
         const nextSet = new Set(data.completedTopicIds || [])
+        const nextTs = data.topicCompletedAt && typeof data.topicCompletedAt === 'object'
+          ? { ...data.topicCompletedAt }
+          : {}
         const nextField = data.lastVisitedFieldId || null
         completedRef.current = nextSet
+        timestampsRef.current = nextTs
         lastVisitedRef.current = nextField
         setCompleted(nextSet)
+        setTopicCompletedAt(nextTs)
         setLastVisitedFieldId(nextField)
         setIsLoaded(true)
       }
@@ -45,50 +56,55 @@ export function ProgressProvider({ children }) {
     }
   }, [user?.id])
 
-  // Helper to persist current state for the active user context
   const persist = useCallback(
-    (newCompletedSet, newLastVisited) => {
+    (newCompletedSet, newTimestamps, newLastVisited, options) => {
       const currentUid = user?.id || 'guest'
       saveProgress(
         {
           completedTopicIds: Array.from(newCompletedSet),
+          topicCompletedAt: newTimestamps,
           lastVisitedFieldId: newLastVisited,
         },
-        currentUid
+        currentUid,
+        options
       )
     },
     [user?.id]
   )
 
-  // Toggle a single topic by ID (kept pure outside setState updater for StrictMode)
   const toggleTopic = useCallback(
     (topicId) => {
       if (!topicId) return
       const next = new Set(completedRef.current)
+      const nextTs = { ...timestampsRef.current }
+
       if (next.has(topicId)) {
         next.delete(topicId)
+        delete nextTs[topicId]
       } else {
         next.add(topicId)
+        nextTs[topicId] = new Date().toISOString()
       }
+
       completedRef.current = next
+      timestampsRef.current = nextTs
       setCompleted(next)
-      persist(next, lastVisitedRef.current)
+      setTopicCompletedAt(nextTs)
+      persist(next, nextTs, lastVisitedRef.current)
     },
     [persist]
   )
 
-  // Set the most recently viewed or progressed field
   const setLastVisited = useCallback(
     (fieldId) => {
       if (!fieldId || lastVisitedRef.current === fieldId) return
       lastVisitedRef.current = fieldId
       setLastVisitedFieldId(fieldId)
-      persist(completedRef.current, fieldId)
+      persist(completedRef.current, timestampsRef.current, fieldId)
     },
     [persist]
   )
 
-  // Calculate progress for a specific phase
   const getPhaseProgress = useCallback(
     (phase) => {
       if (!phase || !Array.isArray(phase.topics)) {
@@ -111,7 +127,6 @@ export function ProgressProvider({ children }) {
     [completed]
   )
 
-  // Calculate progress for an entire field
   const getFieldProgress = useCallback(
     (field) => {
       if (!field || !Array.isArray(field.phases)) {
@@ -130,7 +145,6 @@ export function ProgressProvider({ children }) {
     [getPhaseProgress]
   )
 
-  // Reset progress for a single field (local cache + server DELETE /api/progress?fieldId=)
   const resetField = useCallback(
     (fieldId) => {
       const field = FIELDS.find((f) => f.id === fieldId)
@@ -144,50 +158,42 @@ export function ProgressProvider({ children }) {
       }
 
       const next = new Set(completedRef.current)
+      const nextTs = { ...timestampsRef.current }
       for (const id of fieldTopicIds) {
         next.delete(id)
+        delete nextTs[id]
       }
       completedRef.current = next
+      timestampsRef.current = nextTs
       setCompleted(next)
+      setTopicCompletedAt(nextTs)
 
       const currentUid = user?.id || 'guest'
-      saveProgress(
-        {
-          completedTopicIds: Array.from(next),
-          lastVisitedFieldId: lastVisitedRef.current,
-        },
-        currentUid,
-        { skipRemote: true }
-      )
-      // Sync single-track reset with server using explicit field reset route
+      persist(next, nextTs, lastVisitedRef.current, { skipRemote: true })
       resetRemoteProgress(fieldId, currentUid)
     },
-    [user?.id]
+    [user?.id, persist]
   )
 
-  // Reset all progress across all fields for active context
   const resetAll = useCallback(() => {
     const next = new Set()
+    const nextTs = {}
     completedRef.current = next
+    timestampsRef.current = nextTs
     lastVisitedRef.current = null
     setCompleted(next)
+    setTopicCompletedAt(nextTs)
     setLastVisitedFieldId(null)
 
     const currentUid = user?.id || 'guest'
-    saveProgress(
-      {
-        completedTopicIds: [],
-        lastVisitedFieldId: null,
-      },
-      currentUid,
-      { skipRemote: true }
-    )
+    persist(next, nextTs, null, { skipRemote: true })
     resetRemoteProgress(null, currentUid)
-  }, [user?.id])
+  }, [user?.id, persist])
 
   const value = useMemo(
     () => ({
       completed,
+      topicCompletedAt,
       isLoaded,
       lastVisitedFieldId,
       toggleTopic,
@@ -199,6 +205,7 @@ export function ProgressProvider({ children }) {
     }),
     [
       completed,
+      topicCompletedAt,
       isLoaded,
       lastVisitedFieldId,
       toggleTopic,

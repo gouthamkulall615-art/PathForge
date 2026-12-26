@@ -10,6 +10,34 @@ function sendDbUnavailable(res) {
   })
 }
 
+function serializeTimestamps(value) {
+  if (!value) return {}
+  if (value instanceof Map) {
+    return Object.fromEntries(value.entries())
+  }
+  if (typeof value === 'object') {
+    return { ...value }
+  }
+  return {}
+}
+
+function sanitizeTimestamps(raw, allowedTopicIds) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  const allowedSet = allowedTopicIds ? new Set(allowedTopicIds) : null
+
+  const entries = raw instanceof Map ? raw.entries() : Object.entries(raw)
+  for (const [key, val] of entries) {
+    if (typeof key !== 'string' || !key.trim()) continue
+    if (allowedSet && !allowedSet.has(key)) continue
+    if (typeof val !== 'string') continue
+    const ms = Date.parse(val)
+    if (!Number.isFinite(ms)) continue
+    out[key] = new Date(ms).toISOString()
+  }
+  return out
+}
+
 /**
  * Loads progress for the authenticated user.
  * GET /api/progress
@@ -24,6 +52,7 @@ export async function getProgress(req, res, next) {
       success: true,
       data: {
         completedTopicIds: doc?.completedTopicIds || [],
+        topicCompletedAt: serializeTimestamps(doc?.topicCompletedAt),
         lastVisitedFieldId: doc?.lastVisitedFieldId || null,
       },
     })
@@ -41,11 +70,13 @@ export async function saveProgress(req, res, next) {
     if (!isDbConnected()) return sendDbUnavailable(res)
 
     const userId = req.user.id
-    const { completedTopicIds, lastVisitedFieldId } = req.body || {}
+    const { completedTopicIds, topicCompletedAt, lastVisitedFieldId } = req.body || {}
 
     const cleanTopics = Array.isArray(completedTopicIds)
       ? Array.from(new Set(completedTopicIds.filter((id) => typeof id === 'string' && id.trim())))
       : []
+
+    const cleanTimestamps = sanitizeTimestamps(topicCompletedAt, cleanTopics)
 
     const cleanLastVisited =
       typeof lastVisitedFieldId === 'string' && lastVisitedFieldId.trim()
@@ -57,6 +88,7 @@ export async function saveProgress(req, res, next) {
       {
         userId,
         completedTopicIds: cleanTopics,
+        topicCompletedAt: cleanTimestamps,
         lastVisitedFieldId: cleanLastVisited,
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -66,6 +98,7 @@ export async function saveProgress(req, res, next) {
       success: true,
       data: {
         completedTopicIds: doc.completedTopicIds,
+        topicCompletedAt: serializeTimestamps(doc.topicCompletedAt),
         lastVisitedFieldId: doc.lastVisitedFieldId,
       },
     })
@@ -75,7 +108,7 @@ export async function saveProgress(req, res, next) {
 }
 
 /**
- * Merges guest progress (union of completed topics) into user's account.
+ * Merges guest progress (union of completed topics + earliest completion timestamp) into user's account.
  * POST /api/progress/merge-guest
  */
 export async function mergeGuestProgress(req, res, next) {
@@ -83,27 +116,44 @@ export async function mergeGuestProgress(req, res, next) {
     if (!isDbConnected()) return sendDbUnavailable(res)
 
     const userId = req.user.id
-    const { guestCompletedTopicIds = [], guestLastVisitedFieldId = null } = req.body || {}
+    const {
+      guestCompletedTopicIds = [],
+      guestTopicCompletedAt = {},
+      guestLastVisitedFieldId = null,
+    } = req.body || {}
 
     const validGuestTopics = Array.isArray(guestCompletedTopicIds)
       ? guestCompletedTopicIds.filter((id) => typeof id === 'string' && id.trim()).map((id) => id.trim())
       : []
 
     const doc = await Progress.findOne({ userId })
+    const existingTopics = new Set(doc?.completedTopicIds || [])
+    const existingTimestamps = serializeTimestamps(doc?.topicCompletedAt)
+
     if (validGuestTopics.length === 0 && !guestLastVisitedFieldId) {
       return res.status(200).json({
         success: true,
         message: 'No guest topics to merge.',
         data: {
           completedTopicIds: doc?.completedTopicIds || [],
+          topicCompletedAt: existingTimestamps,
           lastVisitedFieldId: doc?.lastVisitedFieldId || null,
         },
       })
     }
 
-    const existingTopics = new Set(doc?.completedTopicIds || [])
     for (const id of validGuestTopics) {
       existingTopics.add(id)
+    }
+
+    const mergedTopics = Array.from(existingTopics)
+    const cleanGuestTs = sanitizeTimestamps(guestTopicCompletedAt, validGuestTopics)
+    const mergedTimestamps = sanitizeTimestamps(existingTimestamps, mergedTopics)
+
+    for (const [id, iso] of Object.entries(cleanGuestTs)) {
+      if (!mergedTimestamps[id] || Date.parse(iso) < Date.parse(mergedTimestamps[id])) {
+        mergedTimestamps[id] = iso
+      }
     }
 
     const mergedLastVisited =
@@ -116,7 +166,8 @@ export async function mergeGuestProgress(req, res, next) {
       { userId },
       {
         userId,
-        completedTopicIds: Array.from(existingTopics),
+        completedTopicIds: mergedTopics,
+        topicCompletedAt: mergedTimestamps,
         lastVisitedFieldId: mergedLastVisited,
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -127,6 +178,7 @@ export async function mergeGuestProgress(req, res, next) {
       message: 'Guest progress successfully merged.',
       data: {
         completedTopicIds: updated.completedTopicIds,
+        topicCompletedAt: serializeTimestamps(updated.topicCompletedAt),
         lastVisitedFieldId: updated.lastVisitedFieldId,
       },
     })
@@ -162,12 +214,19 @@ export async function resetProgress(req, res, next) {
         doc.completedTopicIds = doc.completedTopicIds.filter(
           (id) => !prefixes.some((prefix) => id.startsWith(prefix))
         )
+        const nextTs = {}
+        for (const [id, iso] of Object.entries(serializeTimestamps(doc.topicCompletedAt))) {
+          if (!prefixes.some((prefix) => id.startsWith(prefix))) {
+            nextTs[id] = iso
+          }
+        }
+        doc.topicCompletedAt = nextTs
         await doc.save()
       }
     } else {
       await Progress.findOneAndUpdate(
         { userId },
-        { completedTopicIds: [], lastVisitedFieldId: null }
+        { completedTopicIds: [], topicCompletedAt: {}, lastVisitedFieldId: null }
       )
     }
 

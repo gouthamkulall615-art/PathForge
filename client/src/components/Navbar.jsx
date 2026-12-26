@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useProfile } from '../contexts/ProfileContext'
-import { Menu, X, LogIn, LogOut, Compass, RotateCcw } from 'lucide-react'
+import { useProgress } from '../contexts/ProgressContext'
+import { getStreakStats } from '../lib/streakStats'
+import { Menu, X, LogIn, LogOut, Compass, RotateCcw, Search, Flame, User } from 'lucide-react'
 
 function getInitials(name) {
   if (!name) return 'U'
@@ -11,9 +13,10 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-export default function Navbar({ activeSection, onNavigate }) {
+export default function Navbar({ activeSection, onNavigate, onOpenSearch }) {
   const { user, logout, isGoogleConfigured } = useAuth()
   const { hasProfile } = useProfile()
+  const { completed, topicCompletedAt } = useProgress()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -21,6 +24,11 @@ export default function Navbar({ activeSection, onNavigate }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [failedAvatarUrl, setFailedAvatarUrl] = useState(null)
   const userMenuRef = useRef(null)
+
+  const { currentStreak } = useMemo(
+    () => getStreakStats(topicCompletedAt, completed, [], { weeks: 1, recentLimit: 0 }),
+    [topicCompletedAt, completed]
+  )
 
   const navLinks = [
     ...(hasProfile ? [{ label: 'My Path', id: 'mypath', to: '/my-path' }] : []),
@@ -142,8 +150,43 @@ export default function Navbar({ activeSection, onNavigate }) {
               })}
             </nav>
 
-            {/* Right: Auth Profile / Sign-in link (no theme toggle) */}
-            <div className="flex items-center gap-2">
+            {/* Right: Search trigger + Streak flame + Auth Profile */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {onOpenSearch && (
+                <button
+                  type="button"
+                  onClick={onOpenSearch}
+                  aria-label="Search tracks, topics, and resources (Ctrl+K)"
+                  title="Search (Ctrl+K)"
+                  className="inline-flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded-full border border-[#cfe2fb] bg-[#f5f7fa]/85 hover:bg-white hover:border-[#5aa6f7] text-[#35507f] hover:text-[#0a2a72] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]"
+                >
+                  <Search className="h-3.5 w-3.5 text-[#1146b8]" strokeWidth={1.9} />
+                  <span className="hidden lg:inline text-xs font-medium">Search</span>
+                  <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded bg-white border border-[#cfe2fb] text-[10px] font-semibold text-[#4a6490] leading-none">
+                    Ctrl K
+                  </kbd>
+                </button>
+              )}
+
+              <Link
+                to="/profile"
+                aria-label={`View profile and activity (${currentStreak}-day streak)`}
+                title={`${currentStreak}-day streak — view profile & activity heatmap`}
+                className={`inline-flex items-center gap-1 h-9 px-2.5 rounded-full border text-xs font-semibold tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0] ${
+                  activeSection === 'profile'
+                    ? 'border-[#5aa6f7] bg-[#e3efff] text-[#0a2a72]'
+                    : currentStreak > 0
+                      ? 'border-amber-300/80 bg-amber-50 text-amber-800 hover:border-amber-400'
+                      : 'border-[#cfe2fb] bg-[#f5f7fa]/85 text-[#4a6490] hover:bg-white hover:border-[#5aa6f7] hover:text-[#0a2a72]'
+                }`}
+              >
+                <Flame
+                  className={`h-3.5 w-3.5 ${currentStreak > 0 ? 'text-amber-600' : 'text-[#8aa0c4]'}`}
+                  strokeWidth={1.9}
+                />
+                <span>{currentStreak}</span>
+              </Link>
+
               {user ? (
                 <div className="relative" ref={userMenuRef}>
                   <button
@@ -187,6 +230,18 @@ export default function Navbar({ activeSection, onNavigate }) {
                       </div>
 
                       <div className="h-px bg-[#cfe2fb]/70 my-1" />
+
+                      <button
+                        onClick={() => {
+                          setUserMenuOpen(false)
+                          navigate('/profile')
+                        }}
+                        role="menuitem"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]/70 rounded-xl transition-colors text-left"
+                      >
+                        <User className="h-3.5 w-3.5 text-[#1146b8]" strokeWidth={1.75} />
+                        <span>Profile &amp; streaks</span>
+                      </button>
 
                       {hasProfile && (
                         <button
@@ -234,7 +289,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                 <Link
                   to="/login"
                   state={{ from: location.pathname }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full text-white shadow-[0_8px_20px_-8px_rgba(17,70,184,0.85)] hover:brightness-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]"
+                  className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs font-semibold rounded-full text-white shadow-[0_8px_20px_-8px_rgba(17,70,184,0.85)] hover:brightness-110 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6fe0]"
                   style={{ background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }}
                 >
                   <LogIn className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -306,6 +361,50 @@ export default function Navbar({ activeSection, onNavigate }) {
                   </button>
                 )
               })}
+
+              <Link
+                to="/profile"
+                onClick={() => setMobileOpen(false)}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 text-sm rounded-2xl transition-all ${
+                  activeSection === 'profile'
+                    ? 'font-semibold text-white shadow-[0_8px_18px_-8px_rgba(17,70,184,0.85)]'
+                    : 'font-medium text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]/70'
+                }`}
+                style={
+                  activeSection === 'profile'
+                    ? { background: 'linear-gradient(160deg, #5aa6f7 0%, #1146b8 100%)' }
+                    : undefined
+                }
+              >
+                <span>Profile &amp; streaks</span>
+                <span className="inline-flex items-center gap-1 text-xs tabular-nums">
+                  <Flame
+                    className={`h-3.5 w-3.5 ${
+                      activeSection === 'profile'
+                        ? 'text-white'
+                        : currentStreak > 0
+                          ? 'text-amber-600'
+                          : 'text-[#8aa0c4]'
+                    }`}
+                    strokeWidth={1.9}
+                  />
+                  {currentStreak}
+                </span>
+              </Link>
+
+              {onOpenSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false)
+                    onOpenSearch()
+                  }}
+                  className="w-full flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium text-[#35507f] hover:text-[#0a2a72] hover:bg-[#e3efff]/70 rounded-2xl transition-all"
+                >
+                  <Search className="h-4 w-4 text-[#1146b8]" strokeWidth={1.75} />
+                  <span>Search</span>
+                </button>
+              )}
             </nav>
 
             <div className="px-3 py-3 border-t border-[#cfe2fb] space-y-2">
