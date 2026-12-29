@@ -66,6 +66,8 @@ export default function SearchPalette({ isOpen, onClose }) {
   const { langFilter, setLangFilter } = useUiPrefs()
   const inputRef = useRef(null)
   const listRef = useRef(null)
+  const dialogRef = useRef(null)
+  const previousFocusRef = useRef(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -81,6 +83,7 @@ export default function SearchPalette({ isOpen, onClose }) {
 
   useEffect(() => {
     if (!isOpen) return undefined
+    previousFocusRef.current = document.activeElement
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const timer = setTimeout(() => {
@@ -89,6 +92,9 @@ export default function SearchPalette({ isOpen, onClose }) {
     return () => {
       clearTimeout(timer)
       document.body.style.overflow = prevOverflow
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus()
+      }
     }
   }, [isOpen])
 
@@ -126,6 +132,24 @@ export default function SearchPalette({ isOpen, onClose }) {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setActiveIndex((prev) => (results.length ? (prev - 1 + results.length) % results.length : 0))
+    } else if (e.key === 'Tab') {
+      const container = dialogRef.current
+      if (!container) return
+      const focusable = container.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+      if (!focusable.length) return
+      const firstEl = focusable[0]
+      const lastEl = focusable[focusable.length - 1]
+      if (e.shiftKey) {
+        if (document.activeElement === firstEl || !container.contains(document.activeElement)) {
+          e.preventDefault()
+          lastEl.focus()
+        }
+      } else if (document.activeElement === lastEl || !container.contains(document.activeElement)) {
+        e.preventDefault()
+        firstEl.focus()
+      }
     } else if (e.key === 'Enter' && results[safeActiveIndex]) {
       e.preventDefault()
       handleSelect(results[safeActiveIndex])
@@ -150,7 +174,10 @@ export default function SearchPalette({ isOpen, onClose }) {
       />
 
       {/* Palette container */}
-      <div className="relative z-10 w-full max-w-2xl rounded-3xl border border-[#cfe2fb] bg-white/95 backdrop-blur-xl shadow-[0_28px_80px_-24px_rgba(10,42,114,0.55)] overflow-hidden">
+      <div
+        ref={dialogRef}
+        className="relative z-10 w-full max-w-2xl rounded-3xl border border-[#cfe2fb] bg-white/95 backdrop-blur-xl shadow-[0_28px_80px_-24px_rgba(10,42,114,0.55)] overflow-hidden"
+      >
         {/* Search input bar */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-[#cfe2fb]/80">
           <Search className="h-5 w-5 text-[#1146b8] shrink-0" strokeWidth={1.75} aria-hidden="true" />

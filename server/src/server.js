@@ -10,6 +10,7 @@ import progressRoutes from './routes/progressRoutes.js'
 import profileRoutes from './routes/profileRoutes.js'
 import uiPrefsRoutes from './routes/uiPrefsRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js'
+import { createRateLimiter } from './middleware/rateLimit.js'
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -32,18 +33,28 @@ app.use(
       if (ALLOWED_ORIGINS.includes(normalized)) {
         return callback(null, true)
       }
-      return callback(new Error(`Origin not allowed by CORS: ${origin}`))
+      const corsErr = new Error(`Origin not allowed by CORS: ${origin}`)
+      corsErr.statusCode = 403
+      return callback(corsErr)
     },
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 )
-app.use(express.json({ limit: '2mb' }))
+app.use(express.json({ limit: '256kb' }))
 
-// Request Logging in development
-if (process.env.NODE_ENV !== 'test') {
+// Request Logging in development only
+if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'))
 }
+
+// Per-IP rate limiting (higher ceiling for general API, tighter for auth)
+const apiLimiter = createRateLimiter({ windowMs: 60_000, max: 120 })
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60_000,
+  max: 40,
+  message: 'Too many authentication attempts. Please try again shortly.',
+})
 
 // Health check endpoint (never exposes connection strings or secrets)
 app.get('/api/health', (req, res) => {
@@ -58,10 +69,10 @@ app.get('/api/health', (req, res) => {
 })
 
 // Mount API Routes
-app.use('/api/auth', authRoutes)
-app.use('/api/progress', progressRoutes)
-app.use('/api/profile', profileRoutes)
-app.use('/api/uiprefs', uiPrefsRoutes)
+app.use('/api/auth', authLimiter, authRoutes)
+app.use('/api/progress', apiLimiter, progressRoutes)
+app.use('/api/profile', apiLimiter, profileRoutes)
+app.use('/api/uiprefs', apiLimiter, uiPrefsRoutes)
 
 // 404 Handler
 app.use((req, res) => {

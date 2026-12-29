@@ -67,11 +67,11 @@ export default function FeatureGrid() {
                   </span>
                 </div>
                 <h3 className="font-display text-base font-semibold text-[#0a2a72] dark:text-white mb-1">
-                  Infinite canvas with real-time minimap
+                  Bounded canvas with real-time minimap
                 </h3>
                 <p className="text-xs text-[#4a6490] dark:text-white/65 leading-relaxed max-w-lg">
                   Navigate large curricula with mouse drag, trackpad pan, or pinch zoom from 0.4x to 1.6x.
-                  The corner minimap maintains viewport context at all scales.
+                  The corner minimap keeps your place at every zoom level.
                 </p>
               </div>
 
@@ -122,7 +122,7 @@ export default function FeatureGrid() {
                 </div>
                 <div className="flex items-center justify-between text-[10px] font-medium tabular-nums">
                   <span className="px-1.5 py-0.5 rounded-md bg-[#e3efff] dark:bg-white/10 text-[#1146b8] dark:text-[#9cc9ff] font-semibold">Arrows</span>
-                  <span className="text-[#4a6490] dark:text-white/65">Pan Canvas</span>
+                  <span className="text-[#4a6490] dark:text-white/65">Navigate Nodes</span>
                 </div>
               </div>
             </SpotlightCard>
@@ -217,7 +217,7 @@ export default function FeatureGrid() {
             </SpotlightCard>
           </div>
 
-          {/* Card 6: Zero Paywalls Integrity (wide span on lg) */}
+          {/* Card 6: Free Core Integrity (wide span on lg) */}
           <div className="sm:col-span-2 lg:col-span-3">
             <SpotlightCard className="h-full p-6 rounded-3xl border border-[#cfe2fb] dark:border-white/10 bg-white/70 dark:bg-white/[0.04] backdrop-blur-md shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)] hover:border-[#5aa6f7] hover:bg-white transition-colors flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="flex items-start gap-4">
@@ -229,17 +229,17 @@ export default function FeatureGrid() {
                 </div>
                 <div>
                   <h3 className="font-display text-base font-semibold text-[#0a2a72] dark:text-white mb-1">
-                    100% Free &amp; Open Curation
+                    Free Core &amp; Open Curation
                   </h3>
                   <p className="text-xs text-[#4a6490] dark:text-white/65 leading-relaxed max-w-xl">
-                    Every resource is verified to be freely accessible without credit cards, subscriptions, or paywalls.
-                    Maintained openly on GitHub by working practitioners.
+                    Every core phase is built around free videos and official docs — no subscriptions or paywalls required.
+                    Optional paid courses are listed separately at the end of each track.
                   </p>
                 </div>
               </div>
 
               <div className="shrink-0 font-medium tabular-nums tracking-[0.04em] text-xs text-[#1146b8] dark:text-[#9cc9ff] px-3.5 py-1.5 rounded-full bg-[#e3efff] dark:bg-white/10">
-                0 Paywalls · 0 Ads · 100% Free
+                Free Core · 0 Ads · Open Source
               </div>
             </SpotlightCard>
           </div>

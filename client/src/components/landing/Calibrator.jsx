@@ -17,7 +17,7 @@ function addDays(date, days) {
 
 export default function Calibrator() {
   const track = useMemo(
-    () => FIELDS.find((f) => f.id === 'fullstack') || FIELDS[0],
+    () => FIELDS.find((f) => f.id === 'frontend') || FIELDS[0],
     []
   )
   const phases = useMemo(() => track.phases.slice(0, 4), [track])

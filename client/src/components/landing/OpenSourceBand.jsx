@@ -65,7 +65,7 @@ export default function OpenSourceBand() {
         {/* GitHub Action Card */}
         <div className="flex flex-col gap-2 shrink-0">
           <a
-            href="https://github.com/yourusername/pathforge"
+            href="https://github.com/gouthamkulall615-art/PathForge"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3.5 px-5 py-3.5 rounded-3xl border border-[#cfe2fb] dark:border-white/10 bg-white/75 dark:bg-white/[0.04] backdrop-blur-md hover:border-[#5aa6f7] hover:bg-white transition-all group shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)]"

@@ -7,7 +7,7 @@ const _m = motion
 const FAQS = [
   {
     q: 'Is PathForge completely free?',
-    a: 'Yes. PathForge is 100% free and open source under the MIT license. Every track, roadmap, and linked tutorial/documentation resource is free to access. There are no paywalls, hidden premium tiers, or paid courses.',
+    a: 'Yes. PathForge itself is 100% free and open source under the MIT license, and every core roadmap phase is packed with free videos and official docs. Each track also lists optional paid courses at the end if you prefer a structured certification.',
   },
   {
     q: 'Do I need to create an account to use it?',
@@ -15,11 +15,11 @@ const FAQS = [
   },
   {
     q: 'How is the personalized roadmap generated? Is it an AI/LLM?',
-    a: 'No, it is not an LLM. PathForge uses deterministic, testable scoring logic. When you take the concept skill check, each question tests a specific concept area. If you score 4/5 or 5/5, that phase is marked "mastered" and skipped; lower scores flag the phase for "review" with real calendar milestones.',
+    a: 'No, it is not an LLM. PathForge uses deterministic, testable scoring logic. For non-beginners, answering every skill-check question for a phase correctly marks that phase "mastered" and skips it; partial answers flag it for "review" at half the hours, and zero correct keeps it as "learn" on your calendar. Complete beginners always start with Phase 1.',
   },
   {
     q: 'Can I switch or explore multiple engineering tracks?',
-    a: 'Yes. You can explore all 10 tracks simultaneously (Frontend, Backend, Full Stack, DevOps, Mobile, Data Science, AI/ML, Cyber Security, Cloud, and System Design) and switch between them anytime from the catalog.',
+    a: 'Yes. You can explore all 10 tracks simultaneously (Frontend Dev, Backend Dev, AI / ML, DevOps & Cloud, Cyber Security, UX / UI Design, Data Science, Mobile Dev, Cloud & Infra, and Blockchain / Web3) and switch between them anytime from the catalog.',
   },
   {
     q: 'What happens to my guest progress when I sign in?',
@@ -112,7 +112,7 @@ export default function FAQ() {
             id="faq-heading"
             className="font-display text-2xl sm:text-4xl font-bold text-[#0a2a72] dark:text-white tracking-tight"
           >
-            Frequently answered questions
+            Frequently asked questions
           </h2>
         </div>
         <div className="rounded-3xl border border-[#cfe2fb] dark:border-white/10 bg-white/75 dark:bg-white/[0.04] backdrop-blur-md divide-y divide-[#cfe2fb]/70 dark:divide-white/[0.06] px-5 sm:px-7 shadow-[0_18px_40px_-26px_rgba(17,70,184,0.45)]">

@@ -277,8 +277,9 @@ export default function RoadmapMap({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Don't intercept typing in inputs
-      if (e.target.closest('input, textarea, select')) return
+      // Don't intercept typing in inputs or shortcuts while a modal dialog is open
+      if (e.target.closest('input, textarea, select, [role="dialog"]')) return
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
 
       if (e.key === 'Escape') {
         if (selectedNode) {

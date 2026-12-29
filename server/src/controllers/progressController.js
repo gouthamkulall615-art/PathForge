@@ -4,9 +4,12 @@ import { getPhaseIdsForField } from '../config/fieldPhases.js'
 
 const MAX_NOTE_LENGTH = 2000
 const MAX_BOOKMARKS = 500
+const MAX_TOPICS = 500
 const MAX_URL_LENGTH = 500
 const MAX_PROJECT_TITLE = 140
 const MAX_PROJECT_NOTE = 600
+const MIN_TIMESTAMP_MS = Date.UTC(2020, 0, 1)
+const MAX_FUTURE_SKEW_MS = 24 * 60 * 60 * 1000
 
 function sendDbUnavailable(res) {
   return res.status(503).json({
@@ -48,29 +51,58 @@ function sanitizeTimestamps(raw, allowedTopicIds) {
   const out = {}
   if (!raw || typeof raw !== 'object') return out
   const allowedSet = allowedTopicIds ? new Set(allowedTopicIds) : null
+  const maxMs = Date.now() + MAX_FUTURE_SKEW_MS
 
   const entries = raw instanceof Map ? raw.entries() : Object.entries(raw)
+  let count = 0
   for (const [key, val] of entries) {
+    if (count >= MAX_TOPICS) break
     if (typeof key !== 'string' || !key.trim()) continue
     if (allowedSet && !allowedSet.has(key)) continue
     if (typeof val !== 'string') continue
     const ms = Date.parse(val)
-    if (!Number.isFinite(ms)) continue
+    if (!Number.isFinite(ms) || ms < MIN_TIMESTAMP_MS || ms > maxMs) continue
     out[key] = new Date(ms).toISOString()
+    count += 1
   }
   return out
+}
+
+function sanitizeTopicIds(raw) {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set()
+  const out = []
+  for (const id of raw) {
+    if (typeof id !== 'string') continue
+    const trimmed = id.trim()
+    if (!trimmed || trimmed.length > 160 || seen.has(trimmed)) continue
+    seen.add(trimmed)
+    out.push(trimmed)
+    if (out.length >= MAX_TOPICS) break
+  }
+  return out
+}
+
+function sanitizeFieldId(raw) {
+  if (typeof raw !== 'string') return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  return getPhaseIdsForField(trimmed) ? trimmed : null
 }
 
 function sanitizeNotes(raw) {
   const out = {}
   if (!raw || typeof raw !== 'object') return out
   const entries = raw instanceof Map ? raw.entries() : Object.entries(raw)
+  let count = 0
   for (const [key, val] of entries) {
-    if (typeof key !== 'string' || !key.trim()) continue
+    if (count >= MAX_TOPICS) break
+    if (typeof key !== 'string' || !key.trim() || key.length > 160) continue
     if (typeof val !== 'string') continue
     const trimmed = val.slice(0, MAX_NOTE_LENGTH).trim()
     if (!trimmed) continue
     out[key.trim()] = trimmed
+    count += 1
   }
   return out
 }
@@ -154,14 +186,8 @@ export async function saveProgress(req, res, next) {
     const userId = req.user.id
     const body = req.body || {}
 
-    const cleanTopics = Array.isArray(body.completedTopicIds)
-      ? Array.from(new Set(body.completedTopicIds.filter((id) => typeof id === 'string' && id.trim())))
-      : []
-
-    const cleanLastVisited =
-      typeof body.lastVisitedFieldId === 'string' && body.lastVisitedFieldId.trim()
-        ? body.lastVisitedFieldId.trim()
-        : null
+    const cleanTopics = sanitizeTopicIds(body.completedTopicIds)
+    const cleanLastVisited = sanitizeFieldId(body.lastVisitedFieldId)
 
     const update = {
       userId,
@@ -214,9 +240,8 @@ export async function mergeGuestProgress(req, res, next) {
       guestLastVisitedFieldId = null,
     } = req.body || {}
 
-    const validGuestTopics = Array.isArray(guestCompletedTopicIds)
-      ? guestCompletedTopicIds.filter((id) => typeof id === 'string' && id.trim()).map((id) => id.trim())
-      : []
+    const validGuestTopics = sanitizeTopicIds(guestCompletedTopicIds)
+    const cleanGuestFieldId = sanitizeFieldId(guestLastVisitedFieldId)
     const cleanGuestNotes = sanitizeNotes(guestTopicNotes)
     const cleanGuestBookmarks = sanitizeBookmarks(guestBookmarkedResourceUrls)
     const cleanGuestProjects = sanitizePhaseProjects(guestPhaseProjects)
@@ -227,7 +252,7 @@ export async function mergeGuestProgress(req, res, next) {
       Object.keys(cleanGuestNotes).length > 0 ||
       cleanGuestBookmarks.length > 0 ||
       Object.keys(cleanGuestProjects).length > 0 ||
-      Boolean(guestLastVisitedFieldId)
+      Boolean(cleanGuestFieldId)
 
     if (!hasAnythingToMerge) {
       return res.status(200).json({
@@ -265,11 +290,7 @@ export async function mergeGuestProgress(req, res, next) {
       ...sanitizePhaseProjects(doc?.phaseProjects),
     }
 
-    const mergedLastVisited =
-      doc?.lastVisitedFieldId ||
-      (typeof guestLastVisitedFieldId === 'string' && guestLastVisitedFieldId.trim()
-        ? guestLastVisitedFieldId.trim()
-        : null)
+    const mergedLastVisited = sanitizeFieldId(doc?.lastVisitedFieldId) || cleanGuestFieldId
 
     const updated = await Progress.findOneAndUpdate(
       { userId },

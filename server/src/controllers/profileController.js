@@ -1,6 +1,13 @@
 import { Profile } from '../models/Profile.js'
 import { isDbConnected } from '../config/db.js'
 
+const MAX_ANSWERS_BYTES = 32 * 1024
+const MAX_ROADMAP_BYTES = 128 * 1024
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 function sendDbUnavailable(res) {
   return res.status(503).json({
     success: false,
@@ -45,13 +52,58 @@ export async function saveProfile(req, res, next) {
     const userId = req.user.id
     const { answers, generatedRoadmap, completedAt } = req.body || {}
 
+    if (answers !== undefined && !isPlainObject(answers)) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_PROFILE',
+        message: 'Profile answers must be a JSON object.',
+      })
+    }
+
+    if (generatedRoadmap !== undefined && generatedRoadmap !== null && !isPlainObject(generatedRoadmap)) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_PROFILE',
+        message: 'Generated roadmap must be a JSON object or null.',
+      })
+    }
+
+    const cleanAnswers = answers || {}
+    const cleanRoadmap = generatedRoadmap || null
+
+    if (
+      Buffer.byteLength(JSON.stringify(cleanAnswers), 'utf8') > MAX_ANSWERS_BYTES ||
+      (cleanRoadmap && Buffer.byteLength(JSON.stringify(cleanRoadmap), 'utf8') > MAX_ROADMAP_BYTES)
+    ) {
+      return res.status(413).json({
+        success: false,
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Profile payload exceeds maximum allowed size.',
+      })
+    }
+
+    let cleanCompletedAt = new Date()
+    if (completedAt !== undefined && completedAt !== null) {
+      const parsedMs = typeof completedAt === 'string' || typeof completedAt === 'number'
+        ? Date.parse(String(completedAt))
+        : NaN
+      if (!Number.isFinite(parsedMs) || parsedMs < Date.UTC(2020, 0, 1) || parsedMs > Date.now() + 86_400_000) {
+        return res.status(400).json({
+          success: false,
+          code: 'INVALID_PROFILE',
+          message: 'Invalid completedAt timestamp.',
+        })
+      }
+      cleanCompletedAt = new Date(parsedMs)
+    }
+
     const doc = await Profile.findOneAndUpdate(
       { userId },
       {
         userId,
-        answers: answers || {},
-        generatedRoadmap: generatedRoadmap || null,
-        completedAt: completedAt || new Date(),
+        answers: cleanAnswers,
+        generatedRoadmap: cleanRoadmap,
+        completedAt: cleanCompletedAt,
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     )
