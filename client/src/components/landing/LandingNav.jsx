@@ -48,7 +48,8 @@ const LOGO_ELEMENT = (
 export default function LandingNav({
   ctaLabel = 'Start forging',
   githubUrl = 'https://github.com/gouthamkulall615-art/PathForge',
-  startTo = '/login',
+  startTo = '/quiz',
+  showSignIn = false,
 }) {
   const [onSky, setOnSky] = useState(true)
   const [activeHref, setActiveHref] = useState('')
@@ -95,9 +96,10 @@ export default function LandingNav({
         href: githubUrl,
         icon: <GitBranch className="h-4 w-4" aria-hidden="true" />,
       },
+      ...(showSignIn ? [{ label: 'Sign in', href: '/login' }] : []),
       { label: ctaLabel, href: startTo },
     ],
-    [ctaLabel, githubUrl, startTo]
+    [ctaLabel, githubUrl, startTo, showSignIn]
   )
 
   const pillStyle = useMemo(
@@ -174,6 +176,15 @@ export default function LandingNav({
           >
             <GitBranch className="h-4 w-4" aria-hidden="true" />
           </a>
+
+          {showSignIn && (
+            <Link
+              to="/login"
+              className={`inline-flex h-11 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap backdrop-blur-xl backdrop-saturate-150 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5aa6f7] ${actionGlass}`}
+            >
+              Sign in
+            </Link>
+          )}
 
           <Link
             to={startTo}

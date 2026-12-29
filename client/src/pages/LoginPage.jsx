@@ -9,7 +9,10 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const targetAfterAuth = location.state?.from || '/#tracks'
+  const params = new URLSearchParams(location.search)
+  const rawNext = params.get('next') || ''
+  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : null
+  const targetAfterAuth = safeNext || location.state?.from || '/#tracks'
   const isOffline = typeof navigator !== 'undefined' && !navigator.onLine
 
   // Once logged in (or if already logged in), send user straight to the 10 track cards (or previous track)

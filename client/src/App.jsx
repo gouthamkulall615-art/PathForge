@@ -144,7 +144,7 @@ function QuizPage({ onOpenSearch }) {
 
   const handleQuizComplete = async (answers) => {
     await saveQuizAnswers(answers)
-    navigate('/my-path')
+    navigate('/my-path', { state: { fromQuiz: true } })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

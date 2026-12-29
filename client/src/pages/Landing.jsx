@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ScrollTrigger } from '../lib/gsapSetup'
 import { useAuth } from '../contexts/AuthContext'
+import { useProfile } from '../contexts/ProfileContext'
 import LandingNav from '../components/landing/LandingNav'
 import Hero from '../components/landing/Hero'
 import StatsStrip from '../components/landing/StatsStrip'
@@ -18,12 +19,17 @@ const GITHUB_URL = 'https://github.com/gouthamkulall615-art/PathForge'
 
 export default function Landing() {
   const { user } = useAuth()
+  const { hasProfile } = useProfile()
   const { hash } = useLocation()
 
-  // Signed-in users clicking "Start forging" go straight to the 10 track cards;
-  // guests are routed to the login/signup page first.
-  const startTo = user ? '/#tracks' : '/login'
-  const ctaLabel = user ? 'Explore tracks' : 'Start forging'
+  // Let guests take the skill check first without forcing login upfront.
+  // Returning users or anyone with a saved path go straight to their path or tracks.
+  const startTo = hasProfile ? '/my-path' : user ? '/#tracks' : '/quiz'
+  const ctaLabel = hasProfile
+    ? 'Continue your path'
+    : user
+      ? 'Explore tracks'
+      : 'Start forging'
 
   // Keep landing page in its single sky-light theme.
   useEffect(() => {
@@ -59,6 +65,7 @@ export default function Landing() {
         ctaLabel={ctaLabel}
         githubUrl={GITHUB_URL}
         startTo={startTo}
+        showSignIn={!user}
       />
       <main id="main-content">
         {/* 1. Centered Sky Hero */}

@@ -1,4 +1,5 @@
-import { useState, useMemo, lazy, Suspense } from 'react'
+import { useState, useMemo, useCallback, lazy, Suspense } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   Compass,
   Calendar,
@@ -13,7 +14,9 @@ import {
   Layers,
   Target,
   Share2,
+  Cloud,
 } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
 import { useProfile } from '../contexts/ProfileContext'
 import { useProgress } from '../contexts/ProgressContext'
 import { getTopicId } from '../lib/topicId'
@@ -21,18 +24,43 @@ import { getShareStats } from '../lib/shareStats'
 import { FIELDS } from '../data/fields'
 import FieldIcon from './FieldIcon'
 import ResourceCard from './ResourceCard'
+import SaveProfilePrompt from './SaveProfilePrompt'
+
+const SAVE_PROMPT_KEY = 'pathforge:save_prompt_dismissed'
+
+function isSavePromptDismissed() {
+  try {
+    return typeof window !== 'undefined' && window.sessionStorage?.getItem(SAVE_PROMPT_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 const ShareModal = lazy(() => import('./share/ShareModal'))
 
 export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
+  const { user } = useAuth()
+  const location = useLocation()
   const { profile, roadmap, updatePreferences, isLoading } = useProfile()
   const { completed, toggleTopic } = useProgress()
 
   // State for quick schedule preference modal/dialog and share modal
   const [isEditingPreferences, setIsEditingPreferences] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
+  const [promptDismissed, setPromptDismissed] = useState(() => isSavePromptDismissed())
   const [tempHours, setTempHours] = useState(profile?.answers?.hoursPerWeek || '6-10')
   const [tempTimeframe, setTempTimeframe] = useState(profile?.answers?.targetTimeframe || '6m')
+
+  const showSavePrompt = Boolean(!user && roadmap && location.state?.fromQuiz && !promptDismissed)
+
+  const handleDismissSavePrompt = useCallback(() => {
+    setPromptDismissed(true)
+    try {
+      window.sessionStorage?.setItem(SAVE_PROMPT_KEY, '1')
+    } catch {
+      // Ignore storage errors
+    }
+  }, [])
 
   const primaryField = useMemo(
     () => FIELDS.find((f) => f.id === roadmap?.primaryFieldId) || null,
@@ -186,6 +214,28 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 animate-fade-in">
+      {/* Soft, non-blocking cloud-sync bar for guests */}
+      {!user && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#cfe2fb] bg-white/80 backdrop-blur-md px-4 py-3 text-xs text-[#35507f] shadow-[0_12px_28px_-22px_rgba(17,70,184,0.45)]">
+          <div className="flex items-center gap-2.5">
+            <Cloud className="h-4 w-4 text-[#1146b8] shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            <span>
+              Your path is saved <strong className="text-[#0a2a72]">only on this device</strong>. Sign in with Google to back it up and sync across phone &amp; laptop.
+            </span>
+          </div>
+          <Link
+            to="/login?next=/my-path"
+            className="inline-flex items-center justify-center shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold text-white shadow-[0_6px_14px_-6px_rgba(17,70,184,0.85)] transition hover:brightness-110"
+            style={{ background: 'linear-gradient(160deg, #3b8ff2 0%, #1146b8 100%)' }}
+          >
+            Sign in to save
+          </Link>
+        </div>
+      )}
+
+      {/* One-time soft save prompt right after finishing the quiz as a guest */}
+      <SaveProfilePrompt isOpen={showSavePrompt} onClose={handleDismissSavePrompt} />
+
       {/* ───────────────────────────────────────────────────────────── */}
       {/* TOP SUMMARY CARD                                              */}
       {/* ───────────────────────────────────────────────────────────── */}
