@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: 'How is the personalized roadmap generated? Is it an AI/LLM?',
-    a: 'No, it is not an LLM. PathForge uses deterministic, testable scoring logic. For non-beginners, answering every skill-check question for a phase correctly marks that phase "mastered" and skips it; partial answers flag it for "review" at half the hours, and zero correct keeps it as "learn" on your calendar. Complete beginners always start with Phase 1.',
+    a: 'The core roadmap uses deterministic, testable scoring logic — not an LLM. For non-beginners, answering every skill-check question for a phase correctly marks it "mastered" and skips it; partial answers flag it for "review" at half the hours, and zero correct keeps it as "learn" on your calendar. Optional Gemini AI sits on top to generate a study brief and portfolio project ideas without touching your schedule or verified links.',
   },
   {
     q: 'Can I switch or explore multiple engineering tracks?',

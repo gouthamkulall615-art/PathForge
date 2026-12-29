@@ -16,6 +16,14 @@ const profileSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: null,
     },
+    aiBrief: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    aiBriefHash: {
+      type: String,
+      default: null,
+    },
     completedAt: {
       type: Date,
       default: Date.now,

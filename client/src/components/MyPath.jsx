@@ -25,6 +25,7 @@ import { FIELDS } from '../data/fields'
 import FieldIcon from './FieldIcon'
 import ResourceCard from './ResourceCard'
 import SaveProfilePrompt from './SaveProfilePrompt'
+import AiStudyBriefCard from './AiStudyBriefCard'
 
 const SAVE_PROMPT_KEY = 'pathforge:save_prompt_dismissed'
 
@@ -410,6 +411,15 @@ export default function MyPath({ onRetakeQuiz, onViewStandardRoadmap }) {
           </div>
         )}
       </div>
+
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* OPTIONAL AI STUDY BRIEF & PORTFOLIO IDEAS                     */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <AiStudyBriefCard
+        roadmap={roadmap}
+        userId={user?.id || 'guest'}
+        serverBrief={profile?.aiBrief || null}
+      />
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* QUICK PREFERENCES EDIT MODAL                                 */}

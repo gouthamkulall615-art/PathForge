@@ -32,6 +32,7 @@ export async function getProfile(req, res, next) {
         ? {
             answers: doc.answers,
             generatedRoadmap: doc.generatedRoadmap,
+            aiBrief: doc.aiBrief || null,
             completedAt: doc.completedAt,
           }
         : null,

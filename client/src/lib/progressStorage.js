@@ -459,6 +459,7 @@ export async function loadProfile(userId) {
       const normalized = {
         answers: res.data.answers,
         generatedRoadmap: res.data.generatedRoadmap,
+        aiBrief: res.data.aiBrief || null,
         completedAt: res.data.completedAt || new Date().toISOString(),
         version: 1,
       }

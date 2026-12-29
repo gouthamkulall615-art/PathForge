@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js'
 import progressRoutes from './routes/progressRoutes.js'
 import profileRoutes from './routes/profileRoutes.js'
 import uiPrefsRoutes from './routes/uiPrefsRoutes.js'
+import aiRoutes from './routes/aiRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { createRateLimiter } from './middleware/rateLimit.js'
 
@@ -73,6 +74,7 @@ app.use('/api/auth', authLimiter, authRoutes)
 app.use('/api/progress', apiLimiter, progressRoutes)
 app.use('/api/profile', apiLimiter, profileRoutes)
 app.use('/api/uiprefs', apiLimiter, uiPrefsRoutes)
+app.use('/api/ai', aiRoutes)
 
 // 404 Handler
 app.use((req, res) => {
