@@ -6,7 +6,11 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!@|src/|node_modules/|.*\\..*).*)",
+      "source": "/api/:path*",
+      "destination": "https://pathforge-x4i0.onrender.com/api/:path*"
+    },
+    {
+      "source": "/((?!api/|@|src/|node_modules/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]
