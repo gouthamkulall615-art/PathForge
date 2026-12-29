@@ -7,7 +7,7 @@ const _m = motion
 const FAQS = [
   {
     q: 'Is PathForge completely free?',
-    a: 'Yes. PathForge itself is 100% free and open source under the MIT license, and every core roadmap phase is packed with free videos and official docs. Each track also lists optional paid courses at the end if you prefer a structured certification.',
+    a: 'Yes. PathForge itself is 100% free and open source, and every core roadmap phase is packed with free videos and official docs. Each track also lists optional paid courses at the end if you prefer a structured certification.',
   },
   {
     q: 'Do I need to create an account to use it?',

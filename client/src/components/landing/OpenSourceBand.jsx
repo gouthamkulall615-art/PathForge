@@ -46,7 +46,7 @@ export default function OpenSourceBand() {
             Built for developers, by developers.
           </h2>
           <p className="text-sm text-[#35507f] dark:text-white/70 leading-relaxed mb-4 max-w-lg">
-            PathForge is completely free under the MIT license. All tracks, curriculum phases, and algorithmic
+            PathForge is completely free and open source. All tracks, curriculum phases, and algorithmic
             node layouts live in public code. Contributions to curricula, resources, and translations are always welcome.
           </p>
 
