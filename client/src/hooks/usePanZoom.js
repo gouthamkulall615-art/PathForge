@@ -9,10 +9,11 @@
 
 import { useRef, useState, useCallback, useEffect } from 'react'
 
-const MIN_ZOOM = 0.45
+const MIN_ZOOM = 0.4
 const MAX_ZOOM = 1.6
 const ZOOM_STEP = 0.15
 const EDGE_MARGIN = 100
+const DRAG_THRESHOLD_PX = 6
 
 function clampAxis(tx, viewportSize, minCoord, maxCoord, zoom) {
   const scaledMin = minCoord * zoom
@@ -61,9 +62,21 @@ export function usePanZoom({
 
   const isDraggingRef = useRef(false)
   const dragStartRef = useRef({ startX: 0, startY: 0, initialX: 0, initialY: 0 })
-  const activePointersRef = useRef(new Map())
-  const prevPinchDistRef = useRef(null)
   const rafIdRef = useRef(null)
+  const touchStateRef = useRef({
+    active: false,
+    mode: 'none', // 'none' | 'pan' | 'pinch'
+    startX: 0,
+    startY: 0,
+    initialX: 0,
+    initialY: 0,
+    moved: false,
+    suppressClick: false,
+    suppressTimer: null,
+    prevDist: null,
+    prevMidX: 0,
+    prevMidY: 0,
+  })
 
   const clampPan = useCallback((x, y, zoom) => {
     const el = containerRef.current
@@ -266,9 +279,194 @@ export function usePanZoom({
     }
   }, [zoomAtPoint, applyTransform, clampPan, syncState])
 
-  // Pointer events: Pan & pinch-to-zoom
+  // Native touch handler for reliable mobile pan & two-finger pinch-to-zoom
+  // (works even when fingers land directly on topic/phase <button> nodes).
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const ts = touchStateRef.current
+
+    const scheduleSync = () => {
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current)
+      rafIdRef.current = requestAnimationFrame(syncState)
+    }
+
+    const scheduleClearSuppress = () => {
+      if (ts.suppressTimer) clearTimeout(ts.suppressTimer)
+      ts.suppressTimer = setTimeout(() => {
+        ts.suppressClick = false
+        ts.suppressTimer = null
+      }, 60)
+    }
+
+    const getTouchMetrics = (t1, t2) => ({
+      dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+      midX: (t1.clientX + t2.clientX) / 2,
+      midY: (t1.clientY + t2.clientY) / 2,
+    })
+
+    const onTouchStart = (e) => {
+      if (ts.suppressTimer) {
+        clearTimeout(ts.suppressTimer)
+        ts.suppressTimer = null
+      }
+
+      if (e.touches.length === 1) {
+        const t = e.touches[0]
+        ts.active = true
+        ts.mode = 'pan'
+        ts.startX = t.clientX
+        ts.startY = t.clientY
+        ts.initialX = transformRef.current.x
+        ts.initialY = transformRef.current.y
+        ts.moved = false
+        ts.suppressClick = false
+        ts.prevDist = null
+      } else if (e.touches.length >= 2) {
+        e.preventDefault()
+        const { dist, midX, midY } = getTouchMetrics(e.touches[0], e.touches[1])
+        ts.active = true
+        ts.mode = 'pinch'
+        ts.moved = true
+        ts.suppressClick = true
+        ts.prevDist = dist > 0 ? dist : null
+        ts.prevMidX = midX
+        ts.prevMidY = midY
+      }
+    }
+
+    const onTouchMove = (e) => {
+      if (!ts.active) return
+
+      if (e.touches.length >= 2) {
+        e.preventDefault()
+        const { dist, midX, midY } = getTouchMetrics(e.touches[0], e.touches[1])
+
+        if (ts.mode !== 'pinch' || !ts.prevDist) {
+          ts.mode = 'pinch'
+          ts.moved = true
+          ts.suppressClick = true
+          ts.prevDist = dist > 0 ? dist : null
+          ts.prevMidX = midX
+          ts.prevMidY = midY
+          return
+        }
+
+        const rect = el.getBoundingClientRect()
+        const cur = transformRef.current
+        const scaleFactor = dist / ts.prevDist
+        const newZoom = Math.min(Math.max(cur.zoom * scaleFactor, minZoom), maxZoom)
+
+        const prevCursorX = ts.prevMidX - rect.left
+        const prevCursorY = ts.prevMidY - rect.top
+        const worldX = (prevCursorX - cur.x) / cur.zoom
+        const worldY = (prevCursorY - cur.y) / cur.zoom
+
+        const curCursorX = midX - rect.left
+        const curCursorY = midY - rect.top
+        const clamped = clampPan(
+          curCursorX - worldX * newZoom,
+          curCursorY - worldY * newZoom,
+          newZoom
+        )
+
+        transformRef.current = { x: clamped.x, y: clamped.y, zoom: newZoom }
+        if (contentRef.current) {
+          contentRef.current.style.transition = ''
+        }
+        applyTransform(clamped.x, clamped.y, newZoom)
+        scheduleSync()
+
+        ts.prevDist = dist > 0 ? dist : ts.prevDist
+        ts.prevMidX = midX
+        ts.prevMidY = midY
+      } else if (e.touches.length === 1 && ts.mode === 'pan') {
+        const t = e.touches[0]
+        const dx = t.clientX - ts.startX
+        const dy = t.clientY - ts.startY
+
+        if (!ts.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) {
+          return
+        }
+
+        e.preventDefault()
+        ts.moved = true
+        ts.suppressClick = true
+
+        const clamped = clampPan(
+          ts.initialX + dx,
+          ts.initialY + dy,
+          transformRef.current.zoom
+        )
+        transformRef.current.x = clamped.x
+        transformRef.current.y = clamped.y
+        if (contentRef.current) {
+          contentRef.current.style.transition = ''
+        }
+        applyTransform(clamped.x, clamped.y, transformRef.current.zoom)
+        scheduleSync()
+      }
+    }
+
+    const onTouchEnd = (e) => {
+      if (e.touches.length === 1) {
+        // Re-anchor smoothly to the remaining finger after lifting from a pinch
+        const t = e.touches[0]
+        ts.mode = 'pan'
+        ts.startX = t.clientX
+        ts.startY = t.clientY
+        ts.initialX = transformRef.current.x
+        ts.initialY = transformRef.current.y
+        ts.prevDist = null
+        syncState()
+        return
+      }
+
+      if (e.touches.length === 0) {
+        const shouldSuppress = ts.moved
+        ts.active = false
+        ts.mode = 'none'
+        ts.prevDist = null
+        ts.moved = false
+        syncState()
+        if (shouldSuppress) {
+          ts.suppressClick = true
+          scheduleClearSuppress()
+        }
+      }
+    }
+
+    const onClickCapture = (e) => {
+      if (ts.suppressClick) {
+        e.preventDefault()
+        e.stopPropagation()
+        ts.suppressClick = false
+      }
+    }
+
+    el.addEventListener('touchstart', onTouchStart, { passive: false })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd, { passive: false })
+    el.addEventListener('touchcancel', onTouchEnd, { passive: false })
+    el.addEventListener('click', onClickCapture, true)
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+      el.removeEventListener('click', onClickCapture, true)
+      if (ts.suppressTimer) {
+        clearTimeout(ts.suppressTimer)
+        ts.suppressTimer = null
+      }
+    }
+  }, [applyTransform, clampPan, syncState, minZoom, maxZoom])
+
+  // Pointer events (mouse/pen only — touch is handled natively above)
   const onPointerDown = useCallback((e) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return
+    if (e.pointerType === 'touch') return
+    if (e.button !== 0) return
     if (e.target.closest('button, a, input, [role="button"], .no-pan')) {
       return
     }
@@ -278,68 +476,39 @@ export function usePanZoom({
       container.setPointerCapture(e.pointerId)
     }
 
-    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-
-    if (activePointersRef.current.size === 1) {
-      isDraggingRef.current = true
-      dragStartRef.current = {
-        startX: e.clientX,
-        startY: e.clientY,
-        initialX: transformRef.current.x,
-        initialY: transformRef.current.y,
-      }
-    } else if (activePointersRef.current.size === 2) {
-      isDraggingRef.current = false
-      const pts = Array.from(activePointersRef.current.values())
-      prevPinchDistRef.current = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+    isDraggingRef.current = true
+    dragStartRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      initialX: transformRef.current.x,
+      initialY: transformRef.current.y,
     }
   }, [])
 
   const onPointerMove = useCallback(
     (e) => {
-      if (!activePointersRef.current.has(e.pointerId)) return
-      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (e.pointerType === 'touch') return
+      if (!isDraggingRef.current) return
 
-      if (activePointersRef.current.size === 1 && isDraggingRef.current) {
-        const dx = e.clientX - dragStartRef.current.startX
-        const dy = e.clientY - dragStartRef.current.startY
-        const rawX = dragStartRef.current.initialX + dx
-        const rawY = dragStartRef.current.initialY + dy
-        const clamped = clampPan(rawX, rawY, transformRef.current.zoom)
+      const dx = e.clientX - dragStartRef.current.startX
+      const dy = e.clientY - dragStartRef.current.startY
+      const rawX = dragStartRef.current.initialX + dx
+      const rawY = dragStartRef.current.initialY + dy
+      const clamped = clampPan(rawX, rawY, transformRef.current.zoom)
 
-        transformRef.current.x = clamped.x
-        transformRef.current.y = clamped.y
-        applyTransform(clamped.x, clamped.y, transformRef.current.zoom)
-      } else if (activePointersRef.current.size === 2) {
-        const pts = Array.from(activePointersRef.current.values())
-        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
-
-        if (prevPinchDistRef.current) {
-          const delta = (dist - prevPinchDistRef.current) * 0.005
-          const midX = (pts[0].x + pts[1].x) / 2
-          const midY = (pts[0].y + pts[1].y) / 2
-          zoomAtPoint(midX, midY, delta)
-        }
-        prevPinchDistRef.current = dist
-      }
+      transformRef.current.x = clamped.x
+      transformRef.current.y = clamped.y
+      applyTransform(clamped.x, clamped.y, transformRef.current.zoom)
     },
-    [applyTransform, clampPan, zoomAtPoint]
+    [applyTransform, clampPan]
   )
 
   const onPointerUp = useCallback(
     (e) => {
-      if (activePointersRef.current.has(e.pointerId)) {
-        activePointersRef.current.delete(e.pointerId)
-      }
-
-      if (activePointersRef.current.size < 2) {
-        prevPinchDistRef.current = null
-      }
-
-      if (activePointersRef.current.size === 0) {
-        isDraggingRef.current = false
-        syncState()
-      }
+      if (e.pointerType === 'touch') return
+      if (!isDraggingRef.current) return
+      isDraggingRef.current = false
+      syncState()
     },
     [syncState]
   )
