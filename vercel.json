@@ -1,5 +1,5 @@
 {
-  "installCommand": "npm install",
+  "installCommand": "npm ci --prefix client --include=optional",
   "devCommand": "npm --prefix client run dev -- --port $PORT",
   "buildCommand": "npm run build --prefix client",
   "outputDirectory": "client/dist",
