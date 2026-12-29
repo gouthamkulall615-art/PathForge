@@ -24,15 +24,19 @@ const RIBBONS = [
 
 /* Builds the flight path as sampled points, with a few loop-the-loops. */
 function buildPath(W, H) {
-  const R = Math.max(36, Math.min(70, W * 0.05)); // loop radius
-  const amp = W * 0.3; // how far the path sways left and right
+  const isMobile = W < 640;
+  const R = isMobile ? Math.max(24, Math.min(44, W * 0.09)) : Math.max(36, Math.min(70, W * 0.05));
+  const amp = isMobile ? W * 0.34 : W * 0.3; // how far the path sways left and right
+  const offsetScale = isMobile ? 0.55 : 1;
+  const ribbonWidth = isMobile ? 3 : 4;
   const cx = W / 2;
   const waves = Math.max(2.2, H / 1700);
   const loops = [0.2, 0.48, 0.76].map((f) => f * H);
   const k = 2.6; // bigger = tighter loops
 
   const pts = [];
-  for (let s = -40; s <= H + 40; s += 8) {
+  const step = isMobile ? 12 : 8;
+  for (let s = -40; s <= H + 40; s += step) {
     const base = cx + amp * Math.sin((s / H) * Math.PI * 2 * waves);
     let env = 0;
     for (const c of loops) env += Math.exp(-Math.pow((s - c) / (R * 2.2), 2));
@@ -59,15 +63,16 @@ function buildPath(W, H) {
         const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         const nx = -(b.y - a.y) / len;
         const ny = (b.x - a.x) / len;
-        return `${i === 0 ? "M" : "L"}${(p.x + nx * offset).toFixed(1)} ${(p.y + ny * offset).toFixed(1)}`;
+        const scaled = offset * offsetScale;
+        return `${i === 0 ? "M" : "L"}${(p.x + nx * scaled).toFixed(1)} ${(p.y + ny * scaled).toFixed(1)}`;
       })
       .join(" ")
   );
 
-  return { pts, cum, total: cum[cum.length - 1], ribbons };
+  return { pts, cum, total: cum[cum.length - 1], ribbons, ribbonWidth, isMobile };
 }
 
-export default function PaperPlaneTrail({ tail = 1400, minWidth = 768 }) {
+export default function PaperPlaneTrail({ tail = 1400, minWidth = 0 }) {
   const reduce = useReducedMotion();
   const rootRef = useRef(null);
   const planeRef = useRef(null);
@@ -125,11 +130,12 @@ export default function PaperPlaneTrail({ tail = 1400, minWidth = 768 }) {
       const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
       plane.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`;
 
+      const effectiveTail = g.isMobile ? Math.min(tail, 850) : tail;
       const dist = g.cum[i] + (g.cum[j] - g.cum[i]) * t;
       pathRefs.current.forEach((el) => {
         if (!el) return;
-        el.style.strokeDasharray = `${tail} ${g.total + tail}`;
-        el.style.strokeDashoffset = `${tail - dist}`;
+        el.style.strokeDasharray = `${effectiveTail} ${g.total + effectiveTail}`;
+        el.style.strokeDashoffset = `${effectiveTail - dist}`;
       });
     };
 
@@ -168,6 +174,9 @@ export default function PaperPlaneTrail({ tail = 1400, minWidth = 768 }) {
   if (reduce) return null;
 
   const ribbons = pathData?.ribbons ?? [];
+  const planeSize = pathData?.isMobile ? 40 : 56;
+  const planeOffset = -planeSize / 2;
+  const ribbonOpacity = pathData?.isMobile ? 0.78 : 0.95;
 
   return (
     <div
@@ -198,21 +207,21 @@ export default function PaperPlaneTrail({ tail = 1400, minWidth = 768 }) {
                 d={d}
                 fill="none"
                 stroke={RIBBONS[i].color}
-                strokeWidth={RIBBONS[i].width}
+                strokeWidth={pathData.ribbonWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                opacity="0.95"
+                opacity={ribbonOpacity}
               />
             ))}
           </svg>
 
           {/* The plane: outer element follows the path, inner element wiggles */}
           <div ref={planeRef} className="absolute left-0 top-0 will-change-transform" style={{ width: 0, height: 0 }}>
-            <div className="pf-wiggle absolute" style={{ left: -28, top: -28, width: 56, height: 56 }}>
+            <div className="pf-wiggle absolute" style={{ left: planeOffset, top: planeOffset, width: planeSize, height: planeSize }}>
               <svg
                 viewBox="0 0 64 64"
-                width="56"
-                height="56"
+                width={planeSize}
+                height={planeSize}
                 style={{ filter: "drop-shadow(0 6px 10px rgba(10,42,114,0.4))" }}
               >
                 <path d="M62 32 L6 10 L26 32 Z" fill="#ffffff" />
