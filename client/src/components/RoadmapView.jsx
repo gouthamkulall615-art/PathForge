@@ -39,7 +39,7 @@ function getDurationLabel(field) {
 }
 
 export default function RoadmapView({ field, onBack, searchQuery = '', missingSkills = [] }) {
-  const { completed, getFieldProgress, resetField, setLastVisited } = useProgress()
+  const { completed, isLoaded, getFieldProgress, resetField, setLastVisited } = useProgress()
   const { viewMode, setViewMode } = useUiPrefs()
   const [confirmingReset, setConfirmingReset] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
@@ -58,12 +58,12 @@ export default function RoadmapView({ field, onBack, searchQuery = '', missingSk
     [setViewMode]
   )
 
-  // Track as last visited field
+  // Track as last visited field only after progress finishes loading
   useEffect(() => {
-    if (field?.id) {
+    if (field?.id && isLoaded) {
       setLastVisited(field.id)
     }
-  }, [field?.id, setLastVisited])
+  }, [field?.id, isLoaded, setLastVisited])
 
   if (!field) return null
 

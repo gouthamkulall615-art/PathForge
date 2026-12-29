@@ -177,6 +177,7 @@ export async function getProgress(req, res, next) {
 
 /**
  * Saves progress, timestamps, notes, bookmarks, and phase projects for the authenticated user.
+ * Supports partial updates so changing one slice (e.g. `lastVisitedFieldId`) never overwrites others.
  * PUT /api/progress
  */
 export async function saveProgress(req, res, next) {
@@ -186,30 +187,39 @@ export async function saveProgress(req, res, next) {
     const userId = req.user.id
     const body = req.body || {}
 
-    const cleanTopics = sanitizeTopicIds(body.completedTopicIds)
-    const cleanLastVisited = sanitizeFieldId(body.lastVisitedFieldId)
+    const setFields = { userId }
 
-    const update = {
-      userId,
-      completedTopicIds: cleanTopics,
-      topicCompletedAt: sanitizeTimestamps(body.topicCompletedAt, cleanTopics),
-      lastVisitedFieldId: cleanLastVisited,
+    if (body.completedTopicIds !== undefined) {
+      const cleanTopics = sanitizeTopicIds(body.completedTopicIds)
+      setFields.completedTopicIds = cleanTopics
+      if (body.topicCompletedAt !== undefined) {
+        setFields.topicCompletedAt = sanitizeTimestamps(body.topicCompletedAt, cleanTopics)
+      }
+    } else if (body.topicCompletedAt !== undefined) {
+      const existing = await Progress.findOne({ userId }, { completedTopicIds: 1 }).lean()
+      setFields.topicCompletedAt = sanitizeTimestamps(
+        body.topicCompletedAt,
+        existing?.completedTopicIds || []
+      )
     }
 
-    // Only overwrite optional maps/arrays when the client includes them
+    if (body.lastVisitedFieldId !== undefined) {
+      setFields.lastVisitedFieldId = sanitizeFieldId(body.lastVisitedFieldId)
+    }
+
     if (body.topicNotes !== undefined) {
-      update.topicNotes = sanitizeNotes(body.topicNotes)
+      setFields.topicNotes = sanitizeNotes(body.topicNotes)
     }
     if (body.bookmarkedResourceUrls !== undefined) {
-      update.bookmarkedResourceUrls = sanitizeBookmarks(body.bookmarkedResourceUrls)
+      setFields.bookmarkedResourceUrls = sanitizeBookmarks(body.bookmarkedResourceUrls)
     }
     if (body.phaseProjects !== undefined) {
-      update.phaseProjects = sanitizePhaseProjects(body.phaseProjects)
+      setFields.phaseProjects = sanitizePhaseProjects(body.phaseProjects)
     }
 
     const doc = await Progress.findOneAndUpdate(
       { userId },
-      update,
+      { $set: setFields },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     )
 

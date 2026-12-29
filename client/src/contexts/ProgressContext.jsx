@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
-  loadProgress,
-  saveProgress,
+  loadProgressWithMeta,
+  saveProgressPatch,
   resetRemoteProgress,
   sanitizeHttpUrl,
 } from '../lib/progressStorage'
@@ -27,6 +27,8 @@ export function ProgressProvider({ children }) {
   const bookmarksRef = useRef(bookmarkedUrls)
   const projectsRef = useRef(phaseProjects)
   const lastVisitedRef = useRef(lastVisitedFieldId)
+  const isLoadedRef = useRef(false)
+  const remoteSyncedRef = useRef(false)
 
   useEffect(() => { completedRef.current = completed }, [completed])
   useEffect(() => { timestampsRef.current = topicCompletedAt }, [topicCompletedAt])
@@ -35,55 +37,75 @@ export function ProgressProvider({ children }) {
   useEffect(() => { projectsRef.current = phaseProjects }, [phaseProjects])
   useEffect(() => { lastVisitedRef.current = lastVisitedFieldId }, [lastVisitedFieldId])
 
+  const applyProgressData = useCallback((data) => {
+    const nextSet = new Set(data.completedTopicIds || [])
+    const nextTs = data.topicCompletedAt && typeof data.topicCompletedAt === 'object' ? { ...data.topicCompletedAt } : {}
+    const nextNotes = data.topicNotes && typeof data.topicNotes === 'object' ? { ...data.topicNotes } : {}
+    const nextBookmarks = new Set(data.bookmarkedResourceUrls || [])
+    const nextProjects = data.phaseProjects && typeof data.phaseProjects === 'object' ? { ...data.phaseProjects } : {}
+    const nextField = data.lastVisitedFieldId || null
+
+    completedRef.current = nextSet
+    timestampsRef.current = nextTs
+    notesRef.current = nextNotes
+    bookmarksRef.current = nextBookmarks
+    projectsRef.current = nextProjects
+    lastVisitedRef.current = nextField
+
+    setCompleted(nextSet)
+    setTopicCompletedAt(nextTs)
+    setTopicNotes(nextNotes)
+    setBookmarkedUrls(nextBookmarks)
+    setPhaseProjects(nextProjects)
+    setLastVisitedFieldId(nextField)
+  }, [])
+
   useEffect(() => {
     let mounted = true
     const currentUid = user?.id || 'guest'
+    isLoadedRef.current = false
+    remoteSyncedRef.current = currentUid === 'guest'
 
-    loadProgress(currentUid).then((data) => {
+    loadProgressWithMeta(currentUid).then(({ data, remoteSynced }) => {
       if (!mounted) return
-      const nextSet = new Set(data.completedTopicIds || [])
-      const nextTs = data.topicCompletedAt && typeof data.topicCompletedAt === 'object' ? { ...data.topicCompletedAt } : {}
-      const nextNotes = data.topicNotes && typeof data.topicNotes === 'object' ? { ...data.topicNotes } : {}
-      const nextBookmarks = new Set(data.bookmarkedResourceUrls || [])
-      const nextProjects = data.phaseProjects && typeof data.phaseProjects === 'object' ? { ...data.phaseProjects } : {}
-      const nextField = data.lastVisitedFieldId || null
-
-      completedRef.current = nextSet
-      timestampsRef.current = nextTs
-      notesRef.current = nextNotes
-      bookmarksRef.current = nextBookmarks
-      projectsRef.current = nextProjects
-      lastVisitedRef.current = nextField
-
-      setCompleted(nextSet)
-      setTopicCompletedAt(nextTs)
-      setTopicNotes(nextNotes)
-      setBookmarkedUrls(nextBookmarks)
-      setPhaseProjects(nextProjects)
-      setLastVisitedFieldId(nextField)
+      applyProgressData(data)
+      remoteSyncedRef.current = remoteSynced
+      isLoadedRef.current = true
       setIsLoaded(true)
     })
 
     return () => {
       mounted = false
     }
-  }, [user?.id])
+  }, [user?.id, applyProgressData])
 
-  const persistSnapshot = useCallback(
-    (overrides = {}, options) => {
+  // Re-sync from cloud when returning to a tab so laptop and phone stay up to date
+  useEffect(() => {
+    if (!user?.id) return undefined
+    let active = true
+
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return
+      loadProgressWithMeta(user.id).then(({ data, remoteSynced, usedRemote }) => {
+        if (!active || !usedRemote) return
+        applyProgressData(data)
+        remoteSyncedRef.current = remoteSynced
+      })
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      active = false
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [user?.id, applyProgressData])
+
+  const persistPatch = useCallback(
+    (patch, options = {}) => {
       const currentUid = user?.id || 'guest'
-      const payload = {
-        completedTopicIds: Array.from(overrides.completed ?? completedRef.current),
-        topicCompletedAt: overrides.topicCompletedAt ?? timestampsRef.current,
-        topicNotes: overrides.topicNotes ?? notesRef.current,
-        bookmarkedResourceUrls: Array.from(overrides.bookmarkedUrls ?? bookmarksRef.current),
-        phaseProjects: overrides.phaseProjects ?? projectsRef.current,
-        lastVisitedFieldId:
-          overrides.lastVisitedFieldId !== undefined
-            ? overrides.lastVisitedFieldId
-            : lastVisitedRef.current,
-      }
-      saveProgress(payload, currentUid, options)
+      const skipRemote =
+        Boolean(options.skipRemote) || (currentUid !== 'guest' && !remoteSyncedRef.current)
+      saveProgressPatch(patch, currentUid, { skipRemote })
     },
     [user?.id]
   )
@@ -106,9 +128,12 @@ export function ProgressProvider({ children }) {
       timestampsRef.current = nextTs
       setCompleted(next)
       setTopicCompletedAt(nextTs)
-      persistSnapshot({ completed: next, topicCompletedAt: nextTs })
+      persistPatch({
+        completedTopicIds: Array.from(next),
+        topicCompletedAt: nextTs,
+      })
     },
-    [persistSnapshot]
+    [persistPatch]
   )
 
   const setTopicNote = useCallback(
@@ -127,9 +152,9 @@ export function ProgressProvider({ children }) {
 
       notesRef.current = nextNotes
       setTopicNotes(nextNotes)
-      persistSnapshot({ topicNotes: nextNotes })
+      persistPatch({ topicNotes: nextNotes })
     },
-    [persistSnapshot]
+    [persistPatch]
   )
 
   const toggleBookmark = useCallback(
@@ -144,9 +169,9 @@ export function ProgressProvider({ children }) {
       }
       bookmarksRef.current = next
       setBookmarkedUrls(next)
-      persistSnapshot({ bookmarkedUrls: next })
+      persistPatch({ bookmarkedResourceUrls: Array.from(next) })
     },
-    [persistSnapshot]
+    [persistPatch]
   )
 
   const savePhaseProject = useCallback(
@@ -183,10 +208,10 @@ export function ProgressProvider({ children }) {
       }
       projectsRef.current = nextProjects
       setPhaseProjects(nextProjects)
-      persistSnapshot({ phaseProjects: nextProjects })
+      persistPatch({ phaseProjects: nextProjects })
       return { ok: true }
     },
-    [persistSnapshot]
+    [persistPatch]
   )
 
   const clearPhaseProject = useCallback(
@@ -196,19 +221,19 @@ export function ProgressProvider({ children }) {
       delete nextProjects[phaseId]
       projectsRef.current = nextProjects
       setPhaseProjects(nextProjects)
-      persistSnapshot({ phaseProjects: nextProjects })
+      persistPatch({ phaseProjects: nextProjects })
     },
-    [persistSnapshot]
+    [persistPatch]
   )
 
   const setLastVisited = useCallback(
     (fieldId) => {
-      if (!fieldId || lastVisitedRef.current === fieldId) return
+      if (!isLoadedRef.current || !fieldId || lastVisitedRef.current === fieldId) return
       lastVisitedRef.current = fieldId
       setLastVisitedFieldId(fieldId)
-      persistSnapshot({ lastVisitedFieldId: fieldId })
+      persistPatch({ lastVisitedFieldId: fieldId })
     },
-    [persistSnapshot]
+    [persistPatch]
   )
 
   const getPhaseProgress = useCallback(
@@ -283,9 +308,9 @@ export function ProgressProvider({ children }) {
       setTopicNotes(nextNotes)
       setPhaseProjects(nextProjects)
 
-      persistSnapshot(
+      persistPatch(
         {
-          completed: next,
+          completedTopicIds: Array.from(next),
           topicCompletedAt: nextTs,
           topicNotes: nextNotes,
           phaseProjects: nextProjects,
@@ -294,7 +319,7 @@ export function ProgressProvider({ children }) {
       )
       resetRemoteProgress(fieldId, user?.id || 'guest')
     },
-    [user?.id, persistSnapshot]
+    [user?.id, persistPatch]
   )
 
   const resetAll = useCallback(() => {
@@ -318,19 +343,19 @@ export function ProgressProvider({ children }) {
     setPhaseProjects(nextProjects)
     setLastVisitedFieldId(null)
 
-    persistSnapshot(
+    persistPatch(
       {
-        completed: next,
-        topicCompletedAt: nextTs,
-        topicNotes: nextNotes,
-        bookmarkedUrls: nextBookmarks,
-        phaseProjects: nextProjects,
+        completedTopicIds: [],
+        topicCompletedAt: {},
+        topicNotes: {},
+        bookmarkedResourceUrls: [],
+        phaseProjects: {},
         lastVisitedFieldId: null,
       },
       { skipRemote: true }
     )
     resetRemoteProgress(null, user?.id || 'guest')
-  }, [user?.id, persistSnapshot])
+  }, [user?.id, persistPatch])
 
   const value = useMemo(
     () => ({

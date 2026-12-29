@@ -204,24 +204,29 @@ function writeLocalProgress(data, userId) {
   }
 }
 
-export async function loadProgress(userId) {
+export async function loadProgressWithMeta(userId) {
   const local = readLocalProgress(userId)
 
   if (!shouldSyncRemote(userId)) {
-    return local
+    return { data: local, remoteSynced: true, usedRemote: false }
   }
 
   try {
     const res = await apiFetch('/api/progress')
     const remote = normalizeProgress(res?.data)
     writeLocalProgress(remote, userId)
-    return remote
+    return { data: remote, remoteSynced: true, usedRemote: true }
   } catch (err) {
     if (err?.status !== 401) {
       reportSyncError('loadProgress', err)
     }
-    return local
+    return { data: local, remoteSynced: false, usedRemote: false }
   }
+}
+
+export async function loadProgress(userId) {
+  const result = await loadProgressWithMeta(userId)
+  return result.data
 }
 
 export async function saveProgress(data, userId, options = {}) {
@@ -239,6 +244,55 @@ export async function saveProgress(data, userId, options = {}) {
   } catch (err) {
     if (err?.status !== 401) {
       reportSyncError('saveProgress', err)
+    }
+    return false
+  }
+}
+
+export async function saveProgressPatch(patch, userId, options = {}) {
+  const safePatch = {}
+  if (patch.completedTopicIds !== undefined) {
+    safePatch.completedTopicIds = Array.isArray(patch.completedTopicIds)
+      ? Array.from(new Set(patch.completedTopicIds.filter((id) => typeof id === 'string' && id.trim())))
+      : []
+  }
+  if (patch.topicCompletedAt !== undefined) {
+    safePatch.topicCompletedAt = sanitizeTimestamps(
+      patch.topicCompletedAt,
+      safePatch.completedTopicIds
+    )
+  }
+  if (patch.topicNotes !== undefined) {
+    safePatch.topicNotes = sanitizeNotes(patch.topicNotes)
+  }
+  if (patch.bookmarkedResourceUrls !== undefined) {
+    safePatch.bookmarkedResourceUrls = sanitizeBookmarks(patch.bookmarkedResourceUrls)
+  }
+  if (patch.phaseProjects !== undefined) {
+    safePatch.phaseProjects = sanitizePhaseProjects(patch.phaseProjects)
+  }
+  if (patch.lastVisitedFieldId !== undefined) {
+    safePatch.lastVisitedFieldId =
+      typeof patch.lastVisitedFieldId === 'string' && patch.lastVisitedFieldId.trim()
+        ? patch.lastVisitedFieldId.trim()
+        : null
+  }
+
+  const currentLocal = readLocalProgress(userId)
+  writeLocalProgress({ ...currentLocal, ...safePatch }, userId)
+
+  if (options.skipRemote || !shouldSyncRemote(userId)) return true
+  if (Object.keys(safePatch).length === 0) return true
+
+  try {
+    await apiFetch('/api/progress', {
+      method: 'PUT',
+      body: JSON.stringify(safePatch),
+    })
+    return true
+  } catch (err) {
+    if (err?.status !== 401) {
+      reportSyncError('saveProgressPatch', err)
     }
     return false
   }
